@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GERAK MELINGKAR — MatokaLabs 3D Virtual Physics Laboratory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<style>
+/* ============================================================
+   MATOKALABS — DARK FANTASY SCIENTIFIC DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --deep:#160F2B; --violet:#24163D; --royal:#39245B;
+  --gold:#E9B872; --goldL:#FFD9A0; --cream:#F7EAD6; --muted:#D8C4A8;
+  --cyan:#6FE7FF; --red:#FF5E7E; --orange:#FFB020;
+  --glass:rgba(36,22,61,.55); --glass2:rgba(22,15,43,.65);
+  --bd:rgba(233,184,114,.28); --bdC:rgba(111,231,255,.25);
+  --shadow:0 10px 40px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Poppins',system-ui,sans-serif; color:var(--cream);
+  background:
+   radial-gradient(1200px 700px at 85% -10%, rgba(111,231,255,.07), transparent 60%),
+   radial-gradient(900px 600px at 10% 15%, rgba(233,184,114,.08), transparent 55%),
+   radial-gradient(1100px 800px at 50% 115%, rgba(57,36,91,.55), transparent 60%),
+   linear-gradient(160deg,#160F2B 0%, #1B1236 45%, #24163D 100%);
+  background-attachment:fixed; min-height:100vh; overflow-x:hidden;
+}
+#bgStars{position:fixed;inset:0;z-index:0;pointer-events:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#1a1130}
+::-webkit-scrollbar-thumb{background:linear-gradient(#E9B872,#8a6a35);border-radius:6px}
+.mono{font-variant-numeric:tabular-nums;font-family:'Poppins',ui-monospace,monospace}
+
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;z-index:200;background:radial-gradient(800px 500px at 50% 35%,#2b1a4d,#160F2B 70%);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s ease}
+#loader.hide{opacity:0;pointer-events:none}
+.ld-emblem{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;
+ background:radial-gradient(circle at 35% 30%,#4a3175,#24163D);
+ border:2px solid var(--gold);box-shadow:0 0 40px rgba(233,184,114,.45),inset 0 0 25px rgba(111,231,255,.15);
+ animation:ldPulse 1.6s ease-in-out infinite}
+@keyframes ldPulse{0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(233,184,114,.35)}50%{transform:scale(1.07);box-shadow:0 0 60px rgba(233,184,114,.65)}}
+.ld-title{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(20px,4vw,32px);letter-spacing:4px;
+ background:linear-gradient(90deg,#E9B872,#FFD9A0,#fff3dd,#E9B872);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-sub{font-size:12px;letter-spacing:5px;color:var(--muted);text-transform:uppercase}
+.ld-bar{width:min(340px,72vw);height:8px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--bd);overflow:hidden}
+#loadFill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#E9B872,#FFD9A0,#6FE7FF);box-shadow:0 0 14px rgba(233,184,114,.8);transition:width .2s}
+#loadPct{font-size:13px;color:var(--goldL);letter-spacing:2px}
+.ld-orbit{position:relative;width:150px;height:150px;margin-top:4px}
+.ld-orbit .ring{position:absolute;inset:0;border:1px dashed rgba(233,184,114,.5);border-radius:50%;animation:spin 6s linear infinite}
+.ld-orbit .dot{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- LAYOUT ---------- */
+#app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:14px 16px 90px}
+.panel{display:none}
+.panel.active{display:block;animation:panelIn .5s ease}
+@keyframes panelIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- HEADER ---------- */
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+ background:linear-gradient(120deg,rgba(36,22,61,.8),rgba(22,15,43,.65));
+ border:1px solid var(--bd);border-radius:18px;padding:14px 20px;box-shadow:var(--shadow);
+ backdrop-filter:blur(12px);position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:0;left:-60%;width:50%;height:100%;
+ background:linear-gradient(105deg,transparent,rgba(255,217,160,.06),transparent);animation:sheen 7s linear infinite}
+@keyframes sheen{to{left:130%}}
+.emblem{width:62px;height:62px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;
+ background:radial-gradient(circle at 35% 30%,#4a3175,#1c1233);border:2px solid var(--gold);
+ box-shadow:0 0 22px rgba(233,184,114,.45),inset 0 0 16px rgba(111,231,255,.2)}
+.hd-title h1{font-family:'Cinzel',serif;font-size:clamp(20px,3.2vw,32px);letter-spacing:3px;line-height:1.1;
+ background:linear-gradient(90deg,#E9B872,#FFD9A0 40%,#fff6e6 60%,#E9B872);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 12px rgba(233,184,114,.35))}
+.hd-title .sub{font-size:clamp(9px,1.3vw,12px);letter-spacing:4px;color:var(--cyan);text-transform:uppercase;opacity:.9}
+.hd-right{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+#clock{font-size:clamp(18px,2.4vw,26px);font-weight:600;color:var(--goldL);text-shadow:0 0 14px rgba(233,184,114,.5);font-variant-numeric:tabular-nums}
+#dateline{font-size:11.5px;color:var(--muted)}
+.status-pill{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:1.5px;padding:4px 12px;border-radius:20px;
+ border:1px solid var(--bdC);background:rgba(111,231,255,.07);color:var(--cyan)}
+.status-pill .led{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 1.6s infinite}
+.status-pill.run .led{background:#7CFF9E;box-shadow:0 0 8px #7CFF9E}
+.status-pill.pause .led{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:none}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------- NAV ---------- */
+nav{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.nav-btn{flex:1;min-width:130px;padding:12px 10px;font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:2.5px;
+ color:var(--muted);background:rgba(22,15,43,.6);border:1px solid var(--bd);border-radius:12px;cursor:pointer;
+ transition:.25s;backdrop-filter:blur(8px)}
+.nav-btn:hover{color:var(--goldL);border-color:var(--gold);box-shadow:0 0 18px rgba(233,184,114,.25);transform:translateY(-2px)}
+.nav-btn.active{color:#24163D;background:linear-gradient(135deg,#FFD9A0,#E9B872 55%,#cf9d55);
+ border-color:var(--goldL);box-shadow:0 4px 22px rgba(233,184,114,.45)}
+
+/* ---------- BUTTONS ---------- */
+.btn{border:none;cursor:pointer;border-radius:11px;padding:10px 16px;font-family:'Poppins';font-weight:600;font-size:13px;
+ letter-spacing:1px;transition:.22s;position:relative}
+.btn-gold{color:#2a1b08;background:linear-gradient(135deg,#FFD9A0,#E9B872 50%,#cf9d55);box-shadow:0 4px 18px rgba(233,184,114,.35)}
+.btn-gold:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 6px 26px rgba(233,184,114,.6)}
+.btn-dark{color:var(--cream);background:rgba(57,36,91,.55);border:1px solid var(--bd)}
+.btn-dark:hover{border-color:var(--gold);box-shadow:0 0 16px rgba(233,184,114,.3);transform:translateY(-1px)}
+.btn-cyan{color:#06222b;background:linear-gradient(135deg,#9df1ff,#6FE7FF);box-shadow:0 4px 16px rgba(111,231,255,.35)}
+.btn-cyan:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn:active:not(:disabled){transform:scale(.96)}
+
+/* ---------- HERO ---------- */
+.hero{display:flex;gap:30px;align-items:center;flex-wrap:wrap;padding:38px 30px;border-radius:22px;
+ background:linear-gradient(135deg,rgba(57,36,91,.5),rgba(22,15,43,.72));border:1px solid var(--bd);box-shadow:var(--shadow);
+ backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(500px 260px at 82% 50%,rgba(111,231,255,.08),transparent 70%);pointer-events:none}
+.hero-txt{flex:1;min-width:270px}
+.hero-txt h2{font-family:'Cinzel',serif;font-size:clamp(26px,4.5vw,44px);letter-spacing:4px;line-height:1.15;
+ background:linear-gradient(90deg,#FFD9A0,#E9B872,#6FE7FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-txt p{margin:14px 0 22px;color:var(--muted);font-size:14.5px;line-height:1.8;max-width:560px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.orbit-vis{position:relative;width:230px;height:230px;margin:auto;flex:none}
+.orbit-vis .o-ring{position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(233,184,114,.55);
+ box-shadow:0 0 30px rgba(233,184,114,.3),inset 0 0 30px rgba(111,231,255,.12);animation:spin 14s linear infinite}
+.orbit-vis .o-ring2{position:absolute;inset:44px;border-radius:50%;border:1px dashed rgba(111,231,255,.5);animation:spin 9s linear infinite reverse}
+.orbit-vis .o-core{position:absolute;top:50%;left:50%;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#FFD9A0,#E9B872 45%,#7a5a2c);box-shadow:0 0 34px rgba(233,184,114,.85);animation:ldPulse 2.4s infinite}
+.orbit-vis .o-ball{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#c9f6ff,#6FE7FF 55%,#0d7d97);box-shadow:0 0 18px var(--cyan);
+ animation:orbitDot 5s linear infinite}
+@keyframes orbitDot{from{transform:rotate(0) translateX(99px)}to{transform:rotate(360deg) translateX(99px)}}
+
+/* ---------- MENU CARDS ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-top:22px}
+.menu-card{padding:22px 18px;border-radius:16px;cursor:pointer;text-align:center;transition:.28s;
+ background:linear-gradient(160deg,rgba(57,36,91,.5),rgba(22,15,43,.7));border:1px solid var(--bd);backdrop-filter:blur(10px)}
+.menu-card:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 12px 32px rgba(233,184,114,.28)}
+.menu-card .ic{font-size:34px;filter:drop-shadow(0 0 10px rgba(233,184,114,.6))}
+.menu-card h3{font-family:'Cinzel',serif;font-size:14px;letter-spacing:1.6px;margin:12px 0 8px;color:var(--goldL)}
+.menu-card p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ---------- SECTION TITLE ---------- */
+.sec-title{font-family:'Cinzel',serif;font-size:clamp(18px,2.6vw,26px);letter-spacing:3px;margin:6px 0 16px;
+ color:var(--goldL);text-shadow:0 0 18px rgba(233,184,114,.35);display:flex;align-items:center;gap:12px}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+
+/* ---------- MATERI ---------- */
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mtab{padding:8px 14px;font-size:12px;border-radius:20px;cursor:pointer;letter-spacing:.6px;
+ color:var(--muted);background:rgba(22,15,43,.6);border:1px solid var(--bd);transition:.2s}
+.mtab:hover{color:var(--goldL)}
+.mtab.active{color:#24163D;background:linear-gradient(135deg,#FFD9A0,#E9B872);border-color:var(--goldL);font-weight:600}
+.msec{display:none}
+.msec.active{display:block;animation:panelIn .4s ease}
+.mcard{background:var(--glass);border:1px solid var(--bd);border-radius:16px;padding:22px;margin-bottom:16px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+.mcard h3{font-family:'Cinzel',serif;color:var(--goldL);letter-spacing:1.5px;font-size:17px;margin-bottom:10px}
+.mcard p,.mcard li{font-size:13.5px;color:#e9dcc6;line-height:1.85}
+.mcard ul{padding-left:20px;margin-top:6px}
+.formula{margin:12px 0;padding:12px 16px;border-radius:11px;font-size:16px;text-align:center;color:var(--goldL);
+ background:rgba(233,184,114,.08);border:1px solid var(--bd);font-family:Georgia,serif;letter-spacing:.5px;
+ box-shadow:inset 0 0 20px rgba(233,184,114,.06)}
+.formula small{display:block;font-size:11px;color:var(--muted);margin-top:6px;font-family:'Poppins'}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.tbl th{color:var(--cyan);text-align:left;padding:7px 10px;border-bottom:1px solid var(--bdC);letter-spacing:1px;font-weight:600}
+.tbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:#e9dcc6}
+.tbl tr:hover td{background:rgba(111,231,255,.05)}
+
+/* ---------- SIMULASI : 3 COLUMNS ---------- */
+.sim-grid{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:14px;align-items:start}
+.sim-col{background:var(--glass);border:1px solid var(--bd);border-radius:16px;padding:14px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+.sim-col h4{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;color:var(--goldL);margin-bottom:10px;
+ padding-bottom:8px;border-bottom:1px solid rgba(233,184,114,.2)}
+
+/* left controls */
+.mode-btn{display:block;width:100%;text-align:left;margin-bottom:7px;padding:9px 12px;border-radius:10px;cursor:pointer;
+ font-size:12px;letter-spacing:.8px;color:var(--muted);background:rgba(22,15,43,.55);border:1px solid rgba(255,255,255,.09);transition:.2s}
+.mode-btn:hover{border-color:var(--cyan)}
+.mode-btn.active{color:#082028;background:linear-gradient(135deg,#9df1ff,#6FE7FF);border-color:#bff4ff;font-weight:600;box-shadow:0 0 16px rgba(111,231,255,.35)}
+.ctl-row{margin:11px 0}
+.ctl-row label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);letter-spacing:.5px;margin-bottom:5px}
+.ctl-row label b{color:var(--goldL);font-weight:600}
+.ctl-pair{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--royal),#574084);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;cursor:pointer;
+ background:radial-gradient(circle at 35% 30%,#FFD9A0,#E9B872);box-shadow:0 0 10px rgba(233,184,114,.8);border:1px solid #fff3}
+input[type=number],select{width:76px;background:rgba(22,15,43,.85);border:1px solid var(--bd);color:var(--goldL);
+ border-radius:8px;padding:6px 7px;font-size:12.5px;outline:none;font-variant-numeric:tabular-nums}
+select{width:100%}
+input[type=number]:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(111,231,255,.3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{flex:1;min-width:44px;text-align:center;padding:8px 6px;font-size:12px;border-radius:9px;cursor:pointer;
+ color:var(--muted);background:rgba(22,15,43,.55);border:1px solid rgba(255,255,255,.1);transition:.2s}
+.chip.active{color:#24163D;background:linear-gradient(135deg,#FFD9A0,#E9B872);font-weight:700;border-color:var(--goldL);box-shadow:0 0 12px rgba(233,184,114,.4)}
+.cb-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:4.5px 0;cursor:pointer;user-select:none}
+.cb-row input{accent-color:#E9B872;width:15px;height:15px;cursor:pointer}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:2px;vertical-align:-1px}
+
+/* center stage */
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--bd);box-shadow:var(--shadow);
+ background:radial-gradient(900px 500px at 50% 30%,#2b1a4d,#160F2B 75%)}
+#canvasWrap{width:100%;height:clamp(340px,48vh,560px);position:relative}
+#canvasWrap canvas{display:block;touch-action:none}
+.hud{position:absolute;pointer-events:none;font-size:12px;letter-spacing:1px;color:var(--goldL);
+ background:rgba(22,15,43,.6);border:1px solid var(--bd);padding:6px 12px;border-radius:10px;backdrop-filter:blur(6px)}
+#hudTL{top:10px;left:10px}
+#hudTR{top:10px;right:10px;color:var(--cyan);border-color:var(--bdC)}
+#hudBL{bottom:10px;left:10px;font-size:10.5px;color:var(--muted)}
+.cam-bar{position:absolute;bottom:10px;right:10px;display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+.cam-btn{padding:6px 10px;font-size:10.5px;border-radius:8px;cursor:pointer;letter-spacing:.6px;color:var(--muted);
+ background:rgba(22,15,43,.7);border:1px solid var(--bd);transition:.2s;backdrop-filter:blur(6px)}
+.cam-btn:hover{color:var(--goldL);border-color:var(--gold)}
+#webglError{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:14px;line-height:1.8}
+
+/* ===== PLAYBAR : tombol kontrol tepat di bawah layar 3D ===== */
+.playbar{border-top:1px solid rgba(233,184,114,.3);background:rgba(22,15,43,.82);backdrop-filter:blur(10px);
+ padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.play-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.play-row .btn{flex:1;min-width:104px;min-height:44px;padding:11px 8px;font-size:12.5px;letter-spacing:.8px}
+.play-row .btn-gold{min-height:46px;font-size:13.5px}
+.speed-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.speed-group .sg-label{font-size:10.5px;letter-spacing:1.5px;color:var(--muted);flex:none}
+.speed-group .chips{flex:1;min-width:220px}
+
+/* right tabs */
+.rtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.rtab{padding:8px 2px;font-size:10.5px;letter-spacing:.8px;border-radius:9px;cursor:pointer;text-align:center;
+ color:var(--muted);background:rgba(22,15,43,.55);border:1px solid rgba(255,255,255,.1);transition:.2s;font-weight:600}
+.rtab.active{color:#24163D;background:linear-gradient(135deg,#FFD9A0,#E9B872);border-color:var(--goldL)}
+.rsec{display:none}
+.rsec.active{display:block;animation:panelIn .35s ease}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:rgba(22,15,43,.6);border:1px solid rgba(233,184,114,.16);border-radius:11px;padding:9px 11px;transition:.2s}
+.stat:hover{border-color:var(--gold)}
+.stat .nm{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.stat .vl{font-size:16.5px;font-weight:600;color:var(--goldL);font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(233,184,114,.3)}
+.stat .un{font-size:10px;color:var(--cyan)}
+.stat.full{grid-column:1/-1}
+.calc-line{font-size:12.5px;line-height:1.9;color:#e9dcc6;padding:8px 11px;border-left:2px solid var(--gold);
+ background:rgba(233,184,114,.05);border-radius:0 9px 9px 0;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.calc-line b{color:var(--goldL)}
+.calc-line .res{color:var(--cyan);font-weight:600}
+.rf-item{margin-bottom:11px;padding:10px 12px;background:rgba(22,15,43,.55);border:1px solid rgba(255,255,255,.08);border-radius:10px}
+.rf-item .f{font-family:Georgia,serif;font-size:15px;color:var(--goldL);text-align:center;margin-bottom:5px}
+.rf-item .k{font-size:10.8px;color:var(--muted);line-height:1.6}
+#dataBody td{font-size:10.6px;padding:5px 6px;font-variant-numeric:tabular-nums}
+.data-wrap{max-height:260px;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:9px}
+.chal{background:rgba(22,15,43,.6);border:1px solid var(--bd);border-radius:12px;padding:13px;margin-bottom:11px;transition:.25s}
+.chal.done{border-color:#7CFF9E;box-shadow:0 0 16px rgba(124,255,158,.2)}
+.chal h5{color:var(--goldL);font-size:13px;letter-spacing:.6px;margin-bottom:6px}
+.chal p{font-size:11.5px;color:var(--muted);line-height:1.65;margin-bottom:7px}
+.chal .target{font-size:11px;color:var(--cyan);border:1px dashed var(--bdC);border-radius:7px;padding:5px 9px;margin-bottom:8px}
+.chal .fb{font-size:11.5px;margin-top:8px;line-height:1.6;display:none;border-radius:8px;padding:8px 10px}
+.chal .fb.ok{display:block;background:rgba(124,255,158,.1);border:1px solid rgba(124,255,158,.4);color:#b8ffd0}
+.chal .fb.no{display:block;background:rgba(255,94,126,.1);border:1px solid rgba(255,94,126,.4);color:#ffc4d1}
+
+/* ---------- KUIS ---------- */
+.quiz-box{max-width:760px;margin:0 auto;background:var(--glass);border:1px solid var(--bd);border-radius:18px;
+ padding:30px 26px;backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.q-badge{padding:5px 14px;border-radius:16px;border:1px solid var(--bd);color:var(--goldL);letter-spacing:1px;font-size:12px}
+.q-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:20px}
+#qFill{height:100%;width:0%;background:linear-gradient(90deg,#E9B872,#6FE7FF);transition:width .4s;box-shadow:0 0 10px rgba(111,231,255,.6)}
+#qText{font-size:15.5px;line-height:1.85;margin-bottom:18px;color:var(--cream)}
+.q-opt{display:block;width:100%;text-align:left;margin-bottom:9px;padding:12px 15px;border-radius:11px;cursor:pointer;font-size:13.5px;
+ color:var(--cream);background:rgba(22,15,43,.6);border:1px solid rgba(255,255,255,.12);transition:.2s}
+.q-opt:hover:not(:disabled){border-color:var(--cyan);transform:translateX(4px)}
+.q-opt.sel{border-color:var(--gold);background:rgba(233,184,114,.14);box-shadow:0 0 14px rgba(233,184,114,.25)}
+.q-opt.right{border-color:#7CFF9E;background:rgba(124,255,158,.14)}
+.q-opt.wrong{border-color:var(--red);background:rgba(255,94,126,.13)}
+#qFeedback{display:none;margin-top:14px;padding:13px 15px;border-radius:11px;font-size:13px;line-height:1.75}
+#qFeedback.ok{display:block;background:rgba(124,255,158,.09);border:1px solid rgba(124,255,158,.45)}
+#qFeedback.no{display:block;background:rgba(255,94,126,.09);border:1px solid rgba(255,94,126,.45)}
+.q-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.res-score{font-family:'Cinzel',serif;font-size:60px;text-align:center;margin:14px 0;
+ background:linear-gradient(90deg,#FFD9A0,#6FE7FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- FLOATING ---------- */
+#floatNav{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:10px}
+.fb{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;
+ color:var(--goldL);background:radial-gradient(circle at 35% 30%,#3d2a63,#1c1233);border:1.5px solid var(--gold);
+ box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 14px rgba(233,184,114,.3);transition:.25s}
+.fb:hover{transform:scale(1.12);box-shadow:0 0 24px rgba(233,184,114,.6)}
+.fb.cyanB{border-color:var(--cyan);color:var(--cyan);box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 14px rgba(111,231,255,.3)}
+
+/* ---------- TOAST / FOOTER / FX ---------- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);z-index:120;opacity:0;
+ padding:11px 22px;border-radius:12px;font-size:13px;letter-spacing:.5px;color:var(--cream);
+ background:rgba(36,22,61,.92);border:1px solid var(--gold);box-shadow:0 0 24px rgba(233,184,114,.35);transition:.4s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;margin-top:34px;padding:18px;font-size:12px;letter-spacing:2px;color:var(--muted);
+ border-top:1px solid rgba(233,184,114,.18)}
+footer b{color:var(--goldL);font-family:'Cinzel',serif;letter-spacing:3px}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:150}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1180px){
+  .sim-grid{grid-template-columns:250px minmax(0,1fr)}
+  .sim-col.right{grid-column:1/-1}
+}
+@media(max-width:860px){
+  .sim-grid{grid-template-columns:1fr}
+  #canvasWrap{height:clamp(300px,44vh,460px)}
+  .hd-right{margin-left:0;text-align:left;align-items:flex-start;width:100%;flex-direction:row;gap:14px;align-items:center;flex-wrap:wrap}
+  .hero{padding:26px 20px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .play-row .btn{min-width:calc(33% - 8px)}
+}
+@media(max-width:480px){
+  #app{padding:10px 10px 84px}
+  .nav-btn{min-width:calc(50% - 6px);font-size:11px}
+  #floatNav{right:12px;bottom:12px}
+  .fb{width:44px;height:44px}
+  .play-row .btn{min-width:calc(50% - 8px);font-size:11.5px}
+  .play-row .btn-gold{min-width:100%}
+}
+</style>
+</head>
+<body>
+<canvas id="bgStars"></canvas>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div id="loader">
+  <div class="ld-emblem">⚛</div>
+  <div class="ld-title">MATOKALABS</div>
+  <div class="ld-sub">3D Virtual Physics Laboratory</div>
+  <div class="ld-orbit"><div class="ring"><div class="dot"></div></div></div>
+  <div class="ld-bar"><div id="loadFill"></div></div>
+  <div id="loadPct">0%</div>
+</div>
+
+<div id="app">
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="emblem">⚛</div>
+  <div class="hd-title">
+    <h1>GERAK MELINGKAR</h1>
+    <div class="sub">✦ 3D Virtual Physics Laboratory — MatokaLabs ✦</div>
+  </div>
+  <div class="hd-right">
+    <div id="clock" class="mono">00:00:00</div>
+    <div id="dateline">—</div>
+    <div class="status-pill" id="statusPill"><span class="led"></span><span id="statusTxt">SIAP</span></div>
+  </div>
+</header>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <button class="nav-btn active" data-panel="utama">✦ UTAMA</button>
+  <button class="nav-btn" data-panel="materi">✦ MATERI</button>
+  <button class="nav-btn" data-panel="sim">✦ SIMULASI</button>
+  <button class="nav-btn" data-panel="kuis">✦ KUIS</button>
+</nav>
+
+<!-- ================= PANEL UTAMA ================= -->
+<section class="panel active" id="panel-utama">
+  <div class="hero">
+    <div class="hero-txt">
+      <h2>JELAJAHI RAHASIA<br>GERAK MELINGKAR</h2>
+      <p>Masuki laboratorium virtual tiga dimensi MatokaLabs. Amati bola energi yang mengorbit lintasan mistis,
+      bedah vektor kecepatan, percepatan sentripetal, dan gaya secara real-time, lalu kuasai hukum
+      gerak melingkar melalui eksperimen dan tantangan interaktif.</p>
+      <div class="hero-cta">
+        <button class="btn btn-gold" id="ctaStart">⚡ MULAI BELAJAR</button>
+        <button class="btn btn-dark" id="ctaMateri">📖 BACA MATERI</button>
+      </div>
+    </div>
+    <div class="orbit-vis">
+      <div class="o-ring"></div><div class="o-ring2"></div>
+      <div class="o-core"></div><div class="o-ball"></div>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:28px">MENU LABORATORIUM</div>
+  <div class="cards">
+    <div class="menu-card" data-goto="materi"><div class="ic">🌀</div><h3>PENGENALAN GERAK MELINGKAR</h3><p>Pahami konsep dasar, besaran sudut, dan karakteristik gerak melingkar.</p></div>
+    <div class="menu-card" data-goto="sim"><div class="ic">🔭</div><h3>LABORATORIUM 3D</h3><p>Eksperimen langsung di arena 3D dengan kamera interaktif.</p></div>
+    <div class="menu-card" data-goto="sim" data-rtab="rumus"><div class="ic">🧮</div><h3>RUMUS &amp; BESARAN FISIKA</h3><p>Kumpulan rumus lengkap dengan substitusi angka real-time.</p></div>
+    <div class="menu-card" data-goto="sim" data-rtab="lab"><div class="ic">⚗️</div><h3>EKSPERIMEN INTERAKTIF</h3><p>Lima misi laboratorium untuk menguji pemahamanmu.</p></div>
+    <div class="menu-card" data-goto="kuis"><div class="ic">🏆</div><h3>TANTANGAN FISIKA</h3><p>Uji kemampuanmu dalam kuis 10 soal berbasis angka acak.</p></div>
+  </div>
+</section>
+
+<!-- ================= PANEL MATERI ================= -->
+<section class="panel" id="panel-materi">
+  <div class="sec-title">📖 MATERI PEMBELAJARAN</div>
+  <div class="mtabs">
+    <button class="mtab active" data-mt="mt1">Pengertian</button>
+    <button class="mtab" data-mt="mt2">Karakteristik</button>
+    <button class="mtab" data-mt="mt3">GMB</button>
+    <button class="mtab" data-mt="mt4">GMBB</button>
+    <button class="mtab" data-mt="mt5">Besaran Sudut</button>
+    <button class="mtab" data-mt="mt6">Kecepatan</button>
+    <button class="mtab" data-mt="mt7">Periode &amp; Frekuensi</button>
+    <button class="mtab" data-mt="mt8">P. Sentripetal</button>
+    <button class="mtab" data-mt="mt9">Gaya Sentripetal</button>
+  </div>
+
+  <div class="msec active" id="mt1"><div class="mcard">
+    <h3>🌀 Pengertian Gerak Melingkar</h3>
+    <p>Gerak melingkar adalah gerak suatu benda yang lintasannya berupa <b>lingkaran</b>. Walaupun kelajuannya bisa konstan,
+    arah kecepatannya terus berubah, sehingga benda selalu memiliki percepatan yang mengarah ke pusat lingkaran.</p>
+    <p>Contoh sehari-hari: jarum jam, kincir ria, satelit mengorbit Bumi, batu yang diputar dengan tali, kipas angin, dan roda kendaraan.</p>
+    <table class="tbl"><tr><th>Gerak Linear</th><th>Padanan Sudut</th></tr>
+    <tr><td>Posisi x (m)</td><td>Sudut θ (rad)</td></tr>
+    <tr><td>Kecepatan v (m/s)</td><td>Kecepatan sudut ω (rad/s)</td></tr>
+    <tr><td>Percepatan a (m/s²)</td><td>Percepatan sudut α (rad/s²)</td></tr></table>
+  </div></div>
+
+  <div class="msec" id="mt2"><div class="mcard">
+    <h3>✨ Karakteristik Gerak Melingkar</h3>
+    <ul>
+      <li>Jari-jari lintasan <b>r</b> selalu konstan.</li>
+      <li>Kecepatan linear selalu <b>menyinggung lintasan</b> (tangensial).</li>
+      <li>Terdapat <b>percepatan sentripetal</b> yang selalu menuju pusat lingkaran.</li>
+      <li>Percepatan sentripetal mengubah <b>arah</b> kecepatan, bukan besarnya (pada GMB).</li>
+      <li>Diperlukan <b>gaya sentripetal</b> agar benda tetap pada lintasan melingkar.</li>
+    </ul>
+  </div></div>
+
+  <div class="msec" id="mt3"><div class="mcard">
+    <h3>🔄 Gerak Melingkar Beraturan (GMB)</h3>
+    <p>Pada GMB, <b>kecepatan sudut ω konstan</b>. Kelajuan linear tetap, namun arah kecepatan berubah terus-menerus.
+    Tidak ada percepatan tangensial (a<sub>t</sub> = 0); yang ada hanyalah percepatan sentripetal.</p>
+    <div class="formula">θ = θ₀ + ω·t &nbsp;&nbsp;|&nbsp;&nbsp; ω = konstan<small>Sudut bertambah secara linear terhadap waktu</small></div>
+    <p>Contoh: komidi putar yang berputar stabil, jarum detik jam dinding.</p>
+  </div></div>
+
+  <div class="msec" id="mt4"><div class="mcard">
+    <h3>🚀 Gerak Melingkar Berubah Beraturan (GMBB)</h3>
+    <p>Pada GMBB, benda mengalami <b>percepatan sudut α konstan</b> sehingga kecepatan sudutnya berubah secara teratur.
+    Muncul percepatan tangensial a<sub>t</sub> = α·r di samping percepatan sentripetal.</p>
+    <div class="formula">ω<sub>t</sub> = ω₀ + α·t<small>Analog dengan v = v₀ + a·t</small></div>
+    <div class="formula">θ = θ₀ + ω₀·t + ½·α·t²<small>Analog dengan x = x₀ + v₀t + ½at²</small></div>
+    <div class="formula">ω<sub>t</sub>² = ω₀² + 2·α·Δθ<small>Analog dengan v² = v₀² + 2aΔx</small></div>
+  </div></div>
+
+  <div class="msec" id="mt5"><div class="mcard">
+    <h3>📐 Besaran Sudut</h3>
+    <table class="tbl">
+    <tr><th>Besaran</th><th>Simbol</th><th>Satuan SI</th><th>Satuan Lain</th></tr>
+    <tr><td>Sudut tempuh</td><td>θ</td><td>radian (rad)</td><td>derajat (°), putaran</td></tr>
+    <tr><td>Kecepatan sudut</td><td>ω</td><td>rad/s</td><td>rpm, putaran/s</td></tr>
+    <tr><td>Percepatan sudut</td><td>α</td><td>rad/s²</td><td>—</td></tr></table>
+    <div class="formula">1 putaran = 2π rad = 360°<small>Konversi dasar sudut</small></div>
+  </div></div>
+
+  <div class="msec" id="mt6"><div class="mcard">
+    <h3>⚡ Kecepatan Sudut &amp; Kecepatan Linear</h3>
+    <div class="formula">ω = Δθ / Δt<small>Kecepatan sudut: laju perubahan sudut</small></div>
+    <div class="formula">v = ω · r<small>Hubungan kecepatan linear dan sudut</small></div>
+    <p>Semakin jauh posisi benda dari pusat (r besar), semakin besar kecepatan linearnya walau kecepatan sudutnya sama.
+    Inilah mengapa ujung baling-baling kipas bergerak jauh lebih cepat daripada pangkalnya.</p>
+  </div></div>
+
+  <div class="msec" id="mt7"><div class="mcard">
+    <h3>⏱ Periode &amp; Frekuensi</h3>
+    <div class="formula">T = 2π / ω &nbsp;&nbsp;&nbsp; f = 1 / T &nbsp;&nbsp;&nbsp; ω = 2πf<small>T = periode (s), f = frekuensi (Hz)</small></div>
+    <p><b>Periode (T)</b> adalah waktu untuk satu putaran penuh. <b>Frekuensi (f)</b> adalah jumlah putaran tiap detik.</p>
+    <div class="formula">v = 2πr / T<small>Kecepatan linear berdasarkan periode</small></div>
+  </div></div>
+
+  <div class="msec" id="mt8"><div class="mcard">
+    <h3>🎯 Percepatan Sentripetal</h3>
+    <p>Percepatan yang selalu <b>mengarah ke pusat lingkaran</b> dan berfungsi mengubah arah kecepatan benda.</p>
+    <div class="formula">a<sub>c</sub> = v² / r = ω² · r<small>Satuan: m/s²</small></div>
+    <p>Semakin cepat putaran atau semakin kecil jari-jari, semakin besar percepatan sentripetal yang dibutuhkan.</p>
+  </div></div>
+
+  <div class="msec" id="mt9"><div class="mcard">
+    <h3>🧲 Gaya Sentripetal</h3>
+    <p>Resultan gaya yang menjaga benda tetap bergerak melingkar, arahnya <b>ke pusat lintasan</b>. Bisa berupa tegangan tali,
+    gravitasi, gaya gesek, atau gaya normal.</p>
+    <div class="formula">F<sub>c</sub> = m·v² / r = m·ω²·r<small>Satuan: Newton (N)</small></div>
+    <p>Jika gaya sentripetal hilang (misal tali putus), benda akan bergerak lurus menyinggung lintasan sesuai hukum I Newton.</p>
+  </div></div>
+</section>
+
+<!-- ================= PANEL SIMULASI ================= -->
+<section class="panel" id="panel-sim">
+  <div class="sim-grid">
+
+    <!-- ===== KOLOM KIRI : MODE & PARAMETER ===== -->
+    <div class="sim-col left">
+      <h4>⚙ MODE SIMULASI</h4>
+      <button class="mode-btn active" data-mode="gmb">🔄 GMB — Kecepatan Konstan</button>
+      <button class="mode-btn" data-mode="gmbb">🚀 GMBB — Percepatan Sudut</button>
+      <button class="mode-btn" data-mode="sentripetal">🧲 GAYA SENTRIPETAL</button>
+      <button class="mode-btn" data-mode="fenomena">🌍 FENOMENA KEHIDUPAN</button>
+
+      <div id="fenWrap" style="display:none;margin-top:10px">
+        <label style="font-size:11.5px;color:var(--muted)">Pilih Fenomena</label>
+        <select id="fenSel">
+          <option value="mobil">🏎 Mobil di Lintasan Melingkar</option>
+          <option value="tali">🪀 Bola dengan Tali</option>
+          <option value="kipas">🌀 Kipas Angin</option>
+          <option value="roda">🛞 Roda Sepeda</option>
+          <option value="komidi">🎠 Komidi Putar</option>
+          <option value="satelit">🛰 Satelit Mengorbit</option>
+        </select>
+      </div>
+
+      <h4 style="margin-top:16px">🎛 PARAMETER</h4>
+      <div class="ctl-row"><label>Massa <b>m</b> (kg)</label>
+        <div class="ctl-pair"><input type="range" id="sMassa" min="0.1" max="10" step="0.1" value="1"><input type="number" id="nMassa" min="0.1" max="10" step="0.1" value="1"></div></div>
+      <div class="ctl-row"><label>Radius <b>r</b> (m)</label>
+        <div class="ctl-pair"><input type="range" id="sRadius" min="1" max="10" step="0.1" value="3"><input type="number" id="nRadius" min="1" max="10" step="0.1" value="3"></div></div>
+      <div class="ctl-row" id="rowOmega"><label>Kecepatan sudut <b>ω</b> (rad/s)</label>
+        <div class="ctl-pair"><input type="range" id="sOmega" min="0.2" max="10" step="0.1" value="2"><input type="number" id="nOmega" min="0.2" max="10" step="0.1" value="2"></div></div>
+      <div class="ctl-row" id="rowOmega0" style="display:none"><label>Kecepatan sudut awal <b>ω₀</b> (rad/s)</label>
+        <div class="ctl-pair"><input type="range" id="sOmega0" min="0" max="10" step="0.1" value="1"><input type="number" id="nOmega0" min="0" max="10" step="0.1" value="1"></div></div>
+      <div class="ctl-row" id="rowAlpha" style="display:none"><label>Percepatan sudut <b>α</b> (rad/s²)</label>
+        <div class="ctl-pair"><input type="range" id="sAlpha" min="-3" max="3" step="0.1" value="0.5"><input type="number" id="nAlpha" min="-3" max="3" step="0.1" value="0.5"></div></div>
+      <div class="ctl-row"><label>Sudut awal <b>θ₀</b> (°)</label>
+        <div class="ctl-pair"><input type="range" id="sTheta0" min="0" max="360" step="5" value="0"><input type="number" id="nTheta0" min="0" max="360" step="5" value="0"></div></div>
+
+      <h4 style="margin-top:14px">🧭 TAMPILAN VEKTOR</h4>
+      <label class="cb-row"><input type="checkbox" id="cbV" checked><span class="sw" style="background:#6FE7FF"></span>Kecepatan linear <b style="color:#6FE7FF">v</b></label>
+      <label class="cb-row"><input type="checkbox" id="cbAc" checked><span class="sw" style="background:#FF5E7E"></span>Percepatan sentripetal <b style="color:#FF5E7E">a꜀</b></label>
+      <label class="cb-row"><input type="checkbox" id="cbAt" checked><span class="sw" style="background:#FFB020"></span>Percepatan tangensial <b style="color:#FFB020">aₜ</b></label>
+      <label class="cb-row"><input type="checkbox" id="cbFc"><span class="sw" style="background:#FFD9A0"></span>Gaya sentripetal <b style="color:#FFD9A0">F꜀</b></label>
+      <label class="cb-row"><input type="checkbox" id="cbR" checked><span class="sw" style="background:#F7EAD6"></span>Garis radius <b style="color:#F7EAD6">r</b></label>
+      <label class="cb-row"><input type="checkbox" id="cbLabels" checked>🏷 Label besaran</label>
+    </div>
+
+    <!-- ===== KOLOM TENGAH : ARENA 3D + PLAYBAR ===== -->
+    <div class="stage">
+      <div id="canvasWrap">
+        <div class="hud mono" id="hudTL">t = 0,00 s</div>
+        <div class="hud mono" id="hudTR">θ = 0,00 rad</div>
+        <div class="hud" id="hudBL">🖱 drag: rotasi &nbsp;•&nbsp; scroll / pinch: zoom</div>
+        <div class="cam-bar">
+          <button class="cam-btn" id="camReset">⟲ RESET</button>
+          <button class="cam-btn" id="camTop">⬇ ATAS</button>
+          <button class="cam-btn" id="camFront">◉ DEPAN</button>
+          <button class="cam-btn" id="camSide">◐ SAMPING</button>
+          <button class="cam-btn" id="camFree">✦ BEBAS</button>
+        </div>
+        <div id="webglError">⚠️ Peramban/perangkat Anda tidak mendukung WebGL.<br>Silakan gunakan Chrome versi terbaru untuk menampilkan laboratorium 3D.</div>
+      </div>
+
+      <!-- ★ PLAYBAR : kontrol langsung di bawah animasi ★ -->
+      <div class="playbar">
+        <div class="play-row">
+          <button class="btn btn-gold" id="btnStart">▶ MULAI</button>
+          <button class="btn btn-dark" id="btnPause" disabled>⏸ JEDA</button>
+          <button class="btn btn-cyan" id="btnResume" disabled>⏵ LANJUTKAN</button>
+          <button class="btn btn-dark" id="btnStep">⏭ LANGKAH</button>
+          <button class="btn btn-dark" id="btnReset">↺ RESET</button>
+          <button class="btn btn-dark" id="btnClearTrail">✦ HAPUS JEJAK</button>
+          <button class="btn btn-dark" id="btnResetAll">⟲ RESET SEMUA</button>
+        </div>
+        <div class="play-row speed-group">
+          <span class="sg-label">⏩ KECEPATAN</span>
+          <div class="chips" id="speedChips">
+            <div class="chip" data-speed="0.25">0,25×</div><div class="chip" data-speed="0.5">0,5×</div>
+            <div class="chip active" data-speed="1">1×</div><div class="chip" data-speed="2">2×</div><div class="chip" data-speed="4">4×</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== KOLOM KANAN : INFORMASI ===== -->
+    <div class="sim-col right">
+      <div class="rtabs">
+        <button class="rtab active" data-rt="besaran">BESARAN</button>
+        <button class="rtab" data-rt="rumus">RUMUS</button>
+        <button class="rtab" data-rt="hasil">HASIL</button>
+        <button class="rtab" data-rt="data">DATA</button>
+        <button class="rtab" data-rt="grafik">GRAFIK</button>
+        <button class="rtab" data-rt="lab">EKSPERIMEN</button>
+      </div>
+
+      <div class="rsec active" id="rt-besaran">
+        <div class="stat-grid">
+          <div class="stat"><div class="nm">Waktu t</div><div class="vl mono" id="q_t">0,00</div><div class="un">s</div></div>
+          <div class="stat"><div class="nm">Sudut θ</div><div class="vl mono" id="q_theta">0,00</div><div class="un">rad (<span id="q_deg">0°</span>)</div></div>
+          <div class="stat"><div class="nm">Kec. sudut ω</div><div class="vl mono" id="q_omega">2,00</div><div class="un">rad/s</div></div>
+          <div class="stat"><div class="nm">Periode T</div><div class="vl mono" id="q_T">—</div><div class="un">s</div></div>
+          <div class="stat"><div class="nm">Frekuensi f</div><div class="vl mono" id="q_f">0,00</div><div class="un">Hz</div></div>
+          <div class="stat"><div class="nm">Kec. linear v</div><div class="vl mono" id="q_v">0,00</div><div class="un">m/s</div></div>
+          <div class="stat"><div class="nm">P. sentripetal a꜀</div><div class="vl mono" id="q_ac">0,00</div><div class="un">m/s²</div></div>
+          <div class="stat"><div class="nm">P. tangensial aₜ</div><div class="vl mono" id="q_at">0,00</div><div class="un">m/s²</div></div>
+          <div class="stat full"><div class="nm">Gaya sentripetal F꜀</div><div class="vl mono" id="q_Fc">0,00</div><div class="un">Newton</div></div>
+          <div class="stat full"><div class="nm">Jumlah putaran</div><div class="vl mono" id="q_put">0,00</div><div class="un">putaran</div></div>
+        </div>
+      </div>
+
+      <div class="rsec" id="rt-rumus">
+        <div class="rf-item"><div class="f">ω = Δθ / Δt</div><div class="k">Kecepatan sudut (rad/s). Δθ: perubahan sudut, Δt: selang waktu.</div></div>
+        <div class="rf-item"><div class="f">v = ω · r</div><div class="k">Kecepatan linear (m/s). r: jari-jari lintasan (m).</div></div>
+        <div class="rf-item"><div class="f">T = 2π / ω &nbsp;•&nbsp; f = 1 / T</div><div class="k">Periode (s) dan frekuensi (Hz).</div></div>
+        <div class="rf-item"><div class="f">ω = 2πf</div><div class="k">Hubungan frekuensi dan kecepatan sudut.</div></div>
+        <div class="rf-item"><div class="f">v = 2πr / T</div><div class="k">Kecepatan linear berdasarkan periode.</div></div>
+        <div class="rf-item"><div class="f">a꜀ = v²/r = ω²r</div><div class="k">Percepatan sentripetal (m/s²), menuju pusat lintasan.</div></div>
+        <div class="rf-item"><div class="f">F꜀ = mv²/r = mω²r</div><div class="k">Gaya sentripetal (N), m: massa benda (kg).</div></div>
+        <div class="rf-item"><div class="f">ω<sub>t</sub> = ω₀ + αt</div><div class="k">GMBB: kecepatan sudut sesaat.</div></div>
+        <div class="rf-item"><div class="f">θ = θ₀ + ω₀t + ½αt²</div><div class="k">GMBB: sudut tempuh.</div></div>
+        <div class="rf-item"><div class="f">ω<sub>t</sub>² = ω₀² + 2αΔθ</div><div class="k">GMBB: tanpa variabel waktu.</div></div>
+        <div class="rf-item"><div class="f">aₜ = α · r</div><div class="k">Percepatan tangensial (m/s²), searah/berlawanan kecepatan.</div></div>
+        <div class="rf-item"><div class="f">a = √(a꜀² + aₜ²)</div><div class="k">Resultan percepatan total (m/s²).</div></div>
+      </div>
+
+      <div class="rsec" id="rt-hasil"><div id="hasilBox"></div></div>
+
+      <div class="rsec" id="rt-data">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Data dicatat otomatis setiap 1 detik simulasi.</p>
+        <div class="data-wrap"><table class="tbl"><thead><tr>
+          <th>t (s)</th><th>θ (rad)</th><th>ω (rad/s)</th><th>v (m/s)</th><th>a꜀</th><th>aₜ</th></tr></thead>
+        <tbody id="dataBody"><tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada data</td></tr></tbody></table></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-gold" id="btnCsv" style="flex:1">⬇ EKSPOR CSV</button>
+          <button class="btn btn-dark" id="btnClearData">🗑 HAPUS</button>
+        </div>
+      </div>
+
+      <div class="rsec" id="rt-grafik">
+        <label style="font-size:11.5px;color:var(--muted)">Besaran yang digambar</label>
+        <select id="chartQty">
+          <option value="theta">Sudut θ (rad)</option>
+          <option value="omega" selected>Kecepatan sudut ω (rad/s)</option>
+          <option value="v">Kecepatan linear v (m/s)</option>
+          <option value="ac">Percepatan sentripetal a꜀ (m/s²)</option>
+          <option value="at">Percepatan tangensial aₜ (m/s²)</option>
+        </select>
+        <div style="height:230px;margin-top:10px;position:relative"><canvas id="chartCanvas"></canvas></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-dark" id="btnChartPause" style="flex:1">⏸ JEDA GRAFIK</button>
+          <button class="btn btn-dark" id="btnChartReset" style="flex:1">↺ RESET GRAFIK</button>
+        </div>
+      </div>
+
+      <div class="rsec" id="rt-lab">
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px">Atur parameter di panel kiri, jalankan simulasi, lalu periksa apakah targetmu tercapai. ⚗️</p>
+        <div id="challengeList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL KUIS ================= -->
+<section class="panel" id="panel-kuis">
+  <div class="quiz-box">
+    <div id="quizHome" style="text-align:center;padding:24px 0">
+      <div style="font-size:52px;filter:drop-shadow(0 0 16px rgba(233,184,114,.6))">🏆</div>
+      <h2 style="font-family:'Cinzel',serif;letter-spacing:3px;color:var(--goldL);margin:14px 0 10px">TANTANGAN FISIKA</h2>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;max-width:460px;margin:0 auto 22px">
+        10 soal gerak melingkar dengan angka yang diacak setiap permainan. Pilih jawaban, periksa, dan pelajari pembahasannya.
+        Raih skor tertinggi dan jadilah Master Gerak Melingkar! ✨</p>
+      <button class="btn btn-gold" id="btnQuizStart" style="font-size:15px;padding:13px 34px">⚡ MULAI KUIS</button>
+    </div>
+    <div id="quizPlay" style="display:none">
+      <div class="q-head">
+        <span class="q-badge" id="qNum">SOAL 1/10</span>
+        <span class="q-badge" id="qScore">SKOR: 0</span>
+      </div>
+      <div class="q-bar"><div id="qFill"></div></div>
+      <div id="qText"></div>
+      <div id="qOptions"></div>
+      <div id="qFeedback"></div>
+      <div class="q-actions">
+        <button class="btn btn-gold" id="btnCheck" disabled>✔ PERIKSA</button>
+        <button class="btn btn-cyan" id="btnNext" style="display:none">LANJUT ➤</button>
+      </div>
+    </div>
+    <div id="quizResult" style="display:none;text-align:center;padding:20px 0">
+      <div style="font-size:52px" id="resEmoji">🌟</div>
+      <h2 style="font-family:'Cinzel',serif;letter-spacing:3px;color:var(--goldL);margin:10px 0">HASIL AKHIR</h2>
+      <div class="res-score" id="resScore">0</div>
+      <p id="resMsg" style="color:var(--muted);margin-bottom:22px"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-gold" id="btnRetry">🔁 ULANGI KUIS</button>
+        <button class="btn btn-dark" id="btnHome2">🏠 KEMBALI KE MENU</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Developed by <b>F.M WebStore</b> — <b>MatokaLabs</b> ✦ 3D Virtual Physics Laboratory</footer>
+</div><!-- /app -->
+
+<!-- ================= FLOATING NAV ================= -->
+<div id="floatNav">
+  <button class="fb" id="fbHome" title="Beranda">🏠</button>
+  <button class="fb cyanB" id="fbSound" title="Suara">🔊</button>
+  <button class="fb" id="fbFull" title="Layar penuh">⛶</button>
+</div>
+<div id="toast"></div>
+<canvas id="burst"></canvas>
+
+<script>
+/* ============================================================
+   1. KONFIGURASI & UTILITAS
+   ============================================================ */
+const TAU = Math.PI*2;
+const $  = id => document.getElementById(id);
+const nf = (x,d=2)=> !isFinite(x) ? '∞' : x.toFixed(d).replace('.',',');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let toastTmr=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTmr); toastTmr=setTimeout(()=>t.classList.remove('show'),2400); }
+
+/* ============================================================
+   2. AUDIO ENGINE (Web Audio API)
+   ============================================================ */
+const AudioSys={
+  ctx:null, on:true, amb:null,
+  ensure(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); },
+  tone(f,dur=.09,type='sine',g=.09,delay=0){ if(!this.on) return; this.ensure(); if(!this.ctx) return;
+    const t0=this.ctx.currentTime+delay, o=this.ctx.createOscillator(), gn=this.ctx.createGain();
+    o.type=type; o.frequency.value=f; gn.gain.setValueAtTime(0,t0);
+    gn.gain.linearRampToValueAtTime(g,t0+.012); gn.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(gn); gn.connect(this.ctx.destination); o.start(t0); o.stop(t0+dur+.05); },
+  play(n){ switch(n){
+    case 'click': this.tone(560,.07,'triangle',.07); break;
+    case 'nav':   this.tone(440,.08,'sine',.06); this.tone(660,.1,'sine',.05,.05); break;
+    case 'start': this.tone(392,.1,'sine',.08); this.tone(523,.12,'sine',.08,.09); this.tone(659,.16,'sine',.08,.18); break;
+    case 'pause': this.tone(500,.09,'sine',.07); this.tone(330,.14,'sine',.07,.08); break;
+    case 'ok':    [523,659,784,1047].forEach((f,i)=>this.tone(f,.16,'sine',.09,i*.1)); break;
+    case 'no':    this.tone(220,.2,'sawtooth',.05); this.tone(165,.3,'sawtooth',.05,.12); break;
+    case 'tick':  this.tone(880,.04,'square',.03); break; }},
+  ambient(start){ if(!this.ctx) return;
+    if(start && !this.amb){ const o1=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o1.frequency.value=55; o2.frequency.value=82.4; o1.type=o2.type='sine'; g.gain.value=.014;
+      o1.connect(g); o2.connect(g); g.connect(this.ctx.destination); o1.start(); o2.start(); this.amb={o1,o2,g}; }
+    if(!start && this.amb){ try{this.amb.o1.stop();this.amb.o2.stop();}catch(e){} this.amb=null; } }
+};
+const sfx=n=>AudioSys.play(n);
+
+/* ============================================================
+   3. STATE FISIKA
+   ============================================================ */
+const SIM={
+  mode:'gmb', fenomena:'mobil', running:false, speed:1,
+  t:0, theta:0, omega:2,
+  p:{ m:1, r:3, omega:2, omega0:1, alpha:.5, theta0:0 },
+  anchor:{ t:0, theta:0, omega:1 },
+  vec:{ v:true, ac:true, at:true, Fc:false, r:true, labels:true },
+  chartTimer:0, tableTimer:0, chartPaused:false
+};
+function compute(){
+  const r=SIM.p.r, m=SIM.p.m, w=SIM.omega;
+  const alpha=(SIM.mode==='gmbb')?SIM.p.alpha:0;
+  const v=Math.abs(w)*r, ac=w*w*r, at=Math.abs(alpha)*r, Fc=m*ac;
+  const T=(Math.abs(w)>1e-9)?TAU/Math.abs(w):Infinity;
+  const f=(Math.abs(w)>1e-9)?Math.abs(w)/TAU:0;
+  const aTot=Math.hypot(ac,at);
+  return {r,m,w,alpha,v,ac,at,Fc,T,f,aTot};
+}
+function physStep(dt){
+  if(SIM.mode==='gmbb'){ SIM.theta+=SIM.omega*dt+.5*SIM.p.alpha*dt*dt; SIM.omega+=SIM.p.alpha*dt; }
+  else { SIM.omega=SIM.p.omega; SIM.theta+=SIM.omega*dt; }
+  SIM.t+=dt;
+  SIM.chartTimer+=dt;
+  if(SIM.chartTimer>=0.2){ SIM.chartTimer=0; if(!SIM.chartPaused) pushChart(); }
+  SIM.tableTimer+=dt;
+  if(SIM.tableTimer>=1){ SIM.tableTimer=0; pushTable(); }
+}
+function resetSim(clearData=true){
+  SIM.t=0; SIM.theta=SIM.p.theta0*Math.PI/180;
+  SIM.omega=(SIM.mode==='gmbb')?SIM.p.omega0:SIM.p.omega;
+  SIM.anchor={t:0,theta:SIM.theta,omega:SIM.omega}; SIM.chartTimer=0; SIM.tableTimer=0;
+  trailCount=0; if(trailGeo) trailGeo.setDrawRange(0,0);
+  if(clearData){ clearChart(); clearTable(); }
+  setRunning(false); updateCtrlButtons();
+}
+function setRunning(v){ SIM.running=v; updateCtrlButtons(); updateStatus(); }
+
+/* ============================================================
+   4. UI & ROUTER
+   ============================================================ */
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $('panel-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='sim') setTimeout(resize3D,60);
+  if(name==='kuis') sfx('nav');
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{ sfx('click'); showPanel(b.dataset.panel); });
+document.querySelectorAll('.menu-card').forEach(c=>c.onclick=()=>{
+  sfx('click'); showPanel(c.dataset.goto);
+  if(c.dataset.rtab) setTimeout(()=>openRtab(c.dataset.rtab),80); });
+$('ctaStart').onclick=()=>{ sfx('start'); showPanel('sim'); };
+$('ctaMateri').onclick=()=>{ sfx('click'); showPanel('materi'); };
+
+document.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>{
+  sfx('tick');
+  document.querySelectorAll('.mtab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.msec').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $(b.dataset.mt).classList.add('active'); });
+
+function openRtab(id){
+  document.querySelectorAll('.rtab').forEach(x=>x.classList.toggle('active',x.dataset.rt===id));
+  document.querySelectorAll('.rsec').forEach(x=>x.classList.remove('active'));
+  $('rt-'+id).classList.add('active');
+  if(id==='grafik') setTimeout(()=>{ if(!chart) initChart(); else chart.resize(); },60);
+}
+document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{ sfx('tick'); openRtab(b.dataset.rt); });
+
+function tickClock(){
+  const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString('id-ID',{hour12:false});
+  $('dateline').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+setInterval(tickClock,1000); tickClock();
+function updateStatus(){
+  const p=$('statusPill'), t=$('statusTxt');
+  p.classList.remove('run','pause');
+  if(SIM.running){ p.classList.add('run'); t.textContent='BERJALAN'; }
+  else if(SIM.t>0){ p.classList.add('pause'); t.textContent='JEDA'; }
+  else t.textContent='SIAP';
+}
+
+/* ============================================================
+   5. KONTROL SIMULASI (INPUT, SLIDER, TOMBOL)
+   ============================================================ */
+function bindPair(sid,nid,key,onChange){
+  const s=$(sid), n=$(nid);
+  const apply=v=>{ v=clamp(parseFloat(v)||0,+s.min,+s.max); SIM.p[key]=v; s.value=v; n.value=v; if(onChange)onChange(v); updateAll(); };
+  s.addEventListener('input',()=>apply(s.value));
+  n.addEventListener('change',()=>apply(n.value));
+}
+bindPair('sMassa','nMassa','m');
+bindPair('sRadius','nRadius','r',()=>rebuildRings());
+bindPair('sOmega','nOmega','omega');
+bindPair('sOmega0','nOmega0','omega0',()=>{ resetSim(true); toast('ω₀ diubah — simulasi di-reset'); });
+bindPair('sAlpha','nAlpha','alpha',()=>{ SIM.anchor={t:SIM.t,theta:SIM.theta,omega:SIM.omega}; });
+bindPair('sTheta0','nTheta0','theta0',v=>{ if(SIM.t===0){ SIM.theta=v*Math.PI/180; SIM.anchor.theta=SIM.theta; } });
+
+document.querySelectorAll('#speedChips .chip').forEach(c=>c.onclick=()=>{
+  sfx('tick'); SIM.speed=parseFloat(c.dataset.speed);
+  document.querySelectorAll('#speedChips .chip').forEach(x=>x.classList.toggle('active',x===c)); });
+
+function updateCtrlButtons(){
+  $('btnStart').disabled=SIM.running;
+  $('btnPause').disabled=!SIM.running;
+  $('btnResume').disabled=SIM.running||SIM.t===0;
+  $('btnStep').disabled=SIM.running;
+}
+$('btnStart').onclick=()=>{ sfx('start'); setRunning(true); };
+$('btnResume').onclick=()=>{ sfx('start'); setRunning(true); };
+$('btnPause').onclick=()=>{ sfx('pause'); setRunning(false); };
+$('btnStep').onclick=()=>{ sfx('tick'); physStep(0.1); updateAll(true); };
+$('btnReset').onclick=()=>{ sfx('pause'); resetSim(true); toast('Simulasi di-reset'); };
+$('btnClearTrail').onclick=()=>{ sfx('tick'); trailCount=0; trailGeo.setDrawRange(0,0); toast('Jejak dihapus'); };
+$('btnResetAll').onclick=()=>{
+  sfx('pause');
+  const def={m:1,r:3,omega:2,omega0:1,alpha:.5,theta0:0};
+  Object.assign(SIM.p,def);
+  [['sMassa','nMassa','m'],['sRadius','nRadius','r'],['sOmega','nOmega','omega'],
+   ['sOmega0','nOmega0','omega0'],['sAlpha','nAlpha','alpha'],['sTheta0','nTheta0','theta0']]
+   .forEach(([s,n,k])=>{ $(s).value=def[k]; $(n).value=def[k]; });
+  SIM.speed=1; document.querySelectorAll('#speedChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.speed==='1'));
+  setMode(SIM.mode); rebuildRings(); resetSim(true); toast('Semua parameter dikembalikan ke awal');
+};
+
+[['cbV','v'],['cbAc','ac'],['cbAt','at'],['cbFc','Fc'],['cbR','r']].forEach(([id,k])=>{
+  $(id).addEventListener('change',e=>{ SIM.vec[k]=e.target.checked; sfx('tick'); }); });
+$('cbLabels').addEventListener('change',e=>{ SIM.vec.labels=e.target.checked; sfx('tick'); });
+
+function setMode(m){
+  SIM.mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  const gmbb=(m==='gmbb');
+  $('rowOmega').style.display=gmbb?'none':'block';
+  $('rowOmega0').style.display=gmbb?'block':'none';
+  $('rowAlpha').style.display=gmbb?'block':'none';
+  $('fenWrap').style.display=(m==='fenomena')?'block':'none';
+  resetSim(true);
+}
+document.querySelectorAll('.mode-btn').forEach(b=>b.onclick=()=>{ sfx('click'); setMode(b.dataset.mode); });
+$('fenSel').addEventListener('change',e=>{ sfx('click'); SIM.fenomena=e.target.value; resetSim(false); toast('Fenomena: '+e.target.selectedOptions[0].text); });
+
+/* ============================================================
+   6. THREE.JS — LINGKUNGAN LAB 3D
+   ============================================================ */
+let renderer,scene,camera,controls,threeOK=false;
+let gridHelper,particles,pGeo;
+let guideRing,glowDisc,coreGroup,coreLight,ball,ballLight,startMarker;
+let radiusLine,radGeo,angleArc,arcGeo,trail,trailGeo,trailCount=0;
+let arrV,arrAc,arrAt,arrFc,lblV,lblAc,lblAt,lblFc,lblR,dirArc,dirCone,dirGeo;
+let fen={}; const TRAIL_MAX=340;
+let camTween=null;
+
+function initThree(){
+  if(typeof THREE==='undefined'){ $('webglError').style.display='flex'; return; }
+  try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+  catch(e){ $('webglError').style.display='flex'; return; }
+  threeOK=true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const wrap=$('canvasWrap'); wrap.insertBefore(renderer.domElement,wrap.firstChild);
+
+  scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x140c26,0.016);
+  camera=new THREE.PerspectiveCamera(52,1,.1,300);
+  camera.position.set(11,9,15);
+
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,1,0); controls.enableDamping=true; controls.dampingFactor=.08;
+  controls.minDistance=4; controls.maxDistance=70; controls.maxPolarAngle=Math.PI*.495;
+
+  scene.add(new THREE.AmbientLight(0x9986c8,.55));
+  const dir=new THREE.DirectionalLight(0xffe9c4,.85); dir.position.set(9,16,7); scene.add(dir);
+  const cy=new THREE.PointLight(0x6FE7FF,.5,60); cy.position.set(-10,7,-10); scene.add(cy);
+
+  gridHelper=new THREE.GridHelper(60,60,0x6a4f9e,0x2c1d4d);
+  gridHelper.material.transparent=true; gridHelper.material.opacity=.5; scene.add(gridHelper);
+
+  const N=280, pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ pos[i*3]=(Math.random()-.5)*56; pos[i*3+1]=Math.random()*20; pos[i*3+2]=(Math.random()-.5)*56;
+    const gold=Math.random()>.4, c=gold?new THREE.Color(0xE9B872):new THREE.Color(0x6FE7FF);
+    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+  pGeo=new THREE.BufferGeometry();
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  pGeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  particles=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,opacity:.8,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(particles);
+
+  guideRing=new THREE.Mesh(new THREE.TorusGeometry(3,.06,14,140),
+    new THREE.MeshStandardMaterial({color:0xE9B872,emissive:0xE9B872,emissiveIntensity:.9,metalness:.6,roughness:.3}));
+  guideRing.rotation.x=Math.PI/2; guideRing.position.y=.55; scene.add(guideRing);
+  glowDisc=new THREE.Mesh(new THREE.CircleGeometry(1,64),
+    new THREE.MeshBasicMaterial({color:0x6FE7FF,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false}));
+  glowDisc.rotation.x=-Math.PI/2; glowDisc.position.y=.03; scene.add(glowDisc);
+
+  coreGroup=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),
+    new THREE.MeshStandardMaterial({color:0xFFD9A0,emissive:0xE9B872,emissiveIntensity:1.4,metalness:.8,roughness:.2}));
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(.78,24,24),
+    new THREE.MeshBasicMaterial({color:0xFFD9A0,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+  coreGroup.add(core,halo); coreGroup.position.y=.55;
+  coreLight=new THREE.PointLight(0xE9B872,1.3,26); coreLight.position.y=.55;
+  scene.add(coreGroup,coreLight);
+
+  ball=new THREE.Mesh(new THREE.SphereGeometry(.34,28,28),
+    new THREE.MeshStandardMaterial({color:0xFFD9A0,emissive:0xE9B872,emissiveIntensity:.85,metalness:.7,roughness:.25}));
+  ballLight=new THREE.PointLight(0xE9B872,.9,9); ball.add(ballLight); scene.add(ball);
+
+  startMarker=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,12),
+    new THREE.MeshStandardMaterial({color:0x6FE7FF,emissive:0x6FE7FF,emissiveIntensity:.8}));
+  scene.add(startMarker);
+
+  radGeo=new THREE.BufferGeometry();
+  radGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  radiusLine=new THREE.Line(radGeo,new THREE.LineDashedMaterial({color:0xF7EAD6,dashSize:.3,gapSize:.16,transparent:true,opacity:.85}));
+  scene.add(radiusLine);
+
+  arcGeo=new THREE.BufferGeometry();
+  arcGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(101*3),3));
+  angleArc=new THREE.Line(arcGeo,new THREE.LineBasicMaterial({color:0x6FE7FF,transparent:true,opacity:.9}));
+  scene.add(angleArc);
+
+  dirGeo=new THREE.BufferGeometry();
+  dirGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(40*3),3));
+  dirArc=new THREE.Line(dirGeo,new THREE.LineBasicMaterial({color:0x6FE7FF,transparent:true,opacity:.8}));
+  dirCone=new THREE.Mesh(new THREE.ConeGeometry(.14,.4,12),new THREE.MeshBasicMaterial({color:0x6FE7FF}));
+  scene.add(dirArc,dirCone);
+
+  trailGeo=new THREE.BufferGeometry();
+  trailGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRAIL_MAX*3),3));
+  trailGeo.setDrawRange(0,0);
+  trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xFFD9A0,transparent:true,opacity:.75,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(trail);
+
+  arrV =new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x6FE7FF,.4,.22);
+  arrAc=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0xFF5E7E,.4,.22);
+  arrAt=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0xFFB020,.35,.2);
+  arrFc=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0xFFD9A0,.45,.25);
+  scene.add(arrV,arrAc,arrAt,arrFc);
+
+  function makeLabel(txt,color){
+    const cv=document.createElement('canvas'); cv.width=256; cv.height=128;
+    const g=cv.getContext('2d'); g.font='bold 72px Georgia'; g.textAlign='center'; g.textBaseline='middle';
+    g.shadowColor=color; g.shadowBlur=22; g.fillStyle=color; g.fillText(txt,128,64);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+    sp.scale.set(1.9,.95,1); return sp;
+  }
+  lblV=makeLabel('v','#6FE7FF'); lblAc=makeLabel('a꜀','#FF5E7E');
+  lblAt=makeLabel('aₜ','#FFB020'); lblFc=makeLabel('F꜀','#FFD9A0'); lblR=makeLabel('r','#F7EAD6');
+  scene.add(lblV,lblAc,lblAt,lblFc,lblR);
+
+  buildFenomena();
+  resize3D();
+  window.addEventListener('resize',resize3D);
+}
+function resize3D(){
+  if(!threeOK) return;
+  const w=$('canvasWrap'); const W=w.clientWidth, H=w.clientHeight;
+  if(W===0||H===0) return;
+  renderer.setSize(W,H); camera.aspect=W/H; camera.updateProjectionMatrix();
+}
+
+function buildFenomena(){
+  const car=new THREE.Group();
+  const bodyM=new THREE.MeshStandardMaterial({color:0xE9B872,metalness:.75,roughness:.3,emissive:0x39245B,emissiveIntensity:.3});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.62,.34,1.3),bodyM); body.position.y=.3;
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(.5,.26,.6),
+    new THREE.MeshStandardMaterial({color:0x6FE7FF,metalness:.6,roughness:.15,emissive:0x1a5866,emissiveIntensity:.5}));
+  cabin.position.set(0,.53,-.05); car.add(body,cabin);
+  const wM=new THREE.MeshStandardMaterial({color:0x1c1233,metalness:.4,roughness:.7});
+  [[-.34,.16,.42],[.34,.16,.42],[-.34,.16,-.42],[.34,.16,-.42]].forEach(p=>{
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.12,16),wM);
+    w.rotation.z=Math.PI/2; w.position.set(...p); car.add(w); });
+  const track=new THREE.Mesh(new THREE.RingGeometry(1,1,64),
+    new THREE.MeshStandardMaterial({color:0x2c1d4d,metalness:.2,roughness:.9,transparent:true,opacity:.85,side:THREE.DoubleSide}));
+  track.rotation.x=-Math.PI/2; track.position.y=.02;
+  const gMobil=new THREE.Group(); gMobil.add(car,track); gMobil.userData={marker:car,orient:car};
+  fen.mobil=gMobil; scene.add(gMobil);
+
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.6,14),
+    new THREE.MeshStandardMaterial({color:0x574084,metalness:.6,roughness:.4}));
+  pole.position.y=1.3;
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.16,14,14),
+    new THREE.MeshStandardMaterial({color:0xE9B872,emissive:0xE9B872,emissiveIntensity:.7}));
+  top.position.y=2.6;
+  const ballT=new THREE.Mesh(new THREE.SphereGeometry(.3,22,22),
+    new THREE.MeshStandardMaterial({color:0xFF5E7E,emissive:0xFF5E7E,emissiveIntensity:.5,metalness:.5,roughness:.3}));
+  const stringG=new THREE.BufferGeometry();
+  stringG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const string=new THREE.Line(stringG,new THREE.LineBasicMaterial({color:0xF7EAD6,transparent:true,opacity:.8}));
+  const gTali=new THREE.Group(); gTali.add(pole,top,ballT,string);
+  gTali.userData={marker:ballT,string,stringG}; fen.tali=gTali; scene.add(gTali);
+
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.2,24),
+    new THREE.MeshStandardMaterial({color:0x39245B,metalness:.6,roughness:.4}));
+  base.position.y=.1;
+  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.9,12),
+    new THREE.MeshStandardMaterial({color:0x574084,metalness:.6,roughness:.4}));
+  stick.position.y=1.05;
+  const hub=new THREE.Mesh(new THREE.SphereGeometry(.3,18,18),
+    new THREE.MeshStandardMaterial({color:0xE9B872,emissive:0xE9B872,emissiveIntensity:.8,metalness:.7,roughness:.25}));
+  hub.position.y=2.1;
+  const blades=new THREE.Group(); blades.position.y=2.1;
+  const bM=new THREE.MeshStandardMaterial({color:0x6FE7FF,metalness:.55,roughness:.3,emissive:0x155e70,emissiveIntensity:.55,
+    transparent:true,opacity:.92,side:THREE.DoubleSide});
+  for(let i=0;i<3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(.28,1,0.045),bM);
+    b.position.y=.62; const h=new THREE.Group(); h.add(b); h.rotation.z=i*TAU/3; blades.add(h); }
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.13,14,14),
+    new THREE.MeshStandardMaterial({color:0xFFD9A0,emissive:0xFFD9A0,emissiveIntensity:1}));
+  tip.position.y=1.15; blades.children[0].add(tip);
+  const gKipas=new THREE.Group(); gKipas.add(base,stick,hub,blades);
+  gKipas.userData={marker:tip,blades}; fen.kipas=gKipas; scene.add(gKipas);
+
+  const wheelG=new THREE.Group();
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.07,12,80),
+    new THREE.MeshStandardMaterial({color:0xE9B872,metalness:.8,roughness:.25,emissive:0x5a4018,emissiveIntensity:.4}));
+  const hubR=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.2,14),
+    new THREE.MeshStandardMaterial({color:0xF7EAD6,metalness:.7,roughness:.3}));
+  hubR.rotation.x=Math.PI/2; wheelG.add(rim,hubR);
+  const sM=new THREE.MeshBasicMaterial({color:0xD8C4A8,transparent:true,opacity:.7});
+  for(let i=0;i<8;i++){ const s=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2,6),sM);
+    s.rotation.z=i*Math.PI/8; wheelG.add(s); }
+  const rimDot=new THREE.Mesh(new THREE.SphereGeometry(.15,14,14),
+    new THREE.MeshStandardMaterial({color:0x6FE7FF,emissive:0x6FE7FF,emissiveIntensity:1}));
+  rimDot.position.set(1,0,0); wheelG.add(rimDot);
+  const axle=new THREE.Group(); axle.add(wheelG);
+  const forkM=new THREE.MeshStandardMaterial({color:0x574084,metalness:.6,roughness:.4});
+  const f1=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,10),forkM); f1.position.set(0,-.5,.14);
+  const f2=f1.clone(); f2.position.z=-.14; axle.add(f1,f2);
+  const gRoda=new THREE.Group(); gRoda.add(axle);
+  gRoda.userData={marker:rimDot,wheel:wheelG}; fen.roda=gRoda; scene.add(gRoda);
+
+  const gK=new THREE.Group();
+  const plat=new THREE.Mesh(new THREE.CylinderGeometry(1,1.05,.22,48),
+    new THREE.MeshStandardMaterial({color:0x39245B,metalness:.55,roughness:.45,emissive:0x1a0f33,emissiveIntensity:.5}));
+  plat.position.y=.11;
+  const cpole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,2.6,14),
+    new THREE.MeshStandardMaterial({color:0xE9B872,metalness:.7,roughness:.3}));
+  cpole.position.y=1.5;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.25,.8,36),
+    new THREE.MeshStandardMaterial({color:0xE9B872,metalness:.6,roughness:.35,emissive:0x7a5a2c,emissiveIntensity:.35}));
+  roof.position.y=3.1;
+  gK.add(plat,cpole,roof);
+  const horses=new THREE.Group(); gK.add(horses);
+  const hM=[0xFF5E7E,0x6FE7FF,0xFFB020,0x7CFF9E];
+  for(let i=0;i<4;i++){
+    const h=new THREE.Group(); const a=i*TAU/4;
+    const hp=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.8,10),
+      new THREE.MeshStandardMaterial({color:0xF7EAD6,metalness:.6,roughness:.35}));
+    hp.position.y=1.7;
+    const hb=new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.6),
+      new THREE.MeshStandardMaterial({color:hM[i],emissive:hM[i],emissiveIntensity:.4,metalness:.4,roughness:.4}));
+    hb.position.y=1.0;
+    h.add(hp,hb); h.position.set(Math.cos(a),0,Math.sin(a)); horses.add(h);
+  }
+  gK.userData={marker:horses.children[0].children[1],horses};
+  fen.komidi=gK; scene.add(gK);
+
+  const planet=new THREE.Mesh(new THREE.SphereGeometry(1.05,32,32),
+    new THREE.MeshStandardMaterial({color:0x3f7fd9,emissive:0x1a4d8f,emissiveIntensity:.6,metalness:.2,roughness:.55}));
+  planet.position.y=1.0;
+  const atmos=new THREE.Mesh(new THREE.SphereGeometry(1.25,32,32),
+    new THREE.MeshBasicMaterial({color:0x6FE7FF,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));
+  atmos.position.y=1.0;
+  const sat=new THREE.Group();
+  const sBody=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.6),
+    new THREE.MeshStandardMaterial({color:0xD8C4A8,metalness:.85,roughness:.25}));
+  const pM=new THREE.MeshStandardMaterial({color:0x2a63c4,emissive:0x1a4d8f,emissiveIntensity:.6,metalness:.6,roughness:.3,side:THREE.DoubleSide});
+  const p1=new THREE.Mesh(new THREE.BoxGeometry(1.1,.02,.42),pM); p1.position.x=.85;
+  const p2=p1.clone(); p2.position.x=-.85;
+  const ant=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),
+    new THREE.MeshStandardMaterial({color:0xFFD9A0,emissive:0xFFD9A0,emissiveIntensity:1}));
+  ant.position.y=.32;
+  sat.add(sBody,p1,p2,ant);
+  const gSat=new THREE.Group(); gSat.add(planet,atmos,sat);
+  gSat.userData={marker:sat,orient:sat}; fen.satelit=gSat; scene.add(gSat);
+
+  Object.values(fen).forEach(g=>g.visible=false);
+}
+
+function rebuildRings(){
+  if(!threeOK) return;
+  const r=SIM.p.r;
+  guideRing.geometry.dispose(); guideRing.geometry=new THREE.TorusGeometry(r,.06,14,140);
+  glowDisc.scale.set(r*1.28,r*1.28,1);
+  if(fen.mobil){ const t=fen.mobil.children[1];
+    t.geometry.dispose(); t.geometry=new THREE.RingGeometry(Math.max(.3,r-.9),r+.9,64); }
+  if(fen.komidi){ fen.komidi.children[0].geometry.dispose();
+    fen.komidi.children[0].geometry=new THREE.CylinderGeometry(r+.5,r+.55,.22,48);
+    fen.komidi.children[2].geometry.dispose();
+    fen.komidi.children[2].geometry=new THREE.ConeGeometry(r+.75,.8,36);
+    const hs=fen.komidi.userData.horses;
+    hs.children.forEach((h,i)=>{ const a=i*TAU/4; h.position.set(Math.cos(a)*r,0,Math.sin(a)*r); }); }
+  if(fen.roda){ const rim=fen.roda.userData.wheel.children[0];
+    rim.geometry.dispose(); rim.geometry=new THREE.TorusGeometry(r,.07,12,80);
+    fen.roda.userData.wheel.children.forEach((c,i)=>{ if(i>=2&&i<10){ c.scale.set(1,r,1); } });
+    fen.roda.userData.marker.position.set(r,0,0); }
+}
+
+/* ============================================================
+   7. UPDATE ADEGAN TIAP FRAME
+   ============================================================ */
+const _v=new THREE.Vector3(), _c=new THREE.Vector3(), _tan=new THREE.Vector3(), _dir=new THREE.Vector3();
+function getFrame(){
+  const r=SIM.p.r, th=SIM.theta; let pos,center;
+  const flat=(SIM.mode!=='fenomena')||!['kipas','roda'].includes(SIM.fenomena);
+  if(SIM.mode==='fenomena'&&SIM.fenomena==='kipas'){ center=new THREE.Vector3(0,2.1,0); pos=new THREE.Vector3(r*Math.cos(th),2.1+r*Math.sin(th),0); }
+  else if(SIM.mode==='fenomena'&&SIM.fenomena==='roda'){ center=new THREE.Vector3(0,r,0); pos=new THREE.Vector3(r*Math.cos(th),r+r*Math.sin(th),0); }
+  else{
+    const h=(SIM.mode==='fenomena')?({mobil:.16,tali:.9,komidi:1.0,satelit:1.0}[SIM.fenomena]||.55):.55;
+    center=new THREE.Vector3(0,h,0); pos=new THREE.Vector3(r*Math.cos(th),h,r*Math.sin(th));
+  }
+  const vert=!flat;
+  _tan.set(-Math.sin(th), vert?Math.cos(th):0, vert?0:Math.cos(th));
+  return {pos,center,flat};
+}
+function setArrow(arrow,origin,vec,maxLen,k){
+  const m=vec.length();
+  if(m<1e-4||!arrow.userData.on){ arrow.visible=false; return; }
+  arrow.visible=true;
+  const len=maxLen*m/(m+k);
+  arrow.position.copy(origin);
+  _dir.copy(vec).normalize(); arrow.setDirection(_dir);
+  arrow.setLength(Math.max(len,.3),Math.min(.42,len*.3),Math.min(.24,len*.18));
+}
+let prevTrail=new THREE.Vector3(1e9,0,0);
+
+function updateScene(dt,force){
+  if(!threeOK) return;
+  const C=compute(); const r=SIM.p.r, th=SIM.theta;
+  const F=getFrame(); const vert=!F.flat;
+
+  const isFen=SIM.mode==='fenomena';
+  coreGroup.visible=coreLight.visible=!isFen||SIM.fenomena==='tali';
+  guideRing.rotation.x=vert?0:Math.PI/2; guideRing.rotation.y=0;
+  if(vert){ guideRing.position.set(0, SIM.fenomena==='roda'?r:2.1, 0); }
+  else guideRing.position.set(0,F.center.y,0);
+  Object.keys(fen).forEach(k=>fen[k].visible=isFen&&SIM.fenomena===k);
+  ball.visible=!isFen;
+
+  ball.position.copy(F.pos);
+  if(isFen){
+    const g=fen[SIM.fenomena], ud=g.userData;
+    if(SIM.fenomena==='mobil'||SIM.fenomena==='satelit'){
+      ud.orient.position.copy(F.pos);
+      const ahead=new THREE.Vector3(r*Math.cos(th+.09*Math.sign(SIM.omega||1)),F.pos.y,r*Math.sin(th+.09*Math.sign(SIM.omega||1)));
+      ud.orient.lookAt(ahead);
+      if(SIM.fenomena==='mobil') ud.orient.position.y=F.pos.y+.02;
+    }
+    if(SIM.fenomena==='tali'){ ud.marker.position.copy(F.pos);
+      const pa=ud.stringG.attributes.position.array;
+      pa[0]=0;pa[1]=2.6;pa[2]=0; pa[3]=F.pos.x;pa[4]=F.pos.y;pa[5]=F.pos.z;
+      ud.stringG.attributes.position.needsUpdate=true; }
+    if(SIM.fenomena==='kipas'){ ud.blades.rotation.z=th; ud.blades.scale.set(r,r,r); }
+    if(SIM.fenomena==='roda'){ ud.wheel.rotation.z=th; }
+    if(SIM.fenomena==='komidi'){ ud.horses.rotation.y=-th; }
+  }
+
+  const a0=SIM.p.theta0*Math.PI/180;
+  if(vert) startMarker.position.set(r*Math.cos(a0),(SIM.fenomena==='roda'?r:2.1)+r*Math.sin(a0),0);
+  else startMarker.position.set(r*Math.cos(a0),F.center.y+.32,r*Math.sin(a0));
+
+  radiusLine.visible=SIM.vec.r;
+  if(SIM.vec.r){ const pa=radGeo.attributes.position.array;
+    pa[0]=F.center.x;pa[1]=F.center.y;pa[2]=F.center.z; pa[3]=F.pos.x;pa[4]=F.pos.y;pa[5]=F.pos.z;
+    radGeo.attributes.position.needsUpdate=true; radiusLine.computeLineDistances();
+    lblR.visible=SIM.vec.labels;
+    lblR.position.copy(F.center).lerp(F.pos,.5).add(_v.set(0,.35,0)); }
+  else lblR.visible=false;
+
+  const tm=((th%TAU)+TAU)%TAU, rr=Math.max(.7,r*.35);
+  const n=100, pa2=arcGeo.attributes.position.array;
+  for(let i=0;i<=n;i++){ const a=tm*i/n;
+    if(vert){ const cy0=(SIM.fenomena==='roda')?r:2.1;
+      pa2[i*3]=rr*Math.cos(a); pa2[i*3+1]=cy0+rr*Math.sin(a); pa2[i*3+2]=0; }
+    else{ pa2[i*3]=rr*Math.cos(a); pa2[i*3+1]=F.center.y; pa2[i*3+2]=rr*Math.sin(a); } }
+  arcGeo.attributes.position.needsUpdate=true; arcGeo.setDrawRange(0,n+1);
+
+  const s=Math.sign(SIM.omega)||(SIM.mode==='gmbb'?Math.sign(SIM.p.alpha):1)||1;
+  const nD=39, paD=dirGeo.attributes.position.array;
+  const off=.45, span=.9;
+  for(let i=0;i<=nD;i++){ const a=th+s*(off+span*i/nD);
+    if(vert){ const cy0=(SIM.fenomena==='roda')?r:2.1;
+      paD[i*3]=(r+.35)*Math.cos(a); paD[i*3+1]=cy0+(r+.35)*Math.sin(a); paD[i*3+2]=0; }
+    else{ paD[i*3]=(r+.35)*Math.cos(a); paD[i*3+1]=F.center.y+.1; paD[i*3+2]=(r+.35)*Math.sin(a); } }
+  dirGeo.attributes.position.needsUpdate=true; dirGeo.setDrawRange(0,nD+1);
+  const aEnd=th+s*(off+span);
+  dirCone.position.set(vert?(r+.35)*Math.cos(aEnd):F.center.x+(r+.35)*Math.cos(aEnd),
+    vert?((SIM.fenomena==='roda')?r:2.1)+(r+.35)*Math.sin(aEnd):F.center.y+.1,
+    vert?0:F.center.z+(r+.35)*Math.sin(aEnd));
+  _dir.set(-Math.sin(aEnd)*s, vert?Math.cos(aEnd)*s:0, vert?0:Math.cos(aEnd)*s).normalize();
+  dirCone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),_dir);
+
+  const o=F.pos;
+  const vVec=_v.copy(_tan).multiplyScalar(SIM.omega*r);
+  const acVec=_c.copy(F.center).sub(F.pos).normalize().multiplyScalar(C.ac);
+  const atVec=new THREE.Vector3().copy(_tan).multiplyScalar((SIM.mode==='gmbb'?SIM.p.alpha:0)*r);
+  const fcVec=new THREE.Vector3().copy(F.center).sub(F.pos).normalize().multiplyScalar(C.Fc);
+  arrV.userData.on =SIM.vec.v;
+  arrAc.userData.on=SIM.vec.ac;
+  arrAt.userData.on=SIM.vec.at&&SIM.mode==='gmbb';
+  arrFc.userData.on=SIM.vec.Fc;
+  setArrow(arrV ,o,vVec ,5,6);
+  setArrow(arrAc,o,acVec,5,12);
+  setArrow(arrAt,o,atVec,4,5);
+  const oF=o.clone().add(new THREE.Vector3(0,.28,0));
+  setArrow(arrFc,oF,fcVec,5,45);
+  const showL=SIM.vec.labels;
+  function placeLbl(sp,arr,vec){ sp.visible=arr.visible&&showL&&vec.length()>.05;
+    if(sp.visible){ sp.position.copy(arr.position).add(_dir.copy(vec).normalize().multiplyScalar(Math.min(5,5*vec.length()/(vec.length()+8))+.4)); } }
+  placeLbl(lblV ,arrV ,vVec); placeLbl(lblAc,arrAc,acVec);
+  placeLbl(lblAt,arrAt,atVec); placeLbl(lblFc,arrFc,fcVec);
+
+  if((SIM.running||force)&&o.distanceTo(prevTrail)>.06){
+    if(trailCount>=TRAIL_MAX){ const arrT=trailGeo.attributes.position.array;
+      arrT.copyWithin(0,3); trailCount=TRAIL_MAX-1; }
+    const arrT=trailGeo.attributes.position.array;
+    arrT[trailCount*3]=o.x; arrT[trailCount*3+1]=o.y; arrT[trailCount*3+2]=o.z;
+    trailCount++; trailGeo.setDrawRange(0,trailCount);
+    trailGeo.attributes.position.needsUpdate=true; prevTrail.copy(o);
+  }
+
+  const tNow=performance.now()/1000;
+  const pulse=1+.12*Math.sin(tNow*2.4);
+  coreGroup.scale.set(pulse,pulse,pulse);
+  coreGroup.rotation.y+=dt*.7; coreGroup.rotation.x+=dt*.3;
+  coreLight.intensity=1.1+.4*Math.sin(tNow*2.4);
+  ballLight.intensity=.7+.3*Math.sin(tNow*3);
+  glowDisc.material.opacity=.05+.025*Math.sin(tNow*1.7);
+  const pp=pGeo.attributes.position.array;
+  for(let i=0;i<pp.length;i+=3){ pp[i+1]+=dt*.35; if(pp[i+1]>20) pp[i+1]=0; }
+  pGeo.attributes.position.needsUpdate=true;
+}
+
+/* ============================================================
+   8. KAMERA
+   ============================================================ */
+function tweenCamTo(pos,tgt){
+  camTween={p0:camera.position.clone(),p1:new THREE.Vector3(...pos),
+            t0:controls.target.clone(),t1:new THREE.Vector3(...tgt),t:0};
+}
+function updateCamTween(dt){
+  if(!camTween) return;
+  camTween.t=Math.min(1,camTween.t+dt/0.8);
+  const e=camTween.t<.5?4*camTween.t**3:1-Math.pow(-2*camTween.t+2,3)/2;
+  camera.position.lerpVectors(camTween.p0,camTween.p1,e);
+  controls.target.lerpVectors(camTween.t0,camTween.t1,e);
+  if(camTween.t>=1) camTween=null;
+}
+$('camReset').onclick =()=>{sfx('tick');tweenCamTo([11,9,15],[0,1,0]);};
+$('camTop').onclick   =()=>{sfx('tick');tweenCamTo([0,26,.01],[0,0,0]);};
+$('camFront').onclick =()=>{sfx('tick');tweenCamTo([0,4.5,22],[0,1.4,0]);};
+$('camSide').onclick  =()=>{sfx('tick');tweenCamTo([22,4.5,0],[0,1.4,0]);};
+$('camFree').onclick  =()=>{sfx('tick');tweenCamTo([-11,7,-14],[0,1,0]);};
+
+/* ============================================================
+   9. DASHBOARD & HASIL
+   ============================================================ */
+function updateDash(){
+  const C=compute();
+  $('q_t').textContent=nf(SIM.t); $('hudTL').textContent='t = '+nf(SIM.t)+' s';
+  const thMod=((SIM.theta%TAU)+TAU)%TAU;
+  $('q_theta').textContent=nf(thMod); $('q_deg').textContent=nf(thMod*180/Math.PI,0)+'°';
+  $('hudTR').textContent='θ = '+nf(thMod)+' rad';
+  $('q_omega').textContent=nf(SIM.omega);
+  $('q_T').textContent=nf(C.T);
+  $('q_f').textContent=nf(C.f);
+  $('q_v').textContent=nf(C.v);
+  $('q_ac').textContent=nf(C.ac);
+  $('q_at').textContent=nf(C.at);
+  $('q_Fc').textContent=nf(C.Fc);
+  $('q_put').textContent=nf(Math.abs(SIM.theta-SIM.anchor.theta)/TAU);
+}
+function updateHasil(){
+  const C=compute(); const gmbb=SIM.mode==='gmbb';
+  const p=SIM.p; let h='';
+  const line=(n,f)=>`<div class="calc-line">${n} → ${f}</div>`;
+  if(gmbb){
+    const dtA=SIM.t-SIM.anchor.t;
+    h+=line('ω<sub>t</sub> = ω₀ + α·t',`${nf(SIM.anchor.omega)} + ${nf(p.alpha)} × ${nf(dtA)} = <span class="res">${nf(SIM.omega)} rad/s</span>`);
+    const dTh=SIM.theta-SIM.anchor.theta;
+    h+=line('Δθ = ω₀t + ½αt²',`${nf(SIM.anchor.omega)}×${nf(dtA)} + ½×${nf(p.alpha)}×${nf(dtA)}² = <span class="res">${nf(dTh)} rad</span>`);
+    h+=line('aₜ = α·r',`${nf(p.alpha)} × ${nf(p.r)} = <span class="res">${nf(Math.abs(p.alpha*p.r))} m/s²</span>`);
+    h+=line('a = √(a꜀²+aₜ²)',`√(${nf(C.ac)}² + ${nf(C.at)}²) = <span class="res">${nf(C.aTot)} m/s²</span>`);
+  }
+  h+=line('v = ω·r',`${nf(SIM.omega)} × ${nf(p.r)} = <span class="res">${nf(C.v)} m/s</span>`);
+  h+=line('T = 2π/ω',`2π / ${nf(Math.abs(SIM.omega))} = <span class="res">${nf(C.T)} s</span>`);
+  h+=line('f = 1/T = ω/2π',`<span class="res">${nf(C.f)} Hz</span>`);
+  h+=line('a꜀ = ω²·r = v²/r',`${nf(SIM.omega)}² × ${nf(p.r)} = <span class="res">${nf(C.ac)} m/s²</span>`);
+  h+=line('F꜀ = m·ω²·r',`${nf(p.m)} × ${nf(C.ac)} = <span class="res">${nf(C.Fc)} N</span>`);
+  $('hasilBox').innerHTML=h;
+}
+let hasilTmr=0;
+function updateAll(force){
+  updateDash();
+  const now=performance.now();
+  if(force||now-hasilTmr>250){ hasilTmr=now; updateHasil(); }
+}
+
+/* ============================================================
+   10. GRAFIK & DATA PENGAMATAN
+   ============================================================ */
+let chart=null;
+const series={theta:[],omega:[],v:[],ac:[],at:[]};
+const qtyMeta={theta:{label:'Sudut θ',unit:'rad',color:'#6FE7FF'},
+  omega:{label:'Kecepatan sudut ω',unit:'rad/s',color:'#E9B872'},
+  v:{label:'Kecepatan linear v',unit:'m/s',color:'#7CFF9E'},
+  ac:{label:'Percepatan sentripetal a꜀',unit:'m/s²',color:'#FF5E7E'},
+  at:{label:'Percepatan tangensial aₜ',unit:'m/s²',color:'#FFB020'}};
+function pushChart(){
+  const C=compute();
+  const vals={theta:((SIM.theta%TAU)+TAU)%TAU,omega:SIM.omega,v:C.v,ac:C.ac,at:C.at};
+  for(const k in series){ series[k].push({x:SIM.t,y:vals[k]}); if(series[k].length>420) series[k].shift(); }
+  if(chart&&!SIM.chartPaused&&$('rt-grafik').classList.contains('active')){
+    chart.data.datasets[0].data=series[$('chartQty').value]; chart.update('none'); }
+}
+function clearChart(){ for(const k in series) series[k].length=0;
+  if(chart){ chart.data.datasets[0].data=[]; chart.update('none'); } }
+function initChart(){
+  if(typeof Chart==='undefined') return;
+  const q=$('chartQty').value, m=qtyMeta[q];
+  chart=new Chart($('chartCanvas').getContext('2d'),{
+    type:'line',
+    data:{datasets:[{label:`${m.label} (${m.unit})`,data:series[q],borderColor:m.color,
+      backgroundColor:m.color+'33',borderWidth:2,pointRadius:0,tension:.25,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
+      plugins:{legend:{labels:{color:'#D8C4A8',font:{size:11}}}},
+      scales:{x:{type:'linear',title:{display:true,text:'Waktu t (s)',color:'#D8C4A8'},
+           ticks:{color:'#D8C4A8',maxTicksLimit:8},grid:{color:'rgba(233,184,114,.1)'}},
+        y:{title:{display:true,text:m.unit,color:'#D8C4A8'},
+           ticks:{color:'#D8C4A8'},grid:{color:'rgba(233,184,114,.1)'}}}}});
+}
+$('chartQty').addEventListener('change',()=>{
+  if(!chart) initChart(); else{
+    const q=$('chartQty').value,m=qtyMeta[q];
+    chart.data.datasets[0].data=series[q];
+    chart.data.datasets[0].label=`${m.label} (${m.unit})`;
+    chart.data.datasets[0].borderColor=m.color; chart.data.datasets[0].backgroundColor=m.color+'33';
+    chart.options.scales.y.title.text=m.unit; chart.update('none'); } sfx('tick'); });
+$('btnChartPause').onclick=e=>{ SIM.chartPaused=!SIM.chartPaused;
+  e.target.textContent=SIM.chartPaused?'⏵ LANJUT GRAFIK':'⏸ JEDA GRAFIK'; sfx('tick'); };
+$('btnChartReset').onclick=()=>{ clearChart(); toast('Grafik di-reset'); sfx('tick'); };
+
+const tableRows=[];
+function pushTable(){
+  const C=compute();
+  tableRows.push({t:SIM.t,th:((SIM.theta%TAU)+TAU)%TAU,w:SIM.omega,v:C.v,ac:C.ac,at:C.at});
+  if(tableRows.length>120) tableRows.shift();
+  const tb=$('dataBody'); tb.innerHTML='';
+  tableRows.slice(-30).reverse().forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${nf(r.t,1)}</td><td>${nf(r.th)}</td><td>${nf(r.w)}</td><td>${nf(r.v)}</td><td>${nf(r.ac)}</td><td>${nf(r.at)}</td>`;
+    tb.appendChild(tr); });
+}
+function clearTable(){ tableRows.length=0;
+  $('dataBody').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada data</td></tr>'; }
+$('btnClearData').onclick=()=>{ clearTable(); sfx('tick'); toast('Data pengamatan dihapus'); };
+$('btnCsv').onclick=()=>{
+  if(!tableRows.length){ toast('Belum ada data untuk diekspor'); return; }
+  let csv='t (s);theta (rad);omega (rad/s);v (m/s);ac (m/s2);at (m/s2)\n';
+  tableRows.forEach(r=>csv+=`${r.t.toFixed(2)};${r.th.toFixed(3)};${r.w.toFixed(3)};${r.v.toFixed(3)};${r.ac.toFixed(3)};${r.at.toFixed(3)}\n`);
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='data_gerak_melingkar_matokalabs.csv'; a.click();
+  sfx('ok'); toast('CSV berhasil diunduh ⬇'); };
+
+/* ============================================================
+   11. EKSPERIMEN / TANTANGAN
+   ============================================================ */
+const CHALLENGES=[
+ {t:'⚗ Misi 1 — Pemburu Percepatan',
+  d:'Atur radius r dan kecepatan sudut ω pada mode GMB sehingga percepatan sentripetal mendekati target.',
+  target:'Target: a꜀ = 8,0 m/s² (toleransi ±0,5)',
+  check(){ const C=compute(); return {ok:Math.abs(C.ac-8)<=.5, now:'a꜀ saat ini = '+nf(C.ac)+' m/s²'}; },
+  bahas:'a꜀ = ω²·r. Salah satu solusi: ω = 2 rad/s dan r = 2 m → a꜀ = 4 × 2 = 8 m/s².'},
+ {t:'⚗ Misi 2 — Gaya Tepat Sasaran',
+  d:'Gunakan mode GMB atau Gaya Sentripetal. Kombinasi massa, radius, dan ω harus menghasilkan gaya sentripetal target.',
+  target:'Target: F꜀ = 40 N (toleransi ±2 N)',
+  check(){ const C=compute(); return {ok:Math.abs(C.Fc-40)<=2, now:'F꜀ saat ini = '+nf(C.Fc)+' N'}; },
+  bahas:'F꜀ = m·ω²·r. Contoh: m = 5 kg, ω = 2 rad/s, r = 2 m → F꜀ = 5 × 4 × 2 = 40 N.'},
+ {t:'⚗ Misi 3 — Putaran Kilat',
+  d:'Perkecil periode putaran dengan memperbesar kecepatan sudut. Capai frekuensi putaran tinggi.',
+  target:'Target: f ≥ 1,0 Hz (T ≤ 1 s)',
+  check(){ const C=compute(); return {ok:C.f>=1, now:'f saat ini = '+nf(C.f)+' Hz (T = '+nf(C.T)+' s)'}; },
+  bahas:'f = ω/2π. Agar f ≥ 1 Hz dibutuhkan ω ≥ 2π ≈ 6,28 rad/s.'},
+ {t:'⚗ Misi 4 — Akselerasi GMBB',
+  d:'Mode GMBB: mulai dari ω₀ = 2 rad/s. Atur α (dan jalankan ±5 s) hingga kecepatan sudut mencapai target.',
+  target:'Target: ω ≥ 8 rad/s dalam t ≤ 6 s',
+  check(){ const ok=(SIM.mode==='gmbb'&&SIM.omega>=8&&SIM.t<=6.01);
+    return {ok, now:'ω = '+nf(SIM.omega)+' rad/s pada t = '+nf(SIM.t,1)+' s (mode: '+SIM.mode.toUpperCase()+')'}; },
+  bahas:'ωₜ = ω₀ + α·t → 8 = 2 + α×5, jadi α minimal 1,2 rad/s². Coba α = 1,5 lalu jeda di sekitar t = 4–5 s.'},
+ {t:'⚗ Misi 5 — Periode Sempurna',
+  d:'Atur ω agar benda menyelesaikan satu putaran tepat dalam waktu target — keterampilan penting memahami T = 2π/ω.',
+  target:'Target: T = 3,0 s (toleransi ±0,15 s)',
+  check(){ const C=compute(); return {ok:isFinite(C.T)&&Math.abs(C.T-3)<=.15, now:'T saat ini = '+nf(C.T)+' s'}; },
+  bahas:'T = 2π/ω → ω = 2π/3 ≈ 2,09 rad/s. Geser slider ω perlahan di sekitar 2,1 rad/s.'}
+];
+function buildChallenges(){
+  const box=$('challengeList'); box.innerHTML='';
+  CHALLENGES.forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='chal'; d.id='chal'+i;
+    d.innerHTML=`<h5>${c.t}</h5><p>${c.d}</p><div class="target">🎯 ${c.target}</div>
+      <button class="btn btn-dark" style="width:100%;font-size:12px">🔍 PERIKSA TARGET</button>
+      <div class="fb" id="chfb${i}"></div>`;
+    d.querySelector('button').onclick=()=>{
+      const r=c.check(); const fb=$('chfb'+i);
+      if(r.ok){ fb.className='fb ok'; fb.innerHTML='✅ <b>BERHASIL!</b> '+r.now+'<br>'+c.bahas;
+        d.classList.add('done'); sfx('ok'); confettiBurst(); toast('🎉 Target misi tercapai!'); }
+      else{ fb.className='fb no'; fb.innerHTML='❌ <b>Belum tepat.</b> '+r.now+'<br>💡 '+c.bahas; sfx('no'); } };
+    box.appendChild(d); });
+}
+function confettiBurst(){
+  const cv=$('burst'); cv.width=innerWidth; cv.height=innerHeight;
+  const g=cv.getContext('2d');
+  const cols=['#E9B872','#FFD9A0','#6FE7FF','#FF5E7E','#7CFF9E','#F7EAD6'];
+  const ps=[]; for(let i=0;i<130;i++) ps.push({x:innerWidth/2,y:innerHeight*.45,
+    vx:(Math.random()-.5)*14,vy:-Math.random()*12-3, s:3+Math.random()*5,
+    c:cols[i%cols.length], l:60+Math.random()*40, rot:Math.random()*TAU});
+  let f=0; (function anim(){ g.clearRect(0,0,cv.width,cv.height); let alive=false;
+    ps.forEach(p=>{ if(p.l<=0) return; alive=true; p.l--; p.x+=p.vx; p.y+=p.vy; p.vy+=.32; p.rot+=.15;
+      g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalAlpha=Math.min(1,p.l/30);
+      g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/2,p.s,p.s); g.restore(); });
+    if(alive&&f++<140) requestAnimationFrame(anim); else g.clearRect(0,0,cv.width,cv.height); })();
+}
+
+/* ============================================================
+   12. KUIS
+   ============================================================ */
+const rnd=(a,b,s=0.1)=>Math.round((a+Math.random()*(b-a))/s)*s;
+const uniqPush=(arr,gen)=>{ let guard=0; while(arr.length<4&&guard++<60){ const v=gen();
+  if(v>0&&!arr.some(x=>Math.abs(x-v)<1e-6)) arr.push(v); } };
+function makeOpts(ans){
+  const o=[ans];
+  uniqPush(o,()=>+(ans*2).toFixed(2)); uniqPush(o,()=>+(ans/2).toFixed(2));
+  uniqPush(o,()=>+(ans*1.5).toFixed(2)); uniqPush(o,()=>+(ans+ans*.25).toFixed(2));
+  uniqPush(o,()=>+(ans*Math.PI/2).toFixed(2)); uniqPush(o,()=>+(ans*.75).toFixed(2));
+  for(let i=o.length;i<4;i++) o.push(+(ans+i+1).toFixed(2));
+  return o.slice(0,4).sort(()=>Math.random()-.5);
+}
+const QT=[
+ ()=>{ const w=rnd(1,8),r=rnd(2,10),a=+(w*r).toFixed(2);
+   return {q:`Sebuah benda bergerak melingkar dengan kecepatan sudut <b>${nf(w)} rad/s</b> pada lintasan berjari-jari <b>${nf(r)} m</b>. Kecepatan linear benda tersebut adalah…`,
+   opts:makeOpts(a),ans:a,unit:'m/s',ex:`v = ω·r = ${nf(w)} × ${nf(r)} = <b>${nf(a)} m/s</b>`}; },
+ ()=>{ const T=rnd(0.5,6,.5),a=+(1/T).toFixed(2);
+   return {q:`Periode suatu gerak melingkar adalah <b>${nf(T)} s</b>. Frekuensi putarannya sebesar…`,
+   opts:makeOpts(a),ans:a,unit:'Hz',ex:`f = 1/T = 1/${nf(T)} = <b>${nf(a)} Hz</b>`}; },
+ ()=>{ const f=rnd(0.5,5,.5),a=+(TAU*f).toFixed(2);
+   return {q:`Sebuah kipas berputar dengan frekuensi <b>${nf(f)} Hz</b>. Kecepatan sudut kipas tersebut adalah…`,
+   opts:makeOpts(a),ans:a,unit:'rad/s',ex:`ω = 2πf = 2π × ${nf(f)} = <b>${nf(a)} rad/s</b>`}; },
+ ()=>{ const v=rnd(2,12),r=rnd(1,8),a=+(v*v/r).toFixed(2);
+   return {q:`Benda bergerak melingkar dengan kecepatan linear <b>${nf(v)} m/s</b> pada jari-jari <b>${nf(r)} m</b>. Percepatan sentripetalnya adalah…`,
+   opts:makeOpts(a),ans:a,unit:'m/s²',ex:`a꜀ = v²/r = ${nf(v)}²/${nf(r)} = <b>${nf(a)} m/s²</b>`}; },
+ ()=>{ const m=rnd(0.5,6,.5),v=rnd(2,10),r=rnd(1,5),a=+(m*v*v/r).toFixed(2);
+   return {q:`Bola bermassa <b>${nf(m)} kg</b> diputar dengan kecepatan <b>${nf(v)} m/s</b> pada tali sepanjang <b>${nf(r)} m</b>. Tegangan tali (gaya sentripetal) sebesar…`,
+   opts:makeOpts(a),ans:a,unit:'N',ex:`F꜀ = m·v²/r = ${nf(m)} × ${nf(v)}²/${nf(r)} = <b>${nf(a)} N</b>`}; },
+ ()=>{ const w0=rnd(1,5),al=rnd(0.5,2,.5),t=rnd(2,6,1),a=+(w0+al*t).toFixed(2);
+   return {q:`Roda berputar dengan ω₀ = <b>${nf(w0)} rad/s</b> dan mengalami percepatan sudut <b>${nf(al)} rad/s²</b>. Kecepatan sudut setelah <b>${nf(t,0)} s</b> adalah…`,
+   opts:makeOpts(a),ans:a,unit:'rad/s',ex:`ωₜ = ω₀ + αt = ${nf(w0)} + ${nf(al)}×${nf(t,0)} = <b>${nf(a)} rad/s</b>`}; },
+ ()=>{ const w0=rnd(0,4,1),al=rnd(0.5,2,.5),t=rnd(2,5,1),a=+(w0*t+.5*al*t*t).toFixed(2);
+   return {q:`Piringan berputar dari ω₀ = <b>${nf(w0)} rad/s</b> dengan α = <b>${nf(al)} rad/s²</b>. Sudut yang ditempuh selama <b>${nf(t,0)} s</b> adalah…`,
+   opts:makeOpts(a),ans:a,unit:'rad',ex:`θ = ω₀t + ½αt² = ${nf(w0)}×${nf(t,0)} + ½×${nf(al)}×${nf(t,0)}² = <b>${nf(a)} rad</b>`}; },
+ ()=>{ const r=rnd(1,8),T=rnd(1,6,.5),a=+(TAU*r/T).toFixed(2);
+   return {q:`Benda bergerak melingkar dengan jari-jari <b>${nf(r)} m</b> dan periode <b>${nf(T)} s</b>. Kecepatan linearnya adalah…`,
+   opts:makeOpts(a),ans:a,unit:'m/s',ex:`v = 2πr/T = 2π×${nf(r)}/${nf(T)} = <b>${nf(a)} m/s</b>`}; },
+ ()=>{ const ac=rnd(4,40,1),r=rnd(1,4,.5),a=+(Math.sqrt(ac/r)).toFixed(2);
+   return {q:`Percepatan sentripetal suatu benda <b>${nf(ac,0)} m/s²</b> dengan jari-jari lintasan <b>${nf(r)} m</b>. Kecepatan sudutnya adalah…`,
+   opts:makeOpts(a),ans:a,unit:'rad/s',ex:`ω = √(a꜀/r) = √(${nf(ac,0)}/${nf(r)}) = <b>${nf(a)} rad/s</b>`}; },
+ ()=>{ const w=rnd(1,6),t=rnd(2,8,1),a=+(w*t/TAU).toFixed(2);
+   return {q:`Benda berputar dengan kecepatan sudut <b>${nf(w)} rad/s</b> selama <b>${nf(t,0)} s</b>. Banyak putaran yang ditempuh adalah…`,
+   opts:makeOpts(a),ans:a,unit:'putaran',ex:`n = θ/2π = (ω·t)/2π = (${nf(w)}×${nf(t,0)})/2π = <b>${nf(a)} putaran</b>`}; }
+];
+let quiz=[],qi=0,qScore=0,qSel=-1,qChecked=false;
+function buildQuiz(){ quiz=QT.map(f=>f()); qi=0; qScore=0; }
+function renderQ(){
+  const q=quiz[qi]; qSel=-1; qChecked=false;
+  $('qNum').textContent=`SOAL ${qi+1}/10`; $('qScore').textContent='SKOR: '+qScore;
+  $('qFill').style.width=(qi/quiz.length*100)+'%';
+  $('qText').innerHTML=q.q;
+  const box=$('qOptions'); box.innerHTML='';
+  q.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='q-opt';
+    b.innerHTML=`<b style="color:var(--cyan)">${String.fromCharCode(65+i)}.</b> ${nf(o)} ${q.unit}`;
+    b.onclick=()=>{ if(qChecked) return; sfx('tick'); qSel=i;
+      box.querySelectorAll('.q-opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      $('btnCheck').disabled=false; };
+    box.appendChild(b); });
+  $('qFeedback').className=''; $('qFeedback').style.display='none';
+  $('btnCheck').disabled=true; $('btnCheck').style.display='inline-block'; $('btnNext').style.display='none';
+}
+$('btnQuizStart').onclick=()=>{ sfx('start'); buildQuiz(); AudioSys.ensure(); AudioSys.ambient(true);
+  $('quizHome').style.display='none'; $('quizResult').style.display='none'; $('quizPlay').style.display='block'; renderQ(); };
+$('btnCheck').onclick=()=>{
+  if(qSel<0||qChecked) return; qChecked=true;
+  const q=quiz[qi], btns=$('qOptions').querySelectorAll('.q-opt');
+  const correct=q.opts[qSel]===q.ans;
+  btns.forEach((b,i)=>{ if(q.opts[i]===q.ans) b.classList.add('right'); });
+  if(!correct) btns[qSel].classList.add('wrong');
+  btns.forEach(b=>b.disabled=true);
+  if(correct){ qScore+=10; sfx('ok'); confettiBurst(); } else sfx('no');
+  $('qScore').textContent='SKOR: '+qScore;
+  const fb=$('qFeedback');
+  fb.className=correct?'ok':'no';
+  fb.innerHTML=(correct?'✅ <b>BENAR! (+10 poin)</b><br>':'❌ <b>KURANG TEPAT.</b> Jawaban yang benar: <b>'+nf(q.ans)+' '+q.unit+'</b><br>')
+    +'📚 <b>Pembahasan:</b> '+q.ex;
+  $('btnCheck').style.display='none'; $('btnNext').style.display='inline-block';
+};
+$('btnNext').onclick=()=>{ sfx('click'); qi++;
+  if(qi<quiz.length) renderQ();
+  else{ $('quizPlay').style.display='none'; $('quizResult').style.display='block';
+    $('resScore').textContent=qScore;
+    const e=$('resEmoji'),m=$('resMsg');
+    if(qScore>=90){ e.textContent='👑'; m.textContent='LUAR BIASA! Kamu adalah Master Gerak Melingkar sejati!'; sfx('ok'); confettiBurst(); }
+    else if(qScore>=70){ e.textContent='🌟'; m.textContent='Hebat! Pemahamanmu sudah sangat baik. Sedikit lagi menuju sempurna!'; sfx('ok'); }
+    else if(qScore>=50){ e.textContent='🔮'; m.textContent='Cukup baik. Pelajari kembali materi rumus lalu coba lagi!'; }
+    else{ e.textContent='📖'; m.textContent='Jangan menyerah! Baca panel MATERI dan ulangi eksperimen di laboratorium.'; } }
+};
+$('btnRetry').onclick=()=>{ sfx('click'); buildQuiz(); $('quizResult').style.display='none'; $('quizPlay').style.display='block'; renderQ(); };
+$('btnHome2').onclick=()=>{ sfx('click'); showPanel('utama'); };
+
+/* ============================================================
+   13. FLOATING BUTTONS
+   ============================================================ */
+$('fbHome').onclick=()=>{ sfx('nav'); showPanel('utama'); };
+$('fbSound').onclick=()=>{ AudioSys.ensure(); AudioSys.on=!AudioSys.on;
+  $('fbSound').textContent=AudioSys.on?'🔊':'🔇';
+  if(AudioSys.on){ AudioSys.ambient(true); sfx('ok'); toast('Suara AKTIF'); }
+  else{ AudioSys.ambient(false); toast('Suara NONAKTIF'); } };
+$('fbFull').onclick=()=>{ sfx('click');
+  const el=document.documentElement;
+  try{ if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+      (el.requestFullscreen||el.webkitRequestFullscreen).call(el); }
+    else (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+  catch(e){ toast('Layar penuh tidak didukung perangkat ini'); } };
+
+/* ============================================================
+   14. BACKGROUND STARS (2D)
+   ============================================================ */
+(function(){
+  const cv=$('bgStars'),g=cv.getContext('2d');
+  let stars=[];
+  function rs(){ cv.width=innerWidth; cv.height=innerHeight;
+    stars=Array.from({length:110},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,
+      r:Math.random()*1.5+.3,p:Math.random()*TAU,s:.4+Math.random()*1.2})); }
+  rs(); addEventListener('resize',rs);
+  (function tw(t){ g.clearRect(0,0,cv.width,cv.height);
+    stars.forEach(s=>{ const a=.25+.5*Math.abs(Math.sin(t/1000*s.s+s.p));
+      g.globalAlpha=a; g.fillStyle='#F7EAD6';
+      g.beginPath(); g.arc(s.x,s.y,s.r,0,TAU); g.fill(); });
+    g.globalAlpha=1; requestAnimationFrame(tw); })(0);
+})();
+
+/* ============================================================
+   15. LOOP UTAMA
+   ============================================================ */
+let lastT=performance.now();
+function simVisible(){ return $('panel-sim').classList.contains('active'); }
+function loop(now){
+  requestAnimationFrame(loop);
+  let dt=(now-lastT)/1000; lastT=now; dt=Math.min(dt,.05);
+  if(threeOK){
+    if(SIM.running&&simVisible()){
+      const sdt=dt*SIM.speed;
+      const steps=Math.max(1,Math.ceil(sdt/0.016));
+      for(let i=0;i<steps;i++) physStep(sdt/steps);
+    }
+    updateScene(dt); updateCamTween(dt); controls.update();
+    if(simVisible()) renderer.render(scene,camera);
+  }
+  updateAll();
+}
+
+/* ============================================================
+   16. LOADING & INISIALISASI
+   ============================================================ */
+let loadProg=0;
+const loadIv=setInterval(()=>{
+  loadProg=Math.min(100,loadProg+4+Math.random()*9);
+  $('loadFill').style.width=loadProg+'%'; $('loadPct').textContent=Math.floor(loadProg)+'%';
+  if(loadProg>=100){ clearInterval(loadIv);
+    setTimeout(()=>{ $('loader').classList.add('hide');
+      setTimeout(()=>$('loader').remove(),900); },350); }
+},90);
+
+window.addEventListener('load',()=>{
+  initThree();
+  buildChallenges();
+  resetSim(false);
+  updateAll(true);
+  updateStatus();
+  requestAnimationFrame(loop);
+});
+document.addEventListener('pointerdown',()=>{ AudioSys.ensure(); },{once:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Virtual Biology Laboratory — Homeostasis | Matokalabs</title>
+<style>
+:root{
+  --bg0:#030a16; --panel:rgba(9,22,42,.88);
+  --line:rgba(45,212,191,.22); --line2:rgba(34,211,238,.35);
+  --cyan:#22d3ee; --teal:#2dd4bf; --turq:#5eead4; --ice:#a5f3fc;
+  --org:#fb923c; --red:#f87171; --amb:#fbbf24; --blu:#60a5fa; --grn:#34d399; --vio:#a78bfa;
+  --tx:#dbeefc; --tx2:#8fb6cf; --mono:'Cascadia Mono','JetBrains Mono','Consolas','SF Mono',ui-monospace,monospace;
+  --disp:'Bahnschrift','Segoe UI Variable Display','Trebuchet MS','Segoe UI',sans-serif;
+  --body:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--tx);background:var(--bg0);overflow-x:hidden;font-size:15px;min-height:100vh;
+  background-image:
+    radial-gradient(1100px 520px at 50% -8%, rgba(14,116,144,.30), transparent 60%),
+    radial-gradient(900px 500px at 85% 110%, rgba(8,47,73,.45), transparent 65%),
+    radial-gradient(700px 400px at 8% 90%, rgba(19,78,74,.30), transparent 60%),
+    linear-gradient(180deg,#04101f 0%,#030a16 100%);}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:repeating-linear-gradient(0deg, rgba(56,189,248,.045) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, rgba(56,189,248,.045) 0 1px, transparent 1px 46px);
+  -webkit-mask-image:radial-gradient(80% 80% at 50% 40%, #000 40%, transparent 100%);
+  mask-image:radial-gradient(80% 80% at 50% 40%, #000 40%, transparent 100%);}
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:10px 12px calc(26px + env(safe-area-inset-bottom,0px))}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(45,212,191,.35);border-radius:4px}
+::-webkit-scrollbar-track{background:rgba(8,20,38,.6)}
+button{touch-action:manipulation}
+
+#loader{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(900px 600px at 50% 38%, rgba(8,60,90,.55), rgba(2,7,15,.99) 70%);transition:opacity .7s ease}
+#loader.off{opacity:0;pointer-events:none}
+.ld-core{text-align:center;padding:0 16px}
+.ld-logo{font-family:var(--disp);font-weight:800;font-size:clamp(30px,7vw,64px);letter-spacing:.28em;color:#eafcff;
+  text-shadow:0 0 26px rgba(34,211,238,.85),0 0 60px rgba(34,211,238,.4);animation:ldp 1.6s ease-in-out infinite}
+.ld-logo span{color:var(--org);text-shadow:0 0 26px rgba(251,146,60,.85)}
+.ld-sub{font-family:var(--mono);font-size:clamp(8px,1.4vw,12px);letter-spacing:.5em;color:var(--turq);margin:12px 0 26px}
+.ld-bar{width:min(300px,72vw);height:6px;margin:0 auto;border:1px solid rgba(94,234,212,.4);border-radius:99px;overflow:hidden;background:rgba(4,16,30,.8)}
+.ld-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--cyan),var(--org));box-shadow:0 0 14px rgba(34,211,238,.8)}
+.ld-pct{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--tx2);margin-top:12px}
+@keyframes ldp{50%{opacity:.75}}
+
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 0 26px rgba(8,145,178,.10),inset 0 0 40px rgba(14,116,144,.06)}
+.brand h1{font-family:var(--disp);font-size:clamp(16px,2.3vw,25px);letter-spacing:.30em;font-weight:800;color:#eafcff;text-shadow:0 0 14px rgba(34,211,238,.55)}
+.brand h1 b{color:var(--cyan)}
+.brand p{font-family:var(--mono);font-size:clamp(8px,1.1vw,11.5px);letter-spacing:.32em;color:var(--turq);margin-top:2px}
+.brand .cred{font-family:var(--mono);font-size:8.5px;letter-spacing:.24em;color:var(--org);margin-top:3px}
+.status-block{display:flex;flex-direction:column;align-items:center;gap:4px}
+.status-block .sl{font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;color:var(--tx2)}
+#statusBadge{font-family:var(--disp);font-weight:800;letter-spacing:.18em;font-size:clamp(13px,1.6vw,17px);padding:6px 20px;border-radius:999px;border:1px solid;display:flex;align-items:center;gap:9px;transition:.4s}
+#statusBadge i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:blink 1.6s infinite}
+.st-ok{color:var(--turq);border-color:rgba(45,212,191,.55);background:rgba(20,80,80,.22);box-shadow:0 0 18px rgba(45,212,191,.25)}
+.st-cor{color:var(--amb);border-color:rgba(251,191,36,.55);background:rgba(120,84,8,.20);box-shadow:0 0 18px rgba(251,191,36,.22)}
+.st-dis{color:var(--red);border-color:rgba(248,113,113,.6);background:rgba(127,29,29,.22);box-shadow:0 0 20px rgba(248,113,113,.30)}
+.edu-tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.20em;color:#5d87a3;text-align:center}
+.modes{display:flex;gap:6px;justify-content:center}
+.modes button{font-family:var(--disp);letter-spacing:.14em;font-size:11px;font-weight:700;padding:10px 14px;background:rgba(8,25,45,.7);color:var(--tx2);border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:.25s}
+.modes button:hover{color:var(--ice);border-color:var(--line2)}
+.modes button.on{color:#03121c;background:linear-gradient(135deg,var(--cyan),var(--teal));border-color:transparent;box-shadow:0 0 16px rgba(34,211,238,.45)}
+
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 4px;
+  font-family:var(--disp);font-weight:800;letter-spacing:.10em;font-size:clamp(10px,1.4vw,14px);cursor:pointer;
+  color:var(--tx2);background:var(--panel);border:1px solid var(--line);border-radius:10px;transition:.3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab small{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;opacity:.7;display:none}
+.tab:hover{color:var(--ice);border-color:var(--line2);transform:translateY(-1px)}
+.tab.on{color:#041420;background:linear-gradient(135deg,var(--cyan),var(--turq));border-color:transparent;box-shadow:0 0 22px rgba(34,211,238,.45)}
+@media (min-width:760px){.tab small{display:inline}.tab{letter-spacing:.16em;padding:12px 10px}}
+
+#learnBanner{border:1px solid rgba(251,191,36,.35);background:linear-gradient(120deg, rgba(66,44,6,.30), rgba(10,25,47,.85));border-radius:12px;padding:14px 18px;margin-bottom:12px}
+#learnBanner h3{font-family:var(--disp);letter-spacing:.2em;color:var(--amb);font-size:13px;margin-bottom:6px}
+#learnBanner p{color:#e8dcc0;font-size:13.5px;line-height:1.65;max-width:1100px}
+#learnBanner .chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+#learnBanner .chips span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;padding:4px 9px;border:1px solid rgba(251,191,36,.4);border-radius:999px;color:var(--amb)}
+
+main{display:grid;grid-template-columns:295px minmax(320px,1fr) 320px;gap:12px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:inset 0 0 46px rgba(14,116,144,.05);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--line2),transparent);opacity:.8}
+.p-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.p-head h2{font-family:var(--disp);font-size:12px;letter-spacing:.24em;color:var(--turq);font-weight:800}
+.p-head span{font-family:var(--mono);font-size:8.5px;color:#5d87a3;letter-spacing:.14em;white-space:nowrap}
+
+.fb-node{border:1px solid rgba(94,234,212,.25);border-left:3px solid var(--cyan);background:rgba(8,25,45,.65);border-radius:8px;padding:8px 10px;transition:.3s}
+.fb-node .rl{font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;color:var(--cyan);display:block;margin-bottom:3px}
+.fb-node .rt{font-size:12.5px;line-height:1.4;color:#e6f7ff}
+.fb-node.stim{border-left-color:var(--org)}.fb-node.stim .rl{color:var(--org)}
+.fb-node.eff{border-left-color:var(--vio)}.fb-node.eff .rl{color:var(--vio)}
+.fb-node.resp{border-left-color:var(--grn)}.fb-node.resp .rl{color:var(--grn)}
+.fb-node.ret{border:1px dashed rgba(52,211,153,.55);border-left:3px solid var(--grn);background:rgba(6,45,35,.4)}
+.fb-node.hot{box-shadow:0 0 14px rgba(34,211,238,.30);border-color:var(--cyan)}
+.fb-arrow{height:20px;display:flex;align-items:center;justify-content:center;position:relative}
+.fb-arrow::before{content:"";width:2px;height:100%;background:linear-gradient(180deg,transparent,var(--cyan) 35%,#e0fbff 50%,var(--cyan) 65%,transparent);background-size:100% 220%;animation:fbflow 1.15s linear infinite}
+.fb-arrow::after{content:"▾";position:absolute;bottom:-4px;color:var(--ice);font-size:10px;text-shadow:0 0 8px var(--cyan)}
+.fb-return{margin-top:8px;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--grn)}
+
+#centerPanel{display:flex;flex-direction:column}
+#subjLine{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#5d87a3;text-align:center;margin-bottom:4px}
+.vitals{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+.vital{min-width:104px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(5,16,32,.7)}
+.vital.big{border-color:var(--line2);box-shadow:0 0 16px rgba(34,211,238,.15)}
+.vital .vl{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--tx2)}
+.vital .vv{font-family:var(--disp);font-weight:800;font-size:clamp(16px,2vw,23px);color:#f2feff;text-shadow:0 0 12px rgba(103,232,249,.5)}
+.vital.big .vv{font-size:clamp(20px,2.6vw,30px);color:var(--ice)}
+.body-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(closest-side, rgba(14,116,144,.16), transparent 75%);padding:6px 0}
+#bodySvg{width:100%;max-width:360px;height:auto;max-height:64vh;display:block}
+.stage-corner{position:absolute;width:20px;height:20px;border:2px solid rgba(94,234,212,.4)}
+.sc-tl{top:2px;left:2px;border-right:none;border-bottom:none}.sc-tr{top:2px;right:2px;border-left:none;border-bottom:none}
+.sc-bl{bottom:2px;left:2px;border-right:none;border-top:none}.sc-br{bottom:2px;right:2px;border-left:none;border-top:none}
+.hs{cursor:pointer}.hs:hover{fill:rgba(94,234,212,.15)!important}
+.ring{fill:none;stroke:rgba(45,212,191,.20);transform-box:fill-box;transform-origin:center}
+.r1{stroke-dasharray:4 10;animation:spin 44s linear infinite}
+.r2{stroke-dasharray:2 14;animation:spin 60s linear infinite reverse}
+.scanbar{animation:scanmove 6.5s ease-in-out infinite}
+.organ-part{opacity:.38;transition:opacity .6s,filter .6s}
+.lit{opacity:1!important;filter:drop-shadow(0 0 5px currentColor);animation:litp 1.8s ease-in-out infinite}
+.shiver{animation:shv .12s linear infinite;transform-box:fill-box}
+#tip{position:fixed;z-index:60;pointer-events:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;background:rgba(4,18,32,.95);border:1px solid var(--line2);color:var(--ice);padding:4px 9px;border-radius:6px;box-shadow:0 0 12px rgba(34,211,238,.3);display:none}
+
+#organChips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+#organChips span{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#04222e;background:var(--turq);padding:3px 8px;border-radius:999px;display:flex;align-items:center;gap:5px;box-shadow:0 0 10px rgba(94,234,212,.35)}
+#organChips span::before{content:"";width:6px;height:6px;border-radius:50%;background:#04222e;animation:blink 1.4s infinite}
+#mechList{list-style:none;counter-reset:m;margin-bottom:12px}
+#mechList li{counter-increment:m;display:flex;gap:9px;align-items:flex-start;padding:5.5px 6px;border-radius:7px;font-size:12px;line-height:1.4;color:#6d90a8;transition:.35s;border:1px solid transparent}
+#mechList li::before{content:counter(m,decimal-leading-zero);font-family:var(--mono);font-size:9px;color:#3d5c74;border:1px solid rgba(94,234,212,.25);border-radius:5px;padding:2px 4px;margin-top:1px;flex:none;transition:.35s}
+#mechList li.on{color:#eaffff;background:rgba(20,60,80,.35);border-color:rgba(34,211,238,.3);box-shadow:0 0 10px rgba(34,211,238,.12)}
+#mechList li.on::before{color:#04141f;background:var(--cyan);border-color:var(--cyan);font-weight:700}
+.bar-row{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;margin-bottom:7px}
+.bar-row .bl{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--tx2)}
+.bar-row .bar{height:9px;background:rgba(7,20,38,.9);border:1px solid rgba(94,234,212,.2);border-radius:99px;overflow:hidden}
+.bar-row .bar i{display:block;height:100%;width:0%;border-radius:99px;transition:width .3s;background:linear-gradient(90deg,var(--teal),var(--cyan));box-shadow:0 0 8px rgba(34,211,238,.6)}
+.bar-row.warm .bar i{background:linear-gradient(90deg,var(--amb),var(--org));box-shadow:0 0 8px rgba(251,146,60,.6)}
+.bar-row .bv{font-family:var(--mono);font-size:9.5px;color:var(--ice);text-align:right}
+#extraBox{border:1px dashed rgba(94,234,212,.3);border-radius:10px;padding:9px 10px;margin-top:10px;background:rgba(5,16,32,.5)}
+#extraBox h4{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--turq);margin-bottom:6px}
+.glyc-bar{height:14px;border:1px solid rgba(251,191,36,.4);border-radius:99px;overflow:hidden;background:rgba(30,20,4,.5)}
+.glyc-bar i{display:block;height:100%;background:linear-gradient(90deg,#b45309,var(--amb));box-shadow:0 0 10px rgba(251,191,36,.5);transition:width .3s}
+#nephSvg{width:100%;height:auto;display:block}
+.aq{transition:opacity .4s}
+.nlab{font-family:var(--mono);font-size:7.5px;fill:#7fb2cc;letter-spacing:.08em}
+
+.bottom{display:grid;grid-template-columns:315px 1fr 320px;gap:12px;margin-top:12px}
+.transport{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.btn{font-family:var(--disp);font-weight:700;letter-spacing:.1em;font-size:11px;padding:10px 12px;border-radius:8px;background:rgba(8,25,45,.8);color:var(--ice);border:1px solid var(--line2);cursor:pointer;transition:.22s;flex:1;min-width:70px}
+.btn:hover{background:rgba(14,60,90,.85);box-shadow:0 0 14px rgba(34,211,238,.3);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:linear-gradient(135deg,#0891b2,#0d9488);border-color:transparent;color:#fff}
+.btn.warn{border-color:rgba(251,191,36,.5);color:var(--amb)}
+.btn.danger{border-color:rgba(248,113,113,.5);color:var(--red)}
+.btn.fire{background:linear-gradient(135deg,#c2410c,#b91c1c);border-color:transparent;color:#fff}
+.seg{display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap}
+.seg button{flex:1;min-width:28px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;padding:8px 2px;border-radius:7px;background:rgba(7,20,38,.8);color:var(--tx2);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.seg button.on{color:#041420;background:var(--turq);border-color:transparent;font-weight:700;box-shadow:0 0 12px rgba(94,234,212,.4)}
+.seg-cap{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:#5d87a3;text-align:center;margin-bottom:9px}
+.simtime{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ice);text-align:center;border:1px solid var(--line);border-radius:8px;padding:7px;margin-bottom:10px;background:rgba(4,14,28,.7)}
+.ctrl-box{border:1px dashed rgba(94,234,212,.28);border-radius:10px;padding:10px;background:rgba(4,14,28,.5);margin-bottom:8px}
+.ctrl-box:last-child{margin-bottom:0}
+.ctrl-box h4{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--org);margin-bottom:4px}
+.hint{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#6d90a8;margin:0 0 9px}
+.slider-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--tx2);margin-bottom:4px}
+.ctrl-val{font-family:var(--mono);font-size:10px;color:var(--ice);text-align:center;margin-top:6px;letter-spacing:.08em}
+.mini-row{display:flex;gap:6px;margin-top:8px}
+.mini-btn{flex:1;font-family:var(--mono);font-size:9px;letter-spacing:.06em;padding:8px 4px;border-radius:7px;cursor:pointer;background:rgba(8,25,45,.8);border:1px solid var(--line);color:var(--tx2);transition:.2s}
+.mini-btn:hover{color:var(--ice);border-color:var(--line2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;outline:none;background:linear-gradient(90deg,var(--blu),#123048 45%,#123048 55%,var(--org));border:1px solid rgba(94,234,212,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--cyan));border:2px solid var(--teal);box-shadow:0 0 12px rgba(34,211,238,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--cyan));border:2px solid var(--teal);box-shadow:0 0 12px rgba(34,211,238,.8);cursor:pointer}
+.graph-wrap{position:relative;height:225px;border:1px solid rgba(94,234,212,.16);border-radius:10px;background:rgba(3,11,22,.65);overflow:hidden}
+#graphCanvas{position:absolute;inset:0;width:100%;height:100%}
+#logList{list-style:none;height:225px;overflow-y:auto;font-family:var(--mono);font-size:10px;line-height:1.5}
+#logList li{padding:4px 6px;border-bottom:1px solid rgba(45,212,191,.08);color:#9fc3da;animation:fadein .5s}
+#logList li b{color:var(--turq);font-weight:400;margin-right:6px}
+#logList li.w{color:var(--amb)}#logList li.g{color:var(--grn)}#logList li.r{color:var(--red)}
+footer{margin-top:12px;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#41637e}
+footer b{color:var(--org)}
+
+#organInfo{position:fixed;left:16px;bottom:16px;z-index:70;width:min(360px,92vw);background:linear-gradient(150deg,rgba(10,30,55,.97),rgba(5,14,28,.98));border:1px solid var(--line2);border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 24px rgba(34,211,238,.2);animation:pop .3s}
+#organInfo h3{font-family:var(--disp);letter-spacing:.16em;color:var(--cyan);font-size:14px;margin-bottom:6px}
+#organInfo p{font-size:12.5px;line-height:1.6;color:#cfe7f5}
+#oiClose{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--tx2);font-size:15px;cursor:pointer}
+#quizOverlay{position:fixed;inset:0;z-index:80;background:rgba(2,8,17,.85);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+.quiz-card{width:min(680px,96vw);max-height:92vh;overflow-y:auto;background:linear-gradient(160deg,rgba(10,28,52,.98),rgba(5,13,26,.99));border:1px solid var(--line2);border-radius:16px;padding:22px 24px;box-shadow:0 0 50px rgba(34,211,238,.2);animation:pop .35s}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--turq)}
+#qExit{background:none;border:1px solid rgba(248,113,113,.4);color:var(--red);border-radius:7px;padding:6px 10px;cursor:pointer;font-family:var(--mono);font-size:10px}
+#qModelTag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#041420;background:var(--amb);padding:3px 10px;border-radius:99px;margin-bottom:10px}
+#qText{font-size:clamp(15px,2.2vw,19px);line-height:1.55;margin-bottom:16px;color:#f0fbff}
+.opt{display:block;width:100%;text-align:left;margin-bottom:9px;padding:13px 14px;font-size:13.5px;line-height:1.45;background:rgba(8,25,45,.75);color:var(--tx);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:.2s;font-family:var(--body)}
+.opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(14,50,80,.8);transform:translateX(3px)}
+.opt.right{border-color:var(--grn);background:rgba(6,60,42,.55);box-shadow:0 0 14px rgba(52,211,153,.35)}
+.opt.wrong{border-color:var(--red);background:rgba(80,18,18,.45)}
+.opt:disabled{cursor:default}
+#qFeed{border-top:1px dashed rgba(94,234,212,.3);margin-top:14px;padding-top:12px}
+#qVerdict{font-family:var(--disp);letter-spacing:.2em;font-size:15px}
+#qVerdict.ok{color:var(--grn)}#qVerdict.no{color:var(--red)}
+#qExpl{font-size:12.5px;line-height:1.6;color:#bcd8e8;margin:8px 0 12px}
+#qNext,#qRetry{font-family:var(--disp);letter-spacing:.14em;padding:11px 22px;border-radius:9px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--cyan),var(--teal));color:#04141f;font-weight:800;font-size:12px}
+#resScore{font-family:var(--disp);font-size:46px;font-weight:800;color:var(--ice);text-shadow:0 0 24px rgba(103,232,249,.6);text-align:center;margin:10px 0}
+#resMsg{text-align:center;color:#cfe7f5;margin-bottom:18px;line-height:1.6}
+.qcenter{text-align:center}
+
+@keyframes blink{50%{opacity:.35}}
+@keyframes fbflow{0%{background-position:0 -110%}100%{background-position:0 110%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scanmove{0%,100%{transform:translateY(0)}50%{transform:translateY(450px)}}
+@keyframes litp{50%{opacity:.72}}
+@keyframes shv{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.3px)}75%{transform:translateX(1.3px)}}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1}}
+#heartShape{transform-box:fill-box;transform-origin:center;animation:hb 1.05s ease-in-out infinite}
+
+@media (max-width:1180px){main{grid-template-columns:255px 1fr 280px}.bottom{grid-template-columns:270px 1fr 280px}}
+@media (max-width:980px){
+  main{grid-template-columns:1fr;gap:10px}
+  #centerPanel{order:1}#leftPanel{order:2}#rightPanel{order:3}
+  .bottom{grid-template-columns:1fr;gap:10px}
+  #bodySvg{max-height:58vh}
+  .graph-wrap,#logList{height:200px}
+}
+@media (max-width:640px){
+  #app{padding:8px 8px calc(20px + env(safe-area-inset-bottom,0px))}
+  body{font-size:14px}
+  header{flex-direction:column;align-items:center;text-align:center;padding:12px 10px;gap:10px}
+  .brand h1{letter-spacing:.16em}
+  .modes{width:100%}.modes button{flex:1;padding:11px 6px}
+  nav{gap:6px;margin:10px 0}
+  .tab{padding:11px 2px;font-size:10.5px;letter-spacing:.06em;gap:5px}
+  #bodySvg{max-width:280px;max-height:52vh}
+  .vital{min-width:96px;padding:5px 6px}
+  .bar-row{grid-template-columns:84px 1fr 38px}
+  .graph-wrap,#logList{height:190px}
+  #organInfo{left:8px;right:8px;width:auto;bottom:8px}
+  .quiz-card{padding:18px 14px}
+}
+@media (pointer:coarse){
+  input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+  .btn,.mini-btn,.seg button,.modes button{padding-top:12px;padding-bottom:12px}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld-core">
+    <div class="ld-logo">MATOKA<span>LABS</span></div>
+    <div class="ld-sub">VIRTUAL BIOLOGY LABORATORY</div>
+    <div class="ld-bar"><i id="ldFill"></i></div>
+    <div class="ld-pct" id="ldPct">MEMUAT LABORATORIUM… 0%</div>
+  </div>
+</div>
+
+<canvas id="bgfx"></canvas>
+<div id="tip"></div>
+
+<div id="app">
+<header>
+  <div class="brand">
+    <h1>VIRTUAL <b>BIOLOGY</b> LABORATORY</h1>
+    <p>HOMEOSTASIS — REGULATION SYSTEM</p>
+    <div class="cred">DEVELOPER BY MATOKALABS</div>
+  </div>
+  <div class="status-block">
+    <span class="sl">HOMEOSTASIS STATUS</span>
+    <div id="statusBadge" class="st-ok"><i></i><span id="statusTxt">NORMAL</span></div>
+    <span class="edu-tag">EDUCATIONAL PHYSIOLOGICAL MODEL · BUKAN ALAT DIAGNOSIS</span>
+  </div>
+  <div class="modes">
+    <button id="btnLearn">LEARNING</button>
+    <button id="btnLab" class="on">LAB MODE</button>
+    <button id="btnQuiz">QUIZ MODE</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" id="tab-temp">🌡 SUHU TUBUH <small>THERMOREGULATION</small></button>
+  <button class="tab" id="tab-water">💧 KADAR AIR <small>OSMOREGULATION</small></button>
+  <button class="tab" id="tab-gluc">🩸 KADAR GULA <small>GLUCOSE CONTROL</small></button>
+</nav>
+
+<div id="learnBanner" class="hidden">
+  <h3 id="learnTitle">MODE BELAJAR</h3>
+  <p id="learnText"></p>
+  <div class="chips"><span>HOMEOSTASIS</span><span>NEGATIVE FEEDBACK</span><span>SET POINT</span><span>RESEPTOR</span><span>PUSAT KONTROL</span><span>EFEKTOR</span></div>
+</div>
+
+<main>
+  <section class="panel" id="leftPanel">
+    <div class="p-head"><h2>NEGATIVE FEEDBACK LOOP</h2><span>LIVE</span></div>
+    <div id="feedbackBox"></div>
+    <div class="fb-return">⟲ RESPONS MELAWAN ARAH PERUBAHAN AWAL</div>
+  </section>
+
+  <section class="panel" id="centerPanel">
+    <div id="subjLine">SUBJEK: HOMO SAPIENS · MODEL: TERMOREGULASI · X-RAY VIEW</div>
+    <div class="vitals">
+      <div class="vital big"><div class="vl" id="v1l">SUHU INTI</div><div class="vv" id="v1">37.0°C</div></div>
+      <div class="vital"><div class="vl" id="v2l">SET POINT</div><div class="vv" id="v2">37.0</div></div>
+      <div class="vital"><div class="vl" id="v3l">KONDISI</div><div class="vv" id="v3" style="font-size:15px">NORMAL</div></div>
+    </div>
+    <div class="body-stage">
+      <div class="stage-corner sc-tl"></div><div class="stage-corner sc-tr"></div>
+      <div class="stage-corner sc-bl"></div><div class="stage-corner sc-br"></div>
+
+      <svg id="bodySvg" viewBox="0 0 340 600" data-model="temp" aria-label="Tubuh manusia">
+        <defs>
+          <radialGradient id="bodyG" cx="50%" cy="32%" r="80%">
+            <stop offset="0%" stop-color="#123252" stop-opacity=".92"/>
+            <stop offset="100%" stop-color="#07172b" stop-opacity=".8"/>
+          </radialGradient>
+          <linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#67e8f9" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#67e8f9" stop-opacity=".10"/>
+            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring r1" cx="170" cy="300" r="150" stroke-width="1"/>
+        <circle class="ring r2" cx="170" cy="300" r="166" stroke-width="1"/>
+        <ellipse cx="170" cy="574" rx="98" ry="12" fill="rgba(34,211,238,.10)" stroke="rgba(94,234,212,.35)" stroke-width="1"/>
+        <rect class="scanbar" x="46" y="18" width="248" height="46" fill="url(#scanG)"/>
+
+        <g id="gSkinG" class="organ-part" style="color:#67e8f9">
+          <ellipse cx="170" cy="60" rx="30" ry="34" fill="url(#bodyG)" stroke="rgba(103,232,249,.55)" stroke-width="1.4"/>
+          <rect x="156" y="90" width="28" height="22" rx="9" fill="url(#bodyG)" stroke="rgba(103,232,249,.45)" stroke-width="1.2"/>
+          <path d="M116,112 Q170,98 224,112 C236,140 234,176 228,206 C222,238 216,268 214,300 C214,322 212,336 208,346 Q170,362 132,346 C128,336 126,322 126,300 C124,268 118,238 112,206 C106,176 104,140 116,112 Z" fill="url(#bodyG)" stroke="rgba(103,232,249,.55)" stroke-width="1.4"/>
+          <path d="M120,122 C96,150 86,198 88,252 C89,292 93,318 98,340" stroke="rgba(125,211,252,.35)" stroke-width="26" fill="none" stroke-linecap="round"/>
+          <path d="M220,122 C244,150 254,198 252,252 C251,292 247,318 242,340" stroke="rgba(125,211,252,.35)" stroke-width="26" fill="none" stroke-linecap="round"/>
+          <path d="M148,346 C142,410 140,470 142,552" stroke="rgba(125,211,252,.35)" stroke-width="34" fill="none" stroke-linecap="round"/>
+          <path d="M192,346 C198,410 200,470 198,552" stroke="rgba(125,211,252,.35)" stroke-width="34" fill="none" stroke-linecap="round"/>
+          <path d="M120,122 C96,150 86,198 88,252 C89,292 93,318 98,340" stroke="rgba(6,16,32,.85)" stroke-width="20" fill="none" stroke-linecap="round"/>
+          <path d="M220,122 C244,150 254,198 252,252 C251,292 247,318 242,340" stroke="rgba(6,16,32,.85)" stroke-width="20" fill="none" stroke-linecap="round"/>
+          <path d="M148,346 C142,410 140,470 142,552" stroke="rgba(6,16,32,.85)" stroke-width="27" fill="none" stroke-linecap="round"/>
+          <path d="M192,346 C198,410 200,470 198,552" stroke="rgba(6,16,32,.85)" stroke-width="27" fill="none" stroke-linecap="round"/>
+          <circle cx="100" cy="348" r="10" fill="url(#bodyG)" stroke="rgba(103,232,249,.45)"/>
+          <circle cx="240" cy="348" r="10" fill="url(#bodyG)" stroke="rgba(103,232,249,.45)"/>
+          <ellipse cx="142" cy="560" rx="16" ry="7" fill="url(#bodyG)" stroke="rgba(103,232,249,.45)"/>
+          <ellipse cx="198" cy="560" rx="16" ry="7" fill="url(#bodyG)" stroke="rgba(103,232,249,.45)"/>
+        </g>
+
+        <g id="gMuscle" class="organ-part" style="color:#fb7185">
+          <path d="M104,162 C96,188 92,212 91,234" stroke="rgba(251,113,133,.18)" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M236,162 C244,188 248,212 249,234" stroke="rgba(251,113,133,.18)" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M147,362 C143,402 142,438 142,472" stroke="rgba(251,113,133,.18)" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <path d="M193,362 C197,402 198,438 198,472" stroke="rgba(251,113,133,.18)" stroke-width="16" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <g id="gBlood" class="organ-part" style="color:#f87171">
+          <path d="M172,200 L172,344 M172,344 L152,420 M172,344 L192,420" stroke="#ef4444" stroke-width="3" fill="none" opacity=".8"/>
+          <path d="M164,200 L164,300" stroke="#60a5fa" stroke-width="2.5" fill="none" opacity=".6"/>
+        </g>
+        <g id="gSkinVessels" class="organ-part" style="color:#fda4af">
+          <path id="svL" d="M114,132 C96,170 90,220 93,286 C94,306 96,322 99,336" stroke="#f87171" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path id="svR" d="M226,132 C244,170 250,220 247,286 C246,306 244,322 241,336" stroke="#f87171" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M132,150 Q170,162 208,150 M130,172 Q170,184 210,172" stroke="#fb7185" stroke-width="1.4" fill="none" opacity=".55"/>
+        </g>
+
+        <g id="gBrain" class="organ-part" style="color:#93c5fd">
+          <path d="M150,44 Q170,26 190,44 Q203,52 198,64 Q194,75 178,75 L162,75 Q146,75 142,64 Q137,52 150,44 Z" fill="rgba(148,190,255,.35)" stroke="#93c5fd" stroke-width="1.3"/>
+          <path d="M154,50 Q162,56 158,64 M172,44 Q178,54 172,62 M186,50 Q180,58 185,66" stroke="rgba(191,219,254,.6)" stroke-width="1" fill="none"/>
+        </g>
+        <g id="gHypo" class="organ-part" style="color:#22d3ee"><circle cx="170" cy="68" r="5.2" fill="#22d3ee" opacity=".95"/></g>
+        <g id="gPitui" class="organ-part" style="color:#a78bfa">
+          <path d="M170,73 L170,77" stroke="#a78bfa" stroke-width="1.6"/>
+          <circle cx="170" cy="80" r="3.4" fill="#a78bfa"/>
+        </g>
+
+        <g id="gLungs" class="organ-part" style="color:#5eead4">
+          <path d="M170,92 L170,124 M170,124 L156,136 M170,124 L184,136" stroke="#7dd3fc" stroke-width="3.6" fill="none" opacity=".5"/>
+          <path d="M160,132 C138,134 126,156 124,186 C122,214 130,236 144,240 C156,242 160,230 160,212 Z" fill="rgba(45,212,191,.22)" stroke="rgba(94,234,212,.6)" stroke-width="1.2"/>
+          <path d="M180,132 C202,134 214,156 216,186 C218,214 210,236 196,240 C184,242 180,230 180,212 Z" fill="rgba(45,212,191,.22)" stroke="rgba(94,234,212,.6)" stroke-width="1.2"/>
+        </g>
+        <g id="gHeart" class="organ-part" style="color:#fb7185">
+          <path id="heartShape" d="M176,178 c8,-9 24,-3 24,12 c0,12 -13,22 -24,29 c-11,-7 -24,-17 -24,-29 c0,-15 16,-21 24,-12 z" fill="rgba(244,63,94,.6)" stroke="#fb7185" stroke-width="1.3"/>
+        </g>
+
+        <path d="M186,252 C198,250 206,258 202,268 C198,276 186,276 182,268 C180,262 181,255 186,252 Z" fill="rgba(251,191,36,.14)" stroke="rgba(251,191,36,.3)" stroke-width="1" opacity=".5"/>
+        <g id="gLiver" class="organ-part" style="color:#fbbf24">
+          <path d="M130,248 C132,238 150,234 172,238 L200,244 C210,247 208,258 198,264 C176,274 146,272 134,262 C130,258 129,253 130,248 Z" fill="rgba(217,119,6,.42)" stroke="#fbbf24" stroke-width="1.3"/>
+          <g id="gGran">
+            <circle cx="152" cy="252" r="3" fill="#fde68a"/><circle cx="162" cy="248" r="3" fill="#fde68a"/>
+            <circle cx="172" cy="252" r="3" fill="#fde68a"/><circle cx="182" cy="249" r="3" fill="#fde68a"/>
+            <circle cx="157" cy="260" r="3" fill="#fde68a"/><circle cx="167" cy="262" r="3" fill="#fde68a"/>
+            <circle cx="177" cy="259" r="3" fill="#fde68a"/><circle cx="187" cy="255" r="3" fill="#fde68a"/>
+          </g>
+        </g>
+        <g id="gPancreas" class="organ-part" style="color:#fde047">
+          <path d="M146,276 C158,270 184,270 196,277 C200,280 197,285 190,285 C172,289 154,287 148,283 C144,280 144,278 146,276 Z" fill="rgba(250,204,21,.45)" stroke="#fde047" stroke-width="1.2"/>
+          <circle cx="164" cy="279" r="2.4" fill="#22d3ee"/><circle cx="178" cy="281" r="2.4" fill="#fb923c"/>
+        </g>
+
+        <g id="gGut" opacity=".45">
+          <path d="M136,306 Q170,296 204,306 M134,318 Q170,330 206,318 M140,332 Q170,322 200,332" stroke="rgba(148,163,184,.5)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </g>
+        <g id="gKidneys" class="organ-part" style="color:#f9a8d4">
+          <ellipse cx="140" cy="292" rx="10" ry="15" transform="rotate(-12 140 292)" fill="rgba(244,114,182,.5)" stroke="#f9a8d4" stroke-width="1.2"/>
+          <ellipse cx="200" cy="292" rx="10" ry="15" transform="rotate(12 200 292)" fill="rgba(244,114,182,.5)" stroke="#f9a8d4" stroke-width="1.2"/>
+          <path d="M143,305 C150,330 160,345 168,352 M197,305 C190,330 180,345 172,352" stroke="rgba(249,168,212,.5)" stroke-width="1.6" fill="none"/>
+          <ellipse cx="170" cy="356" rx="8" ry="7" fill="rgba(244,114,182,.3)" stroke="rgba(249,168,212,.6)"/>
+        </g>
+
+        <g id="gSweat" class="organ-part" style="color:#a5f3fc">
+          <g><circle cx="120" cy="170" r="2.6" fill="#a5f3fc"/><path d="M120,167 q3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+          <g><circle cx="220" cy="170" r="2.6" fill="#a5f3fc"/><path d="M220,167 q-3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+          <g><circle cx="90" cy="236" r="2.6" fill="#a5f3fc"/><path d="M90,233 q3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+          <g><circle cx="250" cy="236" r="2.6" fill="#a5f3fc"/><path d="M250,233 q-3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+          <g><circle cx="140" cy="132" r="2.6" fill="#a5f3fc"/><path d="M140,129 q3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+          <g><circle cx="200" cy="132" r="2.6" fill="#a5f3fc"/><path d="M200,129 q-3,-4 0,-8" stroke="#a5f3fc" stroke-width="1" fill="none"/></g>
+        </g>
+
+        <g fill="none" stroke="none">
+          <path id="pHeatL" d="M166,208 C132,192 108,176 86,148"/>
+          <path id="pHeatR" d="M174,208 C208,192 232,176 254,148"/>
+          <path id="pHeatU" d="M170,196 C170,160 169,128 170,94"/>
+          <path id="pHeatLeg" d="M170,300 C160,360 150,420 146,478"/>
+          <path id="pHeatT1" d="M158,176 C134,168 114,160 96,142"/>
+          <path id="pHeatT2" d="M182,176 C206,168 226,160 244,142"/>
+          <path id="pColdL" d="M86,148 C108,176 132,192 166,208"/>
+          <path id="pColdR" d="M254,148 C232,176 208,192 174,208"/>
+          <path id="pColdU" d="M170,94 C170,128 170,160 170,196"/>
+          <path id="pColdLeg" d="M146,478 C150,420 160,360 170,300"/>
+          <path id="pADH" d="M170,82 C172,130 174,170 176,208 C178,240 192,262 200,284"/>
+          <path id="pLoop" d="M176,200 C177,250 176,300 171,342 C164,398 152,446 149,502 C147,534 172,542 179,502 C186,446 195,398 189,342 C184,300 181,250 180,206 Z"/>
+          <path id="pIns" d="M172,284 C192,318 199,362 201,412"/>
+          <path id="pGlu" d="M164,272 C156,264 150,260 143,256"/>
+        </g>
+
+        <g id="fx"></g>
+
+        <g fill="rgba(0,0,0,0)">
+          <circle class="hs" data-organ="brain" data-n="Otak" cx="170" cy="52" r="16"/>
+          <circle class="hs" data-organ="hypothalamus" data-n="Hipotalamus" cx="170" cy="68" r="9"/>
+          <circle class="hs" data-organ="pituitari" data-n="Pituitari Posterior" cx="170" cy="80" r="8"/>
+          <circle class="hs" data-organ="lungs" data-n="Paru-paru" cx="138" cy="186" r="15"/>
+          <circle class="hs" data-organ="heart" data-n="Jantung" cx="176" cy="194" r="12"/>
+          <circle class="hs" data-organ="liver" data-n="Hati" cx="165" cy="254" r="15"/>
+          <circle class="hs" data-organ="pancreas" data-n="Pankreas" cx="170" cy="280" r="13"/>
+          <circle class="hs" data-organ="kidney" data-n="Ginjal" cx="140" cy="292" r="12"/>
+          <circle class="hs" data-organ="kidney" data-n="Ginjal" cx="200" cy="292" r="12"/>
+          <circle class="hs" data-organ="skin" data-n="Kulit" cx="96" cy="300" r="12"/>
+          <circle class="hs" data-organ="sweat" data-n="Kelenjar Keringat" cx="120" cy="170" r="9"/>
+          <circle class="hs" data-organ="vessel" data-n="Pembuluh Darah" cx="172" cy="238" r="11"/>
+          <circle class="hs" data-organ="muscle" data-n="Otot Rangka" cx="148" cy="420" r="14"/>
+          <circle class="hs" data-organ="cells" data-n="Sel Tubuh" cx="196" cy="440" r="13"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="panel" id="rightPanel">
+    <div class="p-head"><h2>MECHANISM / ORGAN RESPONSE</h2><span id="mechDir">—</span></div>
+    <div id="organChips"></div>
+    <ol id="mechList"></ol>
+    <div id="barsBox">
+      <div class="bar-row"><span class="bl" id="l1"></span><div class="bar"><i id="bar1"></i></div><span class="bv" id="bv1"></span></div>
+      <div class="bar-row"><span class="bl" id="l2"></span><div class="bar"><i id="bar2"></i></div><span class="bv" id="bv2"></span></div>
+      <div class="bar-row warm"><span class="bl" id="l3"></span><div class="bar"><i id="bar3"></i></div><span class="bv" id="bv3"></span></div>
+      <div class="bar-row"><span class="bl" id="l4"></span><div class="bar"><i id="bar4"></i></div><span class="bv" id="bv4"></span></div>
+      <div class="bar-row warm"><span class="bl" id="l5"></span><div class="bar"><i id="bar5"></i></div><span class="bv" id="bv5"></span></div>
+    </div>
+    <div id="extraBox">
+      <div id="thermBox">
+        <h4>KONDISI KULIT</h4>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ice);letter-spacing:.08em">
+          <span id="thermFlow">NETRAL</span><span id="thermSweat">Keringat: 0.0 mL/min</span>
+        </div>
+      </div>
+      <div id="nephronBox" class="hidden">
+        <h4>NEPHRON — COLLECTING DUCT (ADH)</h4>
+        <svg id="nephSvg" viewBox="0 0 320 244">
+          <path d="M240,36 C250,86 246,140 238,172 C232,200 238,216 242,234" stroke="rgba(96,165,250,.75)" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <text class="nlab" x="248" y="40">DARAH</text>
+          <text class="nlab" x="248" y="238">(vena)</text>
+          <path d="M14,58 L36,58" stroke="#f87171" stroke-width="3"/>
+          <circle cx="48" cy="58" r="13" fill="rgba(248,113,113,.35)" stroke="#f87171" stroke-width="1.4"/>
+          <path d="M40,45 A16,16 0 1 0 58,46" stroke="#7dd3fc" stroke-width="1.4" fill="none"/>
+          <path id="nTub" d="M62,58 C104,34 138,50 146,74 C154,98 132,112 112,104 C92,96 84,116 96,134 C112,156 152,142 170,152 C188,162 192,182 196,198 C202,212 224,220 254,226" stroke="rgba(125,211,252,.7)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path id="nRe" d="M196,198 C210,192 224,184 238,172" stroke="rgba(52,211,153,.0)" stroke-width="3" fill="none" stroke-dasharray="3 3"/>
+          <g id="aqG">
+            <circle class="aq" cx="189" cy="176" r="2.8" fill="#34d399"/>
+            <circle class="aq" cx="193" cy="187" r="2.8" fill="#34d399"/>
+            <circle class="aq" cx="197" cy="199" r="2.8" fill="#34d399"/>
+            <circle class="aq" cx="204" cy="210" r="2.8" fill="#34d399"/>
+          </g>
+          <text class="nlab" x="30" y="80">GLOMERULUS</text>
+          <text class="nlab" x="104" y="24">TUBULUS</text>
+          <text class="nlab" x="150" y="228">COLLECTING DUCT</text>
+          <text class="nlab" x="262" y="228" fill="#fbbf24">→ URINE</text>
+          <text class="nlab" x="206" y="164" fill="#34d399">AQUAPORIN</text>
+          <g id="nfx"></g>
+          <circle class="hs" data-organ="nephron" data-n="Nefron" cx="140" cy="100" r="34" fill="rgba(0,0,0,0)"/>
+        </svg>
+      </div>
+      <div id="glycBox" class="hidden">
+        <h4>CADANGAN GLIKOGEN HATI</h4>
+        <div class="glyc-bar"><i id="glycFill" style="width:65%"></i></div>
+        <div style="text-align:right;font-family:var(--mono);font-size:10px;color:var(--amb);margin-top:4px" id="glycVal">65%</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bottom">
+  <section class="panel">
+    <div class="p-head"><h2>LAB CONTROLS</h2><span id="speedTag">1×</span></div>
+    <div class="transport">
+      <button class="btn go" id="btnStart">▶ START</button>
+      <button class="btn warn" id="btnPause">❚❚ PAUSE</button>
+      <button class="btn danger" id="btnReset">⟲ RESET</button>
+    </div>
+    <div class="seg" id="speedSeg"></div>
+    <div class="seg-cap">SIM SPEED · 1× = WAKTU NYATA (REAL-LIFE) · 10× = 10 KALI LEBIH CEPAT</div>
+    <div class="simtime">SIMULATION TIME · <span id="simTimeEl">T+ 00:00</span></div>
+
+    <div class="ctrl-box" id="ctrlTemp">
+      <h4>GANGGUAN SUHU — SET BEBAN KALOR (°C)</h4>
+      <p class="hint">Nilai diterapkan SEKETIKA saat diterapkan — lalu tubuh mengoreksi bertahap menuju 37°C.</p>
+      <div class="slider-lab"><span>− DINGIN 33°</span><span>SET POINT 37°</span><span>+ PANAS 41°</span></div>
+      <input type="range" id="tempSlider" min="33" max="41" step="0.5" value="37">
+      <div class="ctrl-val" id="tempSliderVal">NETRAL — SET POINT 37.0°C</div>
+      <div class="transport" style="margin:8px 0 0">
+        <button class="btn fire" id="btnApplyTemp">⚡ TERAPKAN SEKETIKA</button>
+      </div>
+      <div class="mini-row">
+        <button class="mini-btn" id="tempPresetCold">❄ SET 34°C INSTAN</button>
+        <button class="mini-btn" id="tempPresetHot">🔥 SET 40°C INSTAN</button>
+      </div>
+    </div>
+
+    <div class="ctrl-box hidden" id="ctrlWater">
+      <h4>GANGGUAN KADAR AIR (LITER)</h4>
+      <p class="hint">Volume langsung terdistribusi SEKETIKA — osmolalitas melonjak/anjlok instan, lalu ginjal mengoreksi bertahap.</p>
+      <div class="slider-lab"><span>VOLUME</span><span id="waterVolVal">0.6 L</span></div>
+      <input type="range" id="waterVol" min="0.2" max="2" step="0.1" value="0.6">
+      <div class="transport" style="margin:8px 0 0">
+        <button class="btn" id="btnDrink">💧 DRINK (INSTAN)</button>
+        <button class="btn warn" id="btnWaterLoss">🔥 LOSS (INSTAN)</button>
+        <button class="btn danger" id="btnWaterReset">⟲</button>
+      </div>
+    </div>
+
+    <div class="ctrl-box hidden" id="ctrlGluc">
+      <h4>GANGGUAN GLUKOSA (GRAM KARBOHIDRAT)</h4>
+      <p class="hint">Glukosa darah melonjak/anjlok SEKETIKA sesuai asupan — lalu insulin/glukagon mengoreksi bertahap.</p>
+      <div class="slider-lab"><span>ASUPAN</span><span id="carbsVal">50 g</span></div>
+      <input type="range" id="carbsAmt" min="20" max="100" step="5" value="50">
+      <div class="transport" style="margin:8px 0 0">
+        <button class="btn" id="btnMeal">🍚 MEAL (INSTAN)</button>
+        <button class="btn warn" id="btnFast">⏳ FASTING (−20)</button>
+        <button class="btn danger" id="btnGlucReset">⟲</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head"><h2 id="graphLabel">SUHU INTI vs WAKTU</h2><span>REAL-TIME</span></div>
+    <div class="graph-wrap"><canvas id="graphCanvas"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head"><h2>EVENT LOG</h2><span>AUTO</span></div>
+    <ul id="logList"></ul>
+  </section>
+</div>
+
+<footer>DEVELOPER BY <b>MATOKALABS</b> · HOMEOSTASIS REGULATION SYSTEM · EDUCATIONAL PHYSIOLOGICAL MODEL (SMP/SMA)</footer>
+</div>
+
+<div id="organInfo" class="hidden">
+  <button id="oiClose">✕</button>
+  <h3 id="oiTitle">—</h3>
+  <p id="oiText">—</p>
+</div>
+
+<div id="quizOverlay" class="hidden">
+  <div class="quiz-card">
+    <div class="quiz-top">
+      <span id="qProg">SOAL 1/10</span>
+      <span id="qScore">SKOR 0</span>
+      <button id="qExit">✕ KELUAR</button>
+    </div>
+    <div id="qBody">
+      <span id="qModelTag">SUHU TUBUH</span>
+      <h3 id="qText"></h3>
+      <div id="qOpts"></div>
+      <div id="qFeed" class="hidden">
+        <b id="qVerdict"></b>
+        <p id="qExpl"></p>
+        <div class="qcenter"><button id="qNext">LANJUT →</button></div>
+      </div>
+    </div>
+    <div id="qResult" class="hidden">
+      <h3 style="text-align:center;font-family:var(--disp);letter-spacing:.2em;color:var(--turq)">HASIL QUIZ</h3>
+      <div id="resScore">0/10</div>
+      <p id="resMsg"></p>
+      <div class="qcenter"><button id="qRetry">⟲ ULANGI QUIZ</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= STATE ================= */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const MONO="'Consolas','Courier New',monospace";
+
+let model='temp';
+let running=false;
+let speed=1;               // 1× = waktu nyata fisiologis; 2×..10× = pengali kecepatan
+let simTime=0,lastSample=-1;
+
+/* State awal masing-masing model (variabel regulasi + efektor) */
+const DEF={
+  temp:{temp:37.0,sweat:0,flow:45,shiv:0,metab:0,prod:.5,loss:.5},
+  water:{water:42,solute:285*42,adh:.35,thirst:0,uRate:.0006,uConc:400,osm:285},
+  gluc:{g:90,ins:.14,glu:.047,glyc:65,uptake:.308,store:0,release:.708}
+};
+let T_STATE=JSON.parse(JSON.stringify(DEF.temp));
+let W_STATE=JSON.parse(JSON.stringify(DEF.water));
+let G_STATE=JSON.parse(JSON.stringify(DEF.gluc));
+
+const graphs={temp:[],water:[],gluc:[]};
+const flags={};
+const WMAP={temp:30,water:180,gluc:180};
+const GR={temp:[33.5,41.5,37],water:[262,308,285],gluc:[45,235,90]};
+const GC={temp:'#fb7185',water:'#38bdf8',gluc:'#fbbf24'};
+const GLABEL={temp:'SUHU INTI (°C) vs WAKTU',water:'OSMOLALITAS DARAH (mOsm/kg) vs WAKTU',gluc:'GLUKOSA DARAH (mg/dL) vs WAKTU'};
+const SUBJ={temp:'MODEL: TERMOREGULASI',water:'MODEL: OSMOREGULASI',gluc:'MODEL: REGULASI GLUKOSA'};
+
+/* ================= EDU DATA ================= */
+const ORGAN_INFO={
+  brain:{t:'OTAK',d:'Pusat kendali sistem saraf. Menerima dan memproses informasi dari seluruh tubuh, termasuk sinyal dari reseptor suhu, osmoreseptor, dan kadar zat dalam darah.'},
+  hypothalamus:{t:'HYPOTHALAMUS',d:'Berperan sebagai pusat pengendali homeostasis: menerima informasi mengenai kondisi internal tubuh (suhu, osmolalitas, nutrisi) dan mengoordinasikan respons saraf maupun hormonal untuk mempertahankan keseimbangan.'},
+  pituitari:{t:'PITUITARI POSTERIOR',d:'Menyimpan dan melepaskan ADH (hormon antidiuretik) yang dibuat hipotalamus. ADH bekerja pada ginjal untuk meningkatkan reabsorpsi air saat tubuh kekurangan cairan.'},
+  lungs:{t:'PARU-PARU',d:'Organ pertukaran gas. Dalam homeostasis juga membantu mengatur pH darah melalui pengeluaran CO₂.'},
+  heart:{t:'JANTUNG',d:'Memompa darah ke seluruh tubuh sehingga hormon, panas, air, dan glukosa dapat didistribusikan ke organ target.'},
+  liver:{t:'HATI (LIVER)',d:'Pusat metabolisme: menyimpan glukosa sebagai glikogen (glikogenesis) saat insulin tinggi, dan memecah glikogen (glikogenolisis) serta membentuk glukosa baru (glukoneogenesis) saat glukagon tinggi.'},
+  pancreas:{t:'PANKREAS',d:'Pulau Langerhans pada pankreas menghasilkan insulin (sel beta) dan glukagon (sel alfa) yang bekerja berlawanan untuk menjaga kadar glukosa darah.'},
+  kidney:{t:'GINJAL',d:'Menyaring darah dan mengatur volume serta kepekatan urine. Di bawah pengaruh ADH, collecting duct mereabsorpsi lebih banyak air melalui aquaporin.'},
+  nephron:{t:'NEFRON',d:'Unit penyaring terkecil ginjal. Filtrat melewati tubulus dan collecting duct; di sinilah ADH menentukan berapa banyak air yang kembali ke darah atau dibuang sebagai urine.'},
+  skin:{t:'KULIT',d:'Efektor termoregulasi: pembuluh darah kulit dapat melebar (vasodilatasi) untuk membuang panas atau menyempit (vasokonstriksi) untuk menahan panas.'},
+  sweat:{t:'KELENJAR KERINGAT',d:'Menghasilkan keringat yang menguap dari permukaan kulit. Evaporasi ini membuang panas (kalor) tubuh — mekanisme pendinginan utama saat suhu meningkat.'},
+  vessel:{t:'PEMBULUH DARAH',d:'Jalan transportasi panas, hormon, air, dan glukosa. Diameter pembuluh kulit diatur oleh hipotalamus untuk mengontrol kehilangan panas.'},
+  muscle:{t:'OTOT RANGKA',d:'Saat kedinginan, otot berkontraksi cepat (menggigil) untuk menghasilkan panas metabolik. Otot juga menyerap glukosa darah di bawah pengaruh insulin.'},
+  cells:{t:'SEL TUBUH',d:'Sel-sel tubuh menyerap glukosa dari darah berkat insulin dan menggunakannya sebagai sumber energi, sehingga kadar glukosa darah menurun.'}
+};
+const LEARN={
+  temp:{t:'MODE BELAJAR — TERMOREGULASI',p:'Gangguan diterapkan SEKETIKA (mis. suhu langsung diset 40°C atau 34°C), sehingga Anda langsung melihat tubuh bekerja: hipotalamus mendeteksi deviasi, lalu vasodilatasi + berkeringat (saat panas) atau vasokonstriksi + menggigil (saat dingin) mengembalikan suhu menuju 37°C secara BERTAHAP. Pada 1× proses berlangsung seperti kehidupan nyata (±15 menit); gunakan 2×–10× untuk mempercepat.'},
+  water:{t:'MODE BELAJAR — OSMOREGULASI',p:'Minum atau kehilangan air membuat osmolalitas darah berubah SEKETIKA, lalu osmoreseptor hipotalamus mengatur ADH: saat pekat, ADH naik → aquaporin collecting duct meningkat → urine sedikit & pekat; saat encer, ADH turun → urine banyak & encer. Osmolalitas kembali menuju 285 mOsm/kg secara bertahap (puluhan menit pada 1×).'},
+  gluc:{t:'MODE BELAJAR — REGULASI GLUKOSA',p:'Asupan karbohidrat membuat glukosa darah melonjak SEKETIKA, lalu sel beta pankreas melepaskan insulin → sel menyerap glukosa & hati menyimpan glikogen → glukosa turun bertahap menuju 90 mg/dL. Saat puasa, glukosa anjlok seketika dan glukagon dari sel alfa memicu glikogenolisis hati untuk menaikkan kembali secara bertahap.'}
+};
+const FB={
+  temp:{
+    hot:{s:'Suhu inti meningkat (> 37°C)',r:'Termoreseptor (kulit & organ inti)',c:'Hipotalamus — pusat termoregulasi',sig:'Sinyal saraf otonom ke efektor',ef:'Kelenjar keringat · Pembuluh darah kulit',res:'Vasodilatasi + Berkeringat + ↓ produksi panas',ret:'Kalor keluar → suhu kembali menuju 37°C'},
+    cold:{s:'Suhu inti menurun (< 37°C)',r:'Termoreseptor (kulit & organ inti)',c:'Hipotalamus — pusat termoregulasi',sig:'Sinyal saraf otonom ke efektor',ef:'Otot rangka · Pembuluh darah kulit',res:'Vasokonstriksi + Menggigil + ↑ produksi panas',ret:'Suhu tubuh kembali menuju set point 37°C'},
+    neu:{s:'Suhu inti stabil ≈ 37°C',r:'Termoreseptor mengirim sinyal basal',c:'Hipotalamus membandingkan dengan set point',sig:'Aktivitas saraf otonom seimbang',ef:'Efektor dalam kondisi basal',res:'Tidak ada koreksi besar yang dibutuhkan',ret:'Homeostasis suhu terjaga'}},
+  water:{
+    high:{s:'Osmolalitas darah meningkat (dehidrasi)',r:'Osmoreseptor hipotalamus terstimulasi',c:'Hipotalamus + Pituitari posterior',sig:'ADH dilepaskan ke aliran darah',ef:'Ginjal — collecting duct',res:'↑ Aquaporin → ↑ reabsorpsi air · urine sedikit & pekat · rasa haus ↑',ret:'Osmolalitas kembali menuju 285 mOsm/kg'},
+    low:{s:'Osmolalitas darah menurun (air berlebih)',r:'Osmoreseptor hipotalamus terhambat',c:'Hipotalamus + Pituitari posterior',sig:'Sekresi ADH menurun',ef:'Ginjal — collecting duct',res:'↓ Aquaporin → ↓ reabsorpsi air · urine banyak & encer',ret:'Osmolalitas kembali menuju 285 mOsm/kg'},
+    neu:{s:'Osmolalitas stabil ≈ 285 mOsm/kg',r:'Osmoreseptor mengirim sinyal basal',c:'Hipotalamus menjaga keseimbangan',sig:'ADH pada kadar basal',ef:'Ginjal bekerja normal',res:'Volume & kepekatan urine normal',ret:'Homeostasis air terjaga'}},
+  gluc:{
+    high:{s:'Glukosa darah meningkat (setelah makan)',r:'Sel beta pankreas mendeteksi',c:'Pankreas — pulau Langerhans',sig:'Insulin dilepaskan ke aliran darah',ef:'Hati · Otot rangka · Sel tubuh',res:'↑ Uptake glukosa + Glikogenesis di hati',ret:'Glukosa darah kembali menuju 90 mg/dL'},
+    low:{s:'Glukosa darah menurun (puasa)',r:'Sel alfa pankreas mendeteksi',c:'Pankreas — pulau Langerhans',sig:'Glukagon dilepaskan ke aliran darah',ef:'Hati (cadangan glikogen)',res:'Glikogenolisis + Glukoneogenesis → glukosa dilepas ke darah',ret:'Glukosa darah kembali menuju 90 mg/dL'},
+    neu:{s:'Glukosa darah stabil ≈ 90 mg/dL',r:'Sel beta & alfa memantau basal',c:'Pankreas menjaga keseimbangan',sig:'Insulin & glukagon pada kadar basal',ef:'Hati & sel tubuh bekerja normal',res:'Uptake dan pelepasan glukosa seimbang',ret:'Homeostasis glukosa terjaga'}}
+};
+const MECH={
+  temp:{
+    hot:[['Suhu inti meningkat di atas set point',s=>s.temp>37.15],['Termoreseptor mendeteksi kenaikan suhu',s=>s.temp>37.15],['Hipotalamus membandingkan dengan set point 37°C',s=>s.temp>37.2],['Hipotalamus mengaktifkan efektor pendingin',s=>s.temp>37.3],['Vasodilatasi pembuluh darah kulit',s=>s.flow>60],['Kelenjar keringat meningkatkan produksi keringat',s=>s.sweat>0.08],['KALOR keluar tubuh melalui evaporasi keringat',s=>s.sweat>0.22],['Heat loss melebihi heat production',s=>s.loss>s.prod+0.15],['Suhu inti kembali menuju 37°C',s=>Math.abs(s.temp-37)<0.35]],
+    cold:[['Suhu inti menurun di bawah set point',s=>s.temp<36.85],['Termoreseptor mendeteksi penurunan suhu',s=>s.temp<36.85],['Hipotalamus mengaktifkan respons pemanasan',s=>s.temp<36.8],['Vasokonstriksi pembuluh darah kulit',s=>s.flow<30],['Produksi keringat dihambat',s=>s.sweat<0.05&&s.temp<37],['Otot rangka menggigil (shivering)',s=>s.shiv>0.12],['Produksi panas metabolik meningkat',s=>s.prod>0.62],['Heat production melebihi heat loss',s=>s.prod>s.loss+0.1],['Suhu inti kembali menuju 37°C',s=>Math.abs(s.temp-37)<0.35]],
+    neu:[['Suhu inti berada di sekitar set point',()=>true],['Termoreseptor mengirim sinyal basal',()=>true],['Hipotalamus mempertahankan keseimbangan',()=>true],['Efektor bekerja pada level basal',()=>true],['Homeostasis suhu stabil',()=>true]]},
+  water:{
+    high:[['Osmolalitas darah meningkat (air berkurang)',s=>s.osm>285.8],['Osmoreseptor hipotalamus terstimulasi',s=>s.osm>286.5],['Pituitari posterior melepaskan ADH',s=>s.adh>0.5],['ADH menuju ginjal melalui aliran darah',s=>s.adh>0.55],['Permeabilitas collecting duct meningkat',s=>s.adh>0.6],['Aquaporin disisipkan ke dinding collecting duct',s=>s.adh>0.65],['Reabsorpsi air meningkat → urine sedikit & pekat',s=>s.adh>0.7],['Rasa haus meningkat',s=>s.thirst>0.25],['Osmolalitas kembali menuju 285 mOsm/kg',s=>Math.abs(s.osm-285)<1.5]],
+    low:[['Osmolalitas darah menurun (air berlebih)',s=>s.osm<284.2],['Osmoreseptor hipotalamus terhambat',s=>s.osm<283.5],['Sekresi ADH ditekan',s=>s.adh<0.25],['Permeabilitas collecting duct menurun',s=>s.adh<0.2],['Aquaporin berkurang di dinding duct',s=>s.adh<0.18],['Reabsorpsi air menurun',s=>s.adh<0.15],['Volume urine meningkat & urine encer',s=>s.uRate>0.008],['Osmolalitas kembali menuju 285 mOsm/kg',s=>Math.abs(s.osm-285)<1.5]],
+    neu:[['Osmolalitas darah berada di sekitar set point',()=>true],['Osmoreseptor mengirim sinyal basal',()=>true],['ADH pada kadar basal',()=>true],['Ginjal mengatur urine secara normal',()=>true],['Homeostasis air stabil',()=>true]]},
+  gluc:{
+    high:[['Glukosa darah meningkat setelah asupan',s=>s.g>100],['Sel beta pankreas mendeteksi peningkatan glukosa',s=>s.g>105],['Sekresi insulin meningkat',s=>s.ins>0.3],['Sel tubuh meningkatkan uptake glukosa',s=>s.uptake>0.7],['Hati melakukan glikogenesis',s=>s.store>0.2],['Glukosa disimpan sebagai glikogen',s=>s.store>0.15],['Glukosa darah kembali menuju 90 mg/dL',s=>Math.abs(s.g-90)<6]],
+    low:[['Glukosa darah menurun (puasa)',s=>s.g<82],['Sel alfa pankreas mendeteksi penurunan',s=>s.g<80],['Sekresi glukagon meningkat',s=>s.glu>0.22],['Hati melakukan glikogenolisis',s=>s.glu>0.25&&s.glyc>8],['Glukoneogenesis meningkat bila glikogen menipis',s=>s.glyc<45&&s.glu>0.3],['Hati melepaskan glukosa ke darah',s=>s.release>1.0],['Glukosa darah kembali menuju 90 mg/dL',s=>Math.abs(s.g-90)<6]],
+    neu:[['Glukosa darah berada di sekitar set point',()=>true],['Sel beta & alfa memantau kadar basal',()=>true],['Insulin & glukagon seimbang',()=>true],['Hati & sel tubuh menjaga keseimbangan',()=>true],['Homeostasis glukosa stabil',()=>true]]}
+};
+const BARS={
+  temp:[['SWEAT RATE',0],['SKIN BLOOD FLOW',0],['SHIVERING',0],['HEAT LOSS',0],['HEAT PROD.',0]],
+  water:[['ADH LEVEL',0],['AQUAPORIN',0],['REABSORBSI AIR',0],['URINE OUTPUT',0],['THIRST',0]],
+  gluc:[['INSULIN',0],['GLUCAGON',0],['CELL UPTAKE',0],['GLIKOGENESIS',0],['HEPATIC RELEASE',0]]
+};
+const CHIP_ORGANS={temp:['HIPOTALAMUS','KULIT','PEMBULUH DARAH','KEL. KERINGAT','OTOT RANGKA'],water:['HIPOTALAMUS','PITUITARI','DARAH','GINJAL','NEFRON'],gluc:['PANKREAS','HATI','OTOT','SEL TUBUH','DARAH']};
+const DIRNAME={hot:'KONDISI: TERLALU PANAS',cold:'KONDISI: TERLALU DINGIN',neu:'KONDISI: STABIL',high:'KONDISI: DEVIASI ↑',low:'KONDISI: DEVIASI ↓'};
+const QUIZ=[
+ {m:'SUHU TUBUH',q:'Ketika suhu tubuh meningkat di atas set point, respons yang diaktifkan oleh hipotalamus adalah...',o:['Vasokonstriksi dan menggigil','Vasodilatasi dan peningkatan produksi keringat','Peningkatan produksi panas metabolik','Penutupan kelenjar keringat'],a:1,e:'Untuk membuang kalor, pembuluh darah kulit melebar (vasodilatasi) dan kelenjar keringat menghasilkan keringat yang menguap membawa panas keluar tubuh.'},
+ {m:'SUHU TUBUH',q:'Fungsi utama menggigil (shivering) saat tubuh kedinginan adalah...',o:['Mempercepat penguapan keringat','Melebarkan pembuluh darah kulit','Meningkatkan produksi panas melalui kontraksi otot','Menurunkan laju metabolisme'],a:2,e:'Kontraksi cepat otot rangka menghasilkan panas metabolik yang membantu menaikkan kembali suhu tubuh menuju set point.'},
+ {m:'SUHU TUBUH',q:'Set point suhu inti tubuh manusia berada di sekitar...',o:['35,0°C','36,0°C','37,0°C','38,5°C'],a:2,e:'Hipotalamus membandingkan suhu inti dengan set point sekitar 37°C dan mengaktifkan mekanisme koreksi bila terjadi penyimpangan.'},
+ {m:'KADAR AIR',q:'Ketika osmolalitas darah meningkat (tubuh kekurangan air), kadar ADH akan...',o:['Menurun','Tetap sama','Meningkat','Menghilang dari darah'],a:2,e:'Osmoreseptor hipotalamus mendeteksi peningkatan osmolalitas dan merangsang pituitari posterior melepaskan lebih banyak ADH agar ginjal menahan air.'},
+ {m:'KADAR AIR',q:'ADH meningkatkan reabsorpsi air di ginjal dengan cara...',o:['Memperbesar ukuran glomerulus','Meningkatkan jumlah aquaporin pada collecting duct','Menghentikan proses filtrasi','Mengubah urine menjadi keringat'],a:1,e:'ADH memicu penyisipan aquaporin ke dinding collecting duct sehingga air lebih banyak terserap kembali ke darah; urine menjadi sedikit dan pekat.'},
+ {m:'KADAR AIR',q:'Respons tubuh ketika mengalami kekurangan air adalah...',o:['Urine banyak dan encer','Urine sedikit dan pekat serta rasa haus meningkat','Berkeringat berlebihan','Meningkatkan pembuangan air'],a:1,e:'Melalui ADH, ginjal menahan air sehingga volume urine menurun dan menjadi pekat; rasa haus mendorong perilaku minum untuk memulihkan keseimbangan.'},
+ {m:'KADAR GULA',q:'Setelah makan, hormon yang meningkat untuk menurunkan kadar glukosa darah adalah...',o:['Glukagon','Adrenalin','ADH','Insulin'],a:3,e:'Sel beta pankreas mendeteksi kenaikan glukosa dan melepaskan insulin, yang meningkatkan uptake glukosa oleh sel dan penyimpanannya sebagai glikogen di hati.'},
+ {m:'KADAR GULA',q:'Organ utama yang menyimpan kelebihan glukosa dalam bentuk glikogen adalah...',o:['Paru-paru','Hati','Limpa','Usus besar'],a:1,e:'Di bawah pengaruh insulin, hati menjalankan glikogenesis: mengubah glukosa menjadi glikogen sebagai cadangan energi.'},
+ {m:'KADAR GULA',q:'Saat puasa, glukagon meningkatkan kadar glukosa darah terutama melalui proses...',o:['Glikogenesis di otot','Glikogenolisis di hati','Filtrasi di ginjal','Evaporasi dari kulit'],a:1,e:'Glukagon merangsang hati memecah glikogen menjadi glukosa (glikogenolisis) dan melepaskannya ke darah; jika glikogen menipis, glukoneogenesis mengambil alih.'},
+ {m:'KONSEP',q:'Pada mekanisme negative feedback, respons tubuh berfungsi untuk...',o:['Memperbesar perubahan awal','Membalikkan arah perubahan awal menuju set point','Mengganti set point secara permanen','Tidak memengaruhi variabel'],a:1,e:'Negative feedback berarti hasil respons menekan/melawan stimulus awal, sehingga variabel kembali mendekati set point — dasar utama homeostasis.'}
+];
+
+/* =========================================================
+   PHYSIOLOGICAL ENGINE
+   Gangguan = INSTANT SET (dilakukan di handler tombol).
+   Engine hanya menjalankan KOREKSI HOMEOSTASIS bertahap.
+   Satuan waktu: menit simulasi (1× = 1 menit nyata).
+========================================================= */
+function temperatureSimulation(dt){
+  const s=T_STATE,e=s.temp-37;
+  /* efektor merespons dengan time-constant fisiologis (menit) */
+  const sweatT=clamp(e/1.2,0,1),flowT=clamp(45+e*120,6,100),shivT=clamp(-e/1.3,0,1),metabT=clamp(-e/2.2,0,0.7);
+  s.sweat+=(sweatT-s.sweat)*(1-Math.exp(-dt/1.6));
+  s.flow +=(flowT -s.flow )*(1-Math.exp(-dt/0.9));
+  s.shiv +=(shivT -s.shiv )*(1-Math.exp(-dt/2.0));
+  s.metab+=(metabT-s.metab)*(1-Math.exp(-dt/3.0));
+  const prod=0.5+1.05*s.shiv+0.4*s.metab-0.08*s.sweat;
+  const loss=Math.max(0.05,0.5+0.85*(s.flow-45)/55)+1.7*s.sweat;
+  const dT=0.11*(prod-loss);          // laju perubahan suhu (°C/menit)
+  s.temp=clamp(s.temp+dT*dt,32,42.5);
+  s.prod=prod;s.loss=loss;
+}
+function waterBalanceSimulation(dt){
+  const s=W_STATE;
+  const adhT=clamp(0.35+(s.osm-285)*0.16,0.02,1);
+  s.adh+=(adhT-s.adh)*(1-Math.exp(-dt/2.5));
+  const thirstT=clamp((s.osm-288)*0.30,0,1);
+  s.thirst+=(thirstT-s.thirst)*(1-Math.exp(-dt/3.5));
+  const corr=(s.adh-0.35)*0.055;      // retensi(+) / ekskresi(−) air bersih (L/menit)
+  s.uRate=Math.max(0.0002,0.0006+Math.max(0,0.35-s.adh)*0.045);
+  s.uConc=60+1140*Math.pow(s.adh,1.2);
+  s.water=clamp(s.water-s.uRate*dt+corr*dt,34,48);
+  s.osm=s.solute/s.water;
+}
+function glucoseSimulation(dt){
+  const s=G_STATE;
+  const insT=clamp((s.g-80)*0.014,0.03,1);
+  s.ins+=(insT-s.ins)*(1-Math.exp(-dt/6));
+  const gluT=clamp(0.15+(85-s.g)*0.02,0.02,1)*(1-0.4*s.ins);
+  s.glu+=(gluT-s.glu)*(1-Math.exp(-dt/6));
+  const uptake=2.2*s.ins*(s.g/90);
+  const store=1.6*s.ins*clamp((s.g-90)/60,0,1);
+  const glycoLysis=2.6*s.glu*(s.glyc/100);
+  const glucoNeo=1.1*s.glu*clamp(1-s.glyc/55,0,1);
+  s.release=0.628+glycoLysis+glucoNeo;
+  s.g=clamp(s.g+(s.release-0.40-uptake-store)*dt,45,260);
+  s.glyc=clamp(s.glyc+(store*0.25-glycoLysis*0.35)*dt,0,100);
+  s.uptake=uptake;s.store=store;
+}
+
+/* ================= STATUS ================= */
+function devOf(){if(model==='temp')return T_STATE.temp-37;if(model==='water')return W_STATE.osm-285;return G_STATE.g-90;}
+function mainStatus(){
+  const d=Math.abs(devOf());
+  const lim={temp:[0.35,1.4],water:[1.5,7],gluc:[8,45]}[model];
+  return d<lim[0]?'NORMAL':(d<lim[1]?'CORRECTING':'DISTURBED');
+}
+function dirOf(m){
+  m=m||model;
+  if(m==='temp'){const e=T_STATE.temp-37;return e>0.25?'hot':(e<-0.25?'cold':'neu');}
+  if(m==='water'){const d=W_STATE.osm-285;return d>0.8?'high':(d<-0.8?'low':'neu');}
+  const d=G_STATE.g-90;return d>5?'high':(d<-5?'low':'neu');
+}
+
+/* ================= EVENT LOG ================= */
+const logList=$('logList');
+function fmtT(m){
+  m=Math.max(0,m);
+  const mm=Math.floor(m),ss=Math.floor((m-mm)*60);
+  if(mm>=60){const h=Math.floor(mm/60);
+    return String(h).padStart(2,'0')+':'+String(mm%60).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+  return String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+}
+function pushLog(text,cls){
+  const li=document.createElement('li');if(cls)li.className=cls;
+  li.innerHTML='<b>['+fmtT(simTime)+']</b>'+text;
+  logList.prepend(li);
+  while(logList.children.length>36)logList.lastChild.remove();
+}
+function logOnce(key,cond,text,cls){
+  if(cond&&!flags[key]){flags[key]=1;pushLog(text,cls||'');}
+  else if(!cond&&flags[key])flags[key]=0;
+}
+function checkLogs(){
+  if(model==='temp'){
+    const s=T_STATE;
+    logOnce('t_h1',s.temp>37.45,'Termoreseptor mendeteksi kenaikan suhu inti','w');
+    logOnce('t_h2',s.temp>37.55,'Hipotalamus mengaktifkan respons pendinginan');
+    logOnce('t_h3',s.sweat>0.12,'Kelenjar keringat aktif — kalor keluar melalui evaporasi');
+    logOnce('t_h4',s.flow>62,'Vasodilatasi pembuluh darah kulit — heat loss naik');
+    logOnce('t_h5',Math.abs(s.temp-37)<0.3&&(flags.t_h1||flags.t_c1),'Suhu inti kembali mendekati set point (37.0°C)','g');
+    logOnce('t_c1',s.temp<36.55,'Termoreseptor mendeteksi penurunan suhu inti','w');
+    logOnce('t_c2',s.temp<36.45,'Hipotalamus mengaktifkan respons pemanasan');
+    logOnce('t_c3',s.flow<28,'Vasokonstriksi pembuluh darah kulit');
+    logOnce('t_c4',s.shiv>0.2,'Otot rangka menggigil — produksi panas meningkat');
+    logOnce('t_c5',s.temp<34.5,'PERINGATAN: hipotermia berat pada model','r');
+    logOnce('t_h6',s.temp>39.2,'PERINGATAN: hipertermia berat pada model','r');
+  }else if(model==='water'){
+    const s=W_STATE;
+    logOnce('w_h1',s.osm>289,'Osmoreseptor hipotalamus mendeteksi osmolalitas meningkat','w');
+    logOnce('w_h2',s.adh>0.6,'Pituitari posterior melepaskan ADH dalam jumlah besar');
+    logOnce('w_h3',s.adh>0.72,'Aquaporin meningkat — reabsorpsi air di collecting duct');
+    logOnce('w_h4',s.adh>0.78,'Volume urine menurun, urine menjadi pekat');
+    logOnce('w_h5',s.thirst>0.5,'Rasa haus meningkat — disarankan minum','w');
+    logOnce('w_h6',Math.abs(s.osm-285)<1.2&&(flags.w_h1||flags.w_l1),'Osmolalitas kembali mendekati set point (285)','g');
+    logOnce('w_l1',s.osm<281.5,'Osmolalitas menurun — sekresi ADH ditekan');
+    logOnce('w_l2',s.adh<0.18,'Urine menjadi encer dan volumenya meningkat');
+  }else{
+    const s=G_STATE;
+    logOnce('g_h1',s.g>110,'Sel beta pankreas mendeteksi peningkatan glukosa','w');
+    logOnce('g_h2',s.ins>0.4,'Sekresi insulin meningkat');
+    logOnce('g_h3',s.ins>0.55,'Uptake glukosa seluler & glikogenesis hati aktif');
+    logOnce('g_h4',Math.abs(s.g-90)<6&&(flags.g_h1||flags.g_l1),'Glukosa darah kembali mendekati set point (90 mg/dL)','g');
+    logOnce('g_l1',s.g<80,'Sel alfa pankreas mendeteksi penurunan glukosa','w');
+    logOnce('g_l2',s.glu>0.3,'Sekresi glukagon meningkat');
+    logOnce('g_l3',s.glu>0.42,'Glikogenolisis hati melepaskan glukosa ke darah');
+    logOnce('g_l4',s.glyc<25,'Cadangan glikogen menipis — glukoneogenesis meningkat','w');
+  }
+}
+
+/* ================= PARTICLES ================= */
+const svgNS='http://www.w3.org/2000/svg';
+const fxG=$('fx');
+function mkCircle(parent,r,color){const c=document.createElementNS(svgNS,'circle');c.setAttribute('r',r);c.setAttribute('fill',color);parent.appendChild(c);return c;}
+function Flow(pathId,opt){const p=$(pathId);this.p=p;this.len=p.getTotalLength();this.o=opt;this.dots=[];this.acc=0;}
+Flow.prototype.step=function(dt,inten){
+  if(inten>0.02){
+    this.acc+=dt*this.o.rate*inten;
+    while(this.acc>=1){this.acc-=1;
+      const c=mkCircle(fxG,this.o.r,this.o.color);
+      this.dots.push({t:0,el:c,j:Math.random()});}
+  }
+  for(let i=this.dots.length-1;i>=0;i--){
+    const d=this.dots[i];
+    d.t+=dt*this.o.speed*(0.8+0.4*d.j)/this.len;
+    if(d.t>=1){d.el.remove();this.dots.splice(i,1);continue;}
+    const pt=this.p.getPointAtLength(d.t*this.len);
+    d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);
+    d.el.setAttribute('opacity',(this.o.op||0.9)*(1-d.t*0.3));
+  }
+};
+Flow.prototype.clear=function(){this.dots.forEach(d=>d.el.remove());this.dots=[];this.acc=0;};
+
+let heatFlows=[],coldFlows=[],adhFlow,insFlow,gluFlow,loopFlow;
+function initFlows(){
+  heatFlows=[new Flow('pHeatL',{rate:12,speed:60,r:2.8,color:'#ff6b4a'}),
+             new Flow('pHeatR',{rate:12,speed:60,r:2.8,color:'#fb923c'}),
+             new Flow('pHeatU',{rate:9,speed:52,r:2.5,color:'#f87171'}),
+             new Flow('pHeatLeg',{rate:7,speed:55,r:2.5,color:'#fb923c'}),
+             new Flow('pHeatT1',{rate:8,speed:58,r:2.4,color:'#ff6b4a'}),
+             new Flow('pHeatT2',{rate:8,speed:58,r:2.4,color:'#fb923c'})];
+  coldFlows=[new Flow('pColdL',{rate:6,speed:42,r:2.0,color:'#fbbf24'}),
+             new Flow('pColdR',{rate:6,speed:42,r:2.0,color:'#fbbf24'}),
+             new Flow('pColdU',{rate:5,speed:38,r:1.9,color:'#fbbf24'}),
+             new Flow('pColdLeg',{rate:4,speed:40,r:1.9,color:'#fbbf24'})];
+  adhFlow=new Flow('pADH',{rate:6,speed:60,r:2.2,color:'#a78bfa',op:.85});
+  loopFlow=new Flow('pLoop',{rate:4.5,speed:70,r:2.1,color:'#fbbf24',op:.85});
+  insFlow=new Flow('pIns',{rate:6,speed:55,r:2.2,color:'#22d3ee',op:.9});
+  gluFlow=new Flow('pGlu',{rate:6,speed:40,r:2.2,color:'#fb923c',op:.9});
+}
+function clearFx(){
+  [...heatFlows,...coldFlows,adhFlow,insFlow,gluFlow,loopFlow].forEach(f=>f.clear());
+  sweatParts.forEach(p=>p.el.remove());sweatParts=[];
+  dropParts.forEach(p=>p.el.remove());dropParts=[];
+  nephParts.forEach(p=>p.el.remove());nephParts=[];
+}
+const GLANDS=[[120,170],[220,170],[90,236],[250,236],[140,132],[200,132]];
+let sweatParts=[],dropParts=[],sweatAcc=0,dropAcc=0;
+function updateSweat(dt){
+  const inten=model==='temp'?T_STATE.sweat:0;
+  sweatAcc+=dt*inten*13;
+  while(sweatAcc>=1){sweatAcc-=1;
+    const g=GLANDS[Math.floor(Math.random()*GLANDS.length)];
+    sweatParts.push({el:mkCircle(fxG,1.7,'#a5f3fc'),x:g[0]+(Math.random()*4-2),y:g[1]-4,vy:-(9+Math.random()*10),vx:(Math.random()*6-3),life:1.7});}
+  dropAcc+=dt*inten*9;
+  while(dropAcc>=1){dropAcc-=1;
+    const g=GLANDS[Math.floor(Math.random()*GLANDS.length)];
+    dropParts.push({el:mkCircle(fxG,2.0,'#7dd3fc'),x:g[0],y:g[1]+2,vy:26+Math.random()*20,vx:(Math.random()*4-2),life:2.0});}
+  for(let i=sweatParts.length-1;i>=0;i--){const p=sweatParts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.life<=0){p.el.remove();sweatParts.splice(i,1);continue;}
+    p.el.setAttribute('cx',p.x);p.el.setAttribute('cy',p.y);p.el.setAttribute('opacity',Math.min(1,p.life)*0.85);}
+  for(let i=dropParts.length-1;i>=0;i--){const p=dropParts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.life<=0||p.y>565){p.el.remove();dropParts.splice(i,1);continue;}
+    p.el.setAttribute('cx',p.x);p.el.setAttribute('cy',p.y);p.el.setAttribute('opacity',Math.min(1,p.life)*0.9);}
+}
+const nfx=$('nfx');let nephParts=[],nephAcc=0,pTubEl,pReEl,tubLen,reLen;const BRANCH=0.74;
+function initNephron(){pTubEl=$('nTub');pReEl=$('nRe');tubLen=pTubEl.getTotalLength();reLen=pReEl.getTotalLength();}
+function updateNephron(dt){
+  if(model!=='water')return;
+  const s=W_STATE;
+  nephAcc+=dt*5;
+  while(nephAcc>=1){nephAcc-=1;nephParts.push({el:mkCircle(nfx,2.1,'#7dd3fc'),t:0,branch:false,decided:false});}
+  document.querySelectorAll('.aq').forEach(a=>a.setAttribute('opacity',0.15+s.adh*0.85));
+  for(let i=nephParts.length-1;i>=0;i--){const d=nephParts[i];
+    if(!d.branch){
+      d.t+=dt*46/tubLen;
+      if(!d.decided&&d.t>=BRANCH){d.decided=true;
+        if(Math.random()<s.adh){d.branch=true;d.t=0;d.el.setAttribute('fill','#34d399');}}
+      if(!d.branch){
+        if(d.t>=1){d.el.remove();nephParts.splice(i,1);continue;}
+        const pt=pTubEl.getPointAtLength(d.t*tubLen);
+        d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);}
+    }
+    if(d.branch){
+      d.t+=dt*40/reLen;
+      if(d.t>=1){d.el.remove();nephParts.splice(i,1);continue;}
+      const pt=pReEl.getPointAtLength(d.t*reLen);
+      d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);
+      d.el.setAttribute('opacity',1-d.t*0.5);}
+  }
+}
+
+/* ================= RENDER ================= */
+let curDir='',mechPreds=[];
+function renderFeedback(){
+  const d=dirOf(),F=FB[model][d];
+  const nodes=[['STIMULUS',F.s,'stim'],['RESEPTOR',F.r,''],['CONTROL CENTER',F.c,''],['SIGNAL / SINYAL',F.sig,''],['EFEKTOR',F.ef,'eff'],['RESPONSE',F.res,'resp'],['SET POINT',F.ret,'ret']];
+  $('feedbackBox').innerHTML=nodes.map((n,i)=>'<div class="fb-node '+n[2]+'"><span class="rl">'+n[0]+'</span><span class="rt">'+n[1]+'</span></div>'+(i<nodes.length-1?'<div class="fb-arrow"></div>':'')).join('');
+}
+function renderMechanism(){
+  const d=dirOf();curDir=d;
+  const arr=MECH[model][d];mechPreds=arr.map(a=>a[1]);
+  $('mechList').innerHTML=arr.map(a=>'<li>'+a[0]+'</li>').join('');
+  $('mechDir').textContent=DIRNAME[d];
+  const bars=BARS[model];
+  for(let i=0;i<5;i++)$('l'+(i+1)).textContent=bars[i][0];
+  $('organChips').innerHTML=CHIP_ORGANS[model].map(c=>'<span>'+c+'</span>').join('');
+}
+function maybeRerenderPanels(){if(dirOf()!==curDir){renderFeedback();renderMechanism();}}
+const LIT={temp:['gHypo','gBrain','gSkinG'],water:['gHypo','gPitui','gKidneys','gBlood'],gluc:['gPancreas','gLiver','gBlood']};
+function applyLit(){
+  ['gBrain','gHypo','gPitui','gLungs','gHeart','gLiver','gPancreas','gKidneys','gSkinG','gSkinVessels','gSweat','gMuscle','gBlood'].forEach(id=>$(id).classList.remove('lit'));
+  LIT[model].forEach(id=>$(id).classList.add('lit'));
+}
+const svL=$('svL'),svR=$('svR');
+const gMuscleEl=$('gMuscle'),gSweatEl=$('gSweat'),gVessEl=$('gSkinVessels');
+function updateBodyDyn(){
+  if(model==='temp'){
+    const s=T_STATE;
+    const w=(1.4+s.flow/100*4.6).toFixed(2);
+    svL.setAttribute('stroke-width',w);svR.setAttribute('stroke-width',w);
+    const col=s.temp>37.2?'#f87171':(s.temp<36.8?'#60a5fa':'#fb9ba8');
+    svL.setAttribute('stroke',col);svR.setAttribute('stroke',col);
+    gVessEl.style.opacity=(0.30+(s.flow/100)*0.70).toFixed(2);
+    gSweatEl.style.opacity=(0.35+s.sweat*0.65).toFixed(2);
+    gMuscleEl.style.opacity=(0.30+s.shiv*0.70).toFixed(2);
+    gMuscleEl.classList.toggle('shiver',s.shiv>0.2);
+    $('thermFlow').textContent=s.flow>60?'VASODILATASI':(s.flow<30?'VASOKONSTRIKSI':'NORMAL');
+    $('thermSweat').textContent='Keringat: '+(s.sweat*10).toFixed(1)+' mL/min';
+  }else if(model==='gluc'){
+    const gran=document.querySelectorAll('#gGran circle');
+    const n=Math.round(G_STATE.glyc/100*8);
+    gran.forEach((g,i)=>g.style.opacity=i<n?1:0.08);
+  }
+}
+
+/* ================= GRAPH ================= */
+const gcv=$('graphCanvas');
+function drawGraph(){
+  const ctx=gcv.getContext('2d');
+  const w=gcv.clientWidth,h=gcv.clientHeight;
+  if(gcv.width!==Math.round(w*DPR)){gcv.width=w*DPR;gcv.height=h*DPR;}
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);
+  const [lo,hi,sp]=GR[model];
+  const WIN=WMAP[model];
+  const pL=44,pR=12,pT=14,pB=20,gw=w-pL-pR,gh=h-pT-pB;
+  ctx.font='10px '+MONO;
+  for(let i=0;i<=4;i++){
+    const y=pT+gh*i/4;
+    ctx.strokeStyle='rgba(94,234,212,.10)';ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(pL+gw,y);ctx.stroke();
+    ctx.fillStyle='rgba(148,210,230,.55)';
+    ctx.fillText((hi-(hi-lo)*i/4).toFixed(model==='temp'?1:0),6,y+3);}
+  const ysp=pT+gh*(1-(sp-lo)/(hi-lo));
+  ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(34,211,238,.75)';
+  ctx.beginPath();ctx.moveTo(pL,ysp);ctx.lineTo(pL+gw,ysp);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(34,211,238,.9)';ctx.fillText('SET POINT '+sp,pL+gw-78,ysp-5);
+  const data=graphs[model],t0=Math.max(0,simTime-WIN);
+  let lx=0,ly=0,started=false;
+  ctx.strokeStyle=GC[model];ctx.shadowColor=GC[model];ctx.shadowBlur=7;ctx.lineWidth=2;
+  ctx.beginPath();
+  for(const p of data){
+    if(p.t<t0)continue;
+    const x=pL+gw*(p.t-t0)/WIN;
+    const y=pT+gh*(1-(clamp(p.v,lo,hi)-lo)/(hi-lo));
+    if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+    lx=x;ly=y;}
+  if(started){ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(lx,ly,3.4,0,7);ctx.fillStyle='#fff';ctx.fill();}
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(148,210,230,.5)';
+  ctx.fillText('waktu (menit) →   T = '+fmtT(simTime),pL,h-6);
+  if(!data.length)ctx.fillText('Terapkan gangguan untuk melihat grafik',pL+10,pT+gh/2);
+}
+
+/* ================= UI UPDATE ================= */
+const badge=$('statusBadge'),statusTxt=$('statusTxt');
+function updateUI(){
+  $('simTimeEl').textContent='T+ '+fmtT(simTime);
+  const st=mainStatus();
+  if(statusTxt.textContent!==st){
+    statusTxt.textContent=st;
+    badge.className=st==='NORMAL'?'st-ok':(st==='CORRECTING'?'st-cor':'st-dis');}
+  const lis=$('mechList').children;
+  const stt=model==='temp'?T_STATE:(model==='water'?W_STATE:G_STATE);
+  for(let i=0;i<lis.length;i++)lis[i].classList.toggle('on',!!mechPreds[i]&&mechPreds[i](stt));
+  let bars,vit;
+  if(model==='temp'){
+    const s=T_STATE;
+    vit=[['SUHU INTI',s.temp.toFixed(1)+'°C'],['SET POINT','37.0°C'],['KONDISI',s.temp>37.3?'TERLALU PANAS':(s.temp<36.7?'TERLALU DINGIN':'NORMAL')]];
+    bars=[s.sweat*100,s.flow,s.shiv*100,clamp(s.loss/2.6*100,0,100),clamp(s.prod/2*100,0,100)];
+    for(let i=1;i<=5;i++)$('bv'+i).textContent=Math.round(bars[i-1])+'%';
+  }else if(model==='water'){
+    const s=W_STATE;
+    vit=[['OSMOLALITAS',s.osm.toFixed(1)+' mOsm'],['ADH LEVEL',(s.adh*100).toFixed(0)+'%'],['KONDISI',s.osm>288?'DEHIDRASI':(s.osm<282?'AIR BERLEBIH':'NORMAL')]];
+    bars=[s.adh*100,s.adh*95,clamp((s.adh-0.05)*115,0,100),clamp(s.uRate/0.016*100,0,100),s.thirst*100];
+    for(let i=1;i<=5;i++)$('bv'+i).textContent=Math.round(bars[i-1])+'%';
+    $('bv2').textContent=s.adh<0.2?'LOW':(s.adh>0.65?'HIGH':'NORMAL');
+  }else{
+    const s=G_STATE;
+    vit=[['BLOOD GLUCOSE',Math.round(s.g)+' mg/dL'],['INSULIN',(s.ins*100).toFixed(0)+'%'],['GLUKAGON',(s.glu*100).toFixed(0)+'%']];
+    bars=[s.ins*100,s.glu*100,clamp(s.uptake/3.2*100,0,100),clamp(s.store/1.7*100,0,100),clamp(s.release/1.5*100,0,100)];
+    for(let i=1;i<=5;i++)$('bv'+i).textContent=Math.round(bars[i-1])+'%';
+    $('glycFill').style.width=s.glyc.toFixed(1)+'%';
+    $('glycVal').textContent=Math.round(s.glyc)+'%';
+  }
+  $('v1l').textContent=vit[0][0];$('v1').textContent=vit[0][1];
+  $('v2l').textContent=vit[1][0];$('v2').textContent=vit[1][1];
+  $('v3l').textContent=vit[2][0];$('v3').textContent=vit[2][1];
+  for(let i=1;i<=5;i++)$('bar'+i).style.width=clamp(bars[i-1],0,100)+'%';
+  updateBodyDyn();
+}
+
+/* ================= MODEL SWITCH ================= */
+function setModel(m){
+  model=m;
+  ['temp','water','gluc'].forEach(k=>$('tab-'+k).classList.toggle('on',k===m));
+  $('ctrlTemp').classList.toggle('hidden',m!=='temp');
+  $('ctrlWater').classList.toggle('hidden',m!=='water');
+  $('ctrlGluc').classList.toggle('hidden',m!=='gluc');
+  $('thermBox').classList.toggle('hidden',m!=='temp');
+  $('nephronBox').classList.toggle('hidden',m!=='water');
+  $('glycBox').classList.toggle('hidden',m!=='gluc');
+  $('graphLabel').textContent=GLABEL[m];
+  $('subjLine').textContent='SUBJEK: HOMO SAPIENS · '+SUBJ[m]+' · X-RAY VIEW';
+  $('bodySvg').setAttribute('data-model',m);
+  applyLit();clearFx();renderFeedback();renderMechanism();
+  if(LEARN[m]){$('learnTitle').textContent=LEARN[m].t;$('learnText').textContent=LEARN[m].p;}
+  pushLog('Model diganti → '+SUBJ[m]);
+  updateUI();
+}
+
+/* ================= RESET ================= */
+function resetModel(m,silent){
+  if(m==='temp'){T_STATE=JSON.parse(JSON.stringify(DEF.temp));$('tempSlider').value=37;$('tempSliderVal').textContent='NETRAL — SET POINT 37.0°C';}
+  if(m==='water')W_STATE=JSON.parse(JSON.stringify(DEF.water));
+  if(m==='gluc')G_STATE=JSON.parse(JSON.stringify(DEF.gluc));
+  graphs[m]=[];lastSample=-1;
+  Object.keys(flags).forEach(k=>{if('twg'.includes(k[0]))delete flags[k];});
+  if(!silent)pushLog('Simulasi '+SUBJ[m].replace('MODEL: ','')+' direset ke kondisi awal','g');
+  renderFeedback();renderMechanism();updateUI();
+}
+
+/* ================= MAIN LOOP ================= */
+let lastTs=null;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(lastTs===null)lastTs=ts;
+  let dt=(ts-lastTs)/1000;lastTs=ts;
+  if(dt>0.1)dt=0.1;
+  drawBg(dt);
+  if(running){
+    let simDt=dt*speed/60;   // 1× = waktu nyata; ×speed = percepatan
+    while(simDt>0){
+      const h=Math.min(simDt,0.05);
+      if(model==='temp')temperatureSimulation(h);
+      else if(model==='water')waterBalanceSimulation(h);
+      else glucoseSimulation(h);
+      simTime+=h;simDt-=h;}
+    if(simTime-lastSample>=0.5){
+      lastSample=simTime;
+      const v=model==='temp'?T_STATE.temp:(model==='water'?W_STATE.osm:G_STATE.g);
+      graphs[model].push({t:simTime,v:v});
+      if(graphs[model].length>760)graphs[model].shift();}
+    checkLogs();maybeRerenderPanels();
+    if(model==='temp'){
+      const s=T_STATE;
+      const hot=clamp((s.temp-37)/1.1,0,1)*(0.5+0.7*s.sweat);
+      const cold=clamp((37-s.temp)/1.4,0,1)*(0.4+0.7*s.shiv);
+      heatFlows.forEach(f=>f.step(dt,hot));
+      coldFlows.forEach(f=>f.step(dt,cold));
+      updateSweat(dt);
+    }else if(model==='water'){
+      adhFlow.step(dt,W_STATE.adh*1.1);
+    }else{
+      const s=G_STATE;
+      loopFlow.step(dt,0.35+clamp((s.g-50)/120,0,0.8));
+      insFlow.step(dt,s.ins*1.1);
+      gluFlow.step(dt,s.glu*1.1);
+    }
+  }
+  updateNephron(running?dt:0);
+  updateUI();drawGraph();
+}
+
+/* ================= BACKGROUND ================= */
+const bgc=$('bgfx');let bgDots=[];
+function sizeBg(){bgc.width=innerWidth*DPR;bgc.height=innerHeight*DPR;}
+function initBg(){sizeBg();bgDots=[];
+  for(let i=0;i<64;i++)bgDots.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:0.6+Math.random()*1.7,vy:-(3+Math.random()*8),vx:(Math.random()*4-2),a:0.12+Math.random()*0.4,tw:Math.random()*6.28});}
+function drawBg(dt){
+  const ctx=bgc.getContext('2d');
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of bgDots){
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.tw+=dt*2;
+    if(p.y<-8){p.y=innerHeight+8;p.x=Math.random()*innerWidth;}
+    if(p.x<-8)p.x=innerWidth+8;if(p.x>innerWidth+8)p.x=-8;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle='rgba(103,232,249,'+(p.a*(0.55+0.45*Math.sin(p.tw))).toFixed(3)+')';
+    ctx.fill();}
+}
+
+/* ================= CONTROLS ================= */
+$('btnStart').onclick=()=>{if(!running){running=true;pushLog('Simulasi dijalankan','g');}};
+$('btnPause').onclick=()=>{if(running){running=false;pushLog('Simulasi dijeda','w');}};
+$('btnReset').onclick=()=>resetModel(model);
+
+const seg=$('speedSeg');
+for(let i=1;i<=10;i++){
+  const b=document.createElement('button');b.textContent=i+'×';
+  if(i===1)b.classList.add('on');
+  b.onclick=()=>{speed=i;seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    $('speedTag').textContent=i+'×';pushLog('Kecepatan simulasi: '+i+'× '+(i===1?'(waktu nyata)':'('+i+' kali lebih cepat)'));};
+  seg.appendChild(b);
+}
+$('tab-temp').onclick=()=>setModel('temp');
+$('tab-water').onclick=()=>setModel('water');
+$('tab-gluc').onclick=()=>setModel('gluc');
+
+/* --- SUHU: instant set --- */
+const tempSlider=$('tempSlider');
+function tempSliderLabel(){
+  const v=parseFloat(tempSlider.value);
+  $('tempSliderVal').textContent=Math.abs(v-37)<0.25?'NETRAL — SET POINT 37.0°C':('TARGET GANGGUAN: '+v.toFixed(1)+'°C  ('+(v>37?'+':'')+(v-37).toFixed(1)+'° dari set point)');
+}
+tempSlider.addEventListener('input',tempSliderLabel);
+function applyTempDisturbance(v){
+  tempSlider.value=v;tempSliderLabel();
+  if(Math.abs(v-37)<0.25){pushLog('Target sama dengan set point — tidak ada gangguan.');return;}
+  T_STATE.temp=v;   // INSTAN: suhu inti langsung diset
+  pushLog('Gangguan INSTAN: suhu inti diset ke '+v.toFixed(1)+'°C — tubuh mulai koreksi homeostasis','w');
+}
+$('btnApplyTemp').onclick=()=>applyTempDisturbance(parseFloat(tempSlider.value));
+$('tempPresetHot').onclick=()=>applyTempDisturbance(40);
+$('tempPresetCold').onclick=()=>applyTempDisturbance(34);
+
+/* --- AIR: instant distribusi volume --- */
+const waterVol=$('waterVol');
+waterVol.addEventListener('input',()=>$('waterVolVal').textContent=parseFloat(waterVol.value).toFixed(1)+' L');
+$('btnDrink').onclick=()=>{
+  const v=parseFloat(waterVol.value);
+  W_STATE.water=clamp(W_STATE.water+v,34,48);
+  W_STATE.osm=W_STATE.solute/W_STATE.water;   // INSTAN
+  pushLog('Gangguan INSTAN: +'+v.toFixed(1)+' L air terdistribusi — osmolalitas '+W_STATE.osm.toFixed(1)+' mOsm/kg','w');};
+$('btnWaterLoss').onclick=()=>{
+  const v=parseFloat(waterVol.value);
+  W_STATE.water=clamp(W_STATE.water-v,34,48);
+  W_STATE.osm=W_STATE.solute/W_STATE.water;   // INSTAN
+  pushLog('Gangguan INSTAN: −'+v.toFixed(1)+' L air hilang — osmolalitas '+W_STATE.osm.toFixed(1)+' mOsm/kg','w');};
+$('btnWaterReset').onclick=()=>resetModel('water');
+
+/* --- GLUKOSA: instant step --- */
+const carbsAmt=$('carbsAmt');
+carbsAmt.addEventListener('input',()=>$('carbsVal').textContent=carbsAmt.value+' g');
+$('btnMeal').onclick=()=>{
+  const c=parseInt(carbsAmt.value,10);
+  G_STATE.g=clamp(G_STATE.g+c*1.1,45,260);   // INSTAN: lonjakan glukosa darah
+  pushLog('Gangguan INSTAN: '+c+' g karbohidrat → glukosa darah melonjak ke '+Math.round(G_STATE.g)+' mg/dL','w');};
+$('btnFast').onclick=()=>{
+  G_STATE.g=clamp(G_STATE.g-20,45,260);      // INSTAN: penurunan puasa
+  pushLog('Gangguan INSTAN: puasa → glukosa darah turun ke '+Math.round(G_STATE.g)+' mg/dL','w');};
+$('btnGlucReset').onclick=()=>resetModel('gluc');
+
+function setAppMode(m){
+  ['btnLearn','btnLab','btnQuiz'].forEach(id=>$(id).classList.remove('on'));
+  $('learnBanner').classList.toggle('hidden',m!=='learn');
+  $('quizOverlay').classList.toggle('hidden',m!=='quiz');
+  $(m==='learn'?'btnLearn':(m==='lab'?'btnLab':'btnQuiz')).classList.add('on');
+  if(m==='quiz')quizStart();
+}
+$('btnLearn').onclick=()=>setAppMode('learn');
+$('btnLab').onclick=()=>setAppMode('lab');
+$('btnQuiz').onclick=()=>setAppMode('quiz');
+
+const tip=$('tip');
+function showInfo(id){const o=ORGAN_INFO[id];if(!o)return;$('oiTitle').textContent=o.t;$('oiText').textContent=o.d;$('organInfo').classList.remove('hidden');}
+$('oiClose').onclick=()=>$('organInfo').classList.add('hidden');
+document.querySelectorAll('.hs').forEach(h=>{
+  h.addEventListener('click',()=>showInfo(h.dataset.organ));
+  h.addEventListener('mouseenter',()=>{tip.textContent=h.dataset.n;tip.style.display='block';});
+  h.addEventListener('mousemove',e=>{tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';});
+  h.addEventListener('mouseleave',()=>{tip.style.display='none';});
+  h.addEventListener('touchstart',()=>showInfo(h.dataset.organ),{passive:true});
+});
+
+/* ================= QUIZ ================= */
+let qi=0,qScore=0,qAnswered=false;
+function quizStart(){qi=0;qScore=0;qRender();$('qBody').classList.remove('hidden');$('qResult').classList.add('hidden');}
+function qRender(){
+  qAnswered=false;const Q=QUIZ[qi];
+  $('qProg').textContent='SOAL '+(qi+1)+'/'+QUIZ.length;
+  $('qScore').textContent='SKOR '+qScore;
+  $('qModelTag').textContent=Q.m;
+  $('qText').textContent=Q.q;
+  $('qFeed').classList.add('hidden');
+  const box=$('qOpts');box.innerHTML='';
+  Q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'.  '+o;b.onclick=()=>qPick(i,b);box.appendChild(b);});
+}
+function qPick(i,btn){
+  if(qAnswered)return;qAnswered=true;
+  const Q=QUIZ[qi],ok=i===Q.a;
+  const opts=$('qOpts').children;
+  for(let k=0;k<opts.length;k++){opts[k].disabled=true;if(k===Q.a)opts[k].classList.add('right');}
+  if(ok)qScore++;else btn.classList.add('wrong');
+  $('qVerdict').textContent=ok?'✔ BENAR':'✘ COBA LAGI';
+  $('qVerdict').className=ok?'ok':'no';
+  $('qExpl').textContent=Q.e;
+  $('qFeed').classList.remove('hidden');
+  $('qNext').textContent=qi<QUIZ.length-1?'LANJUT →':'LIHAT HASIL →';
+  $('qScore').textContent='SKOR '+qScore;
+}
+$('qNext').onclick=()=>{if(qi<QUIZ.length-1){qi++;qRender();}else{
+  $('qBody').classList.add('hidden');$('qResult').classList.remove('hidden');
+  $('resScore').textContent=qScore+'/'+QUIZ.length;
+  $('resMsg').textContent=qScore>=8?'Luar biasa! Kamu memahami mekanisme homeostasis dengan sangat baik.':(qScore>=5?'Bagus! Ulangi simulasi di LAB MODE untuk memperdalam konsep yang masih keliru.':'Jangan menyerah — jalankan simulasi, amati feedback loop-nya, lalu coba lagi!');}};
+$('qRetry').onclick=quizStart;
+$('qExit').onclick=()=>setAppMode('lab');
+
+/* ================= LOADER (±4 detik) ================= */
+function runLoader(){
+  const t0=performance.now(),dur=4000;
+  const fill=$('ldFill'),pct=$('ldPct');
+  function tick(now){
+    const p=Math.min(1,(now-t0)/dur);
+    fill.style.width=(p*100).toFixed(1)+'%';
+    pct.textContent='MEMUAT LABORATORIUM… '+Math.round(p*100)+'%';
+    if(p<1)requestAnimationFrame(tick);
+    else{
+      pct.textContent='SISTEM SIAP · DEVELOPER BY MATOKALABS';
+      setTimeout(()=>{
+        $('loader').classList.add('off');
+        setTimeout(()=>{const l=$('loader');if(l&&l.parentNode)l.parentNode.removeChild(l);},800);
+        running=true;
+        pushLog('Simulasi dimulai — kecepatan 1× (waktu nyata)','g');
+      },250);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ================= INIT ================= */
+window.addEventListener('resize',sizeBg);
+initBg();initFlows();initNephron();
+setModel('temp');
+pushLog('HOMEOSTASIS — REGULATION SYSTEM · Educational Physiological Model');
+pushLog('Sistem siap: gangguan diterapkan INSTAN, koreksi tubuh berjalan BERTAHAP.','g');
+requestAnimationFrame(frame);
+runLoader();
+</script>
+</body>
+</html>

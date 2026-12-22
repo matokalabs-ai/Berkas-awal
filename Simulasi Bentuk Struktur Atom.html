@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#150d06">
+<title>Simulasi Bentuk Atom — matokalabs</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150d06; --panel:#221408;
+  --gold:#d4af37; --gold2:#e8c96a; --gold3:#f6e2a0;
+  --bronze:#a9793a; --ink:#f3e7c9; --muted:#c8ae7d;
+  --red:#e2543e; --orange:#ff8c4a; --blue:#6ab7ff;
+  --yellow:#f2d24b;
+  --ok:#7ed491; --bad:#ff7b6b;
+  --disp:'Cinzel',Georgia,'Times New Roman',serif;
+  --body:'Spectral',Georgia,serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;overflow-x:clip;}
+body{
+  font-family:var(--body);color:var(--ink);min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;width:100%;max-width:100vw;overflow-x:hidden;overflow-x:clip;
+  background:radial-gradient(1200px 600px at 70% -10%,rgba(255,190,90,.10),transparent 60%),
+  radial-gradient(900px 500px at 10% 110%,rgba(212,175,55,.08),transparent 60%),
+  linear-gradient(180deg,#1a1008 0%,#150d06 45%,#0e0803 100%);
+  padding-left:var(--safe-left);padding-right:var(--safe-right);
+}
+#bgFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1;width:100%;max-width:100vw;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:rgba(212,175,55,.4)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#120b05}
+::-webkit-scrollbar-thumb{background:linear-gradient(#8a6a25,#5d451a);border-radius:6px}
+
+/* ===== FULLSCREEN: nol-kan safe-area agar tidak terpotong ===== */
+:fullscreen{--safe-top:0px;--safe-bot:0px;--safe-left:0px;--safe-right:0px;}
+:fullscreen body{padding:0;}
+:-webkit-full-screen{--safe-top:0px;--safe-bot:0px;--safe-left:0px;--safe-right:0px;}
+
+/* ===== LOADING MATOKALABS ===== */
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  background:radial-gradient(ellipse at center,#2a1a0b 0%,#150d06 50%,#0a0602 100%);
+  transition:opacity 1s ease,visibility 1s ease;padding:20px;}
+#loadingScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#loadingScreen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0%,rgba(0,0,0,.4) 100%);pointer-events:none;}
+.loading-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.loading-particles span{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--gold2);opacity:0;animation:particleFloat 4s linear infinite;}
+@keyframes particleFloat{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:.8;}90%{opacity:.8;}100%{transform:translateY(-10vh) scale(1.5);opacity:0;}}
+.loading-atom{position:relative;width:clamp(110px,28vw,160px);height:clamp(110px,28vw,160px);animation:atomFloat 3s ease-in-out infinite;}
+@keyframes atomFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.atom-core{position:absolute;left:50%;top:50%;width:24%;height:24%;margin:-12%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd9a0,#ff8c4a 40%,#e2543e 70%,#7a1d0e);
+  box-shadow:0 0 40px rgba(255,150,80,.9),0 0 80px rgba(226,84,62,.5);animation:corePulse 1.6s ease-in-out infinite;}
+@keyframes corePulse{0%,100%{box-shadow:0 0 30px rgba(255,150,80,.9),0 0 60px rgba(226,84,62,.5);transform:scale(1);}50%{box-shadow:0 0 50px rgba(255,170,90,1),0 0 100px rgba(226,84,62,.8);transform:scale(1.15);}}
+.atom-orbit{position:absolute;inset:0;border:1.5px solid rgba(232,201,106,.7);border-radius:50%;box-shadow:0 0 20px rgba(212,175,55,.3);}
+.atom-orbit::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#cfe8ff,#6ab7ff 60%,#0d3a75);box-shadow:0 0 14px rgba(106,183,255,1);}
+.atom-orbit.orbit-1{animation:orbitSpin 2.4s linear infinite;transform:rotateX(70deg);}
+.atom-orbit.orbit-2{animation:orbitSpin2 2s linear infinite;transform:rotateY(70deg);}
+.atom-orbit.orbit-3{animation:orbitSpin3 2.8s linear infinite;transform:rotateX(70deg) rotateY(45deg);}
+@keyframes orbitSpin{to{transform:rotateX(70deg) rotateZ(360deg);}}
+@keyframes orbitSpin2{to{transform:rotateY(70deg) rotateZ(-360deg);}}
+@keyframes orbitSpin3{to{transform:rotateX(70deg) rotateY(45deg) rotateZ(360deg);}}
+.loading-brand{font-family:var(--disp);font-weight:900;font-size:clamp(26px,7vw,48px);letter-spacing:clamp(3px,1vw,10px);
+  text-transform:lowercase;text-align:center;
+  background:linear-gradient(180deg,#f6e2a0 0%,#d4af37 50%,#8a5a20 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 20px rgba(212,175,55,.6));animation:brandGlow 2.5s ease-in-out infinite;position:relative;z-index:2;}
+@keyframes brandGlow{0%,100%{filter:drop-shadow(0 0 20px rgba(212,175,55,.6));}50%{filter:drop-shadow(0 0 40px rgba(232,201,106,.9));}}
+.loading-tagline{font-family:var(--body);font-style:italic;font-size:clamp(10px,2.8vw,13px);letter-spacing:clamp(2px,.8vw,3px);
+  color:var(--muted);text-transform:uppercase;text-align:center;opacity:0;animation:tagFade 1s ease .5s forwards;}
+@keyframes tagFade{to{opacity:.8;}}
+.loading-bar-wrap{width:min(280px,70vw);display:flex;flex-direction:column;gap:8px;align-items:center;}
+.loading-bar{width:100%;height:2px;background:rgba(212,175,55,.15);border-radius:999px;overflow:hidden;}
+.loading-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--bronze),var(--gold2),var(--gold3),var(--gold2),var(--bronze));
+  background-size:200% 100%;border-radius:999px;box-shadow:0 0 10px rgba(232,201,106,.8);
+  animation:barFill 4s cubic-bezier(.4,.1,.3,1) forwards,barShimmer 1.5s linear infinite;}
+@keyframes barFill{to{width:100%;}}
+@keyframes barShimmer{to{background-position:-200% 0;}}
+.loading-percent{font-family:var(--disp);font-size:11px;letter-spacing:4px;color:var(--gold2);min-width:44px;text-align:center;}
+
+/* ===== UMUM (tanpa backdrop-filter: aman di Android) ===== */
+.ornate{position:relative;border:1px solid rgba(212,175,55,.45);border-radius:14px;min-width:0;
+  background:linear-gradient(160deg,rgba(48,31,14,.97),rgba(24,15,7,.99));
+  box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 34px rgba(212,175,55,.05);}
+.ornate::before,.ornate::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold2);pointer-events:none;
+  filter:drop-shadow(0 0 5px rgba(232,201,106,.55));z-index:2;}
+.ornate::before{top:6px;left:6px;border-right:none;border-bottom:none;border-top-left-radius:10px}
+.ornate::after{bottom:6px;right:6px;border-left:none;border-top:none;border-bottom-right-radius:10px}
+.card-title{font-family:var(--disp);font-size:12.5px;letter-spacing:2.5px;text-align:center;color:#241503;
+  background:linear-gradient(90deg,transparent,var(--gold2) 12%,var(--gold) 50%,var(--gold2) 88%,transparent);
+  padding:6px 16px;border-radius:4px;margin:12px auto;width:max-content;max-width:92%;
+  box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35);text-transform:uppercase;}
+.btn{border:1px solid rgba(212,175,55,.55);background:linear-gradient(180deg,#3a2712,#241507);color:var(--gold2);
+  padding:9px 16px;border-radius:10px;font-size:14px;letter-spacing:.5px;transition:all .25s;
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 6px 22px rgba(212,175,55,.28);color:var(--gold3);border-color:var(--gold2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),#a97c22);color:#241503;font-weight:700;border-color:#f0d68a}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px;min-height:36px}
+input[type=text],select{background:#170e06;border:1px solid rgba(212,175,55,.5);color:var(--ink);padding:10px 12px;border-radius:9px;outline:none;width:100%;font-size:16px;max-width:100%;}
+input[type=text]:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 10px rgba(212,175,55,.3)}
+input[type=number]{width:80px;text-align:center;background:#170e06;border:1px solid rgba(212,175,55,.5);color:var(--gold3);padding:8px 4px;border-radius:8px;font-size:16px;outline:none;}
+input[type=range],input[type=checkbox]{accent-color:var(--gold)}
+input[type=range]{width:100%}
+#tooltip{position:fixed;z-index:98;pointer-events:none;opacity:0;transition:opacity .15s;max-width:260px;
+  background:linear-gradient(160deg,#3a2712,#1d1207);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;
+  font-size:13px;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.6);}
+
+/* ===== HEADER: 2 baris simetris di SEMUA perangkat ===== */
+header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:calc(10px + var(--safe-top)) 14px 10px 14px;
+  background:rgba(20,12,5,.97);
+  border-bottom:1px solid rgba(212,175,55,.4);box-shadow:0 6px 24px rgba(0,0,0,.5);}
+.brand{font-family:var(--disp);font-size:clamp(12px,2.6vw,17px);letter-spacing:clamp(1px,.3vw,2px);
+  color:var(--gold2);display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0;}
+.brand-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand .atom-ico{width:26px;height:26px;position:relative;display:inline-block;animation:icoSpin 9s linear infinite;flex-shrink:0;}
+@keyframes icoSpin{to{transform:rotate(360deg)}}
+.brand .atom-ico::before,.brand .atom-ico::after{content:"";position:absolute;inset:0;border:1.4px solid var(--gold2);border-radius:50%;transform:rotateX(64deg)}
+.brand .atom-ico::after{transform:rotateY(64deg)}
+/* NAV = GRID 4 KOLOM SAMA LEBAR (PC = HP) */
+nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.nav-btn{border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 4px;border-radius:999px;
+  font-size:12.5px;letter-spacing:.3px;transition:all .3s;min-height:40px;width:100%;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;}
+.nav-btn:hover{color:var(--gold3);background:rgba(212,175,55,.1)}
+.nav-btn.active{color:#241503;font-weight:700;background:linear-gradient(180deg,var(--gold2),#b98a2a);box-shadow:0 0 16px rgba(212,175,55,.45)}
+.icon-btn{font-size:16px;border:1px solid rgba(212,175,55,.4);border-radius:50%;width:38px;height:38px;color:var(--gold2);
+  transition:all .3s;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
+.icon-btn:hover{box-shadow:0 0 12px rgba(212,175,55,.4);color:var(--gold3)}
+
+/* ===== LAYOUT ===== */
+main{flex:1;width:100%;max-width:1440px;margin:0 auto;padding:20px 16px 40px;padding-bottom:calc(40px + var(--safe-bot));}
+.panel{display:none}
+.panel.active{display:block;animation:pIn .5s ease}
+.panel.leaving{animation:pOut .24s ease forwards}
+@keyframes pIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pOut{to{opacity:0;transform:translateY(-18px)}}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.panel-title{font-family:var(--disp);font-size:clamp(16px,4vw,26px);letter-spacing:clamp(1.5px,.5vw,3px);
+  color:var(--gold2);text-transform:uppercase;text-shadow:0 0 18px rgba(212,175,55,.35);flex:1;min-width:0;}
+.panel-title::before{content:"❖ ";color:var(--bronze)}
+.home-btn{margin-left:auto;flex-shrink:0;}
+
+/* ===== BERANDA ===== */
+.hero{text-align:center;padding:10px 0 6px}
+.hero h1{font-family:var(--disp);font-size:clamp(20px,6vw,58px);letter-spacing:clamp(2px,1vw,6px);overflow-wrap:break-word;
+  background:linear-gradient(180deg,#f6e2a0,#d4af37 55%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 16px rgba(212,175,55,.35));animation:titleGlow 3.4s ease infinite;}
+@keyframes titleGlow{50%{filter:drop-shadow(0 4px 30px rgba(232,201,106,.65))}}
+.hero .tag{color:var(--muted);font-style:italic;margin:10px auto 0;max-width:640px;font-size:clamp(12px,3vw,16px);padding:0 6px;}
+#homeCanvas{width:100%;height:clamp(200px,40vw,360px);display:block;margin:6px auto 0;}
+.menu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin-top:18px;}
+.menu-card{padding:22px 14px;text-align:center;border-radius:16px;border:1px solid rgba(212,175,55,.4);cursor:pointer;min-width:0;
+  background:linear-gradient(165deg,rgba(52,34,15,.9),rgba(26,16,7,.95));transition:all .3s;position:relative;overflow:hidden;}
+.menu-card::after{content:"";position:absolute;top:-60%;left:-30%;width:40%;height:200%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(246,226,160,.16),transparent);transition:left .6s}
+.menu-card:hover::after{left:110%}
+.menu-card:hover{transform:translateY(-4px);border-color:var(--gold2);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 26px rgba(212,175,55,.35)}
+.menu-card .ico{font-size:36px;display:block;margin-bottom:10px}
+.menu-card h3{font-family:var(--disp);letter-spacing:2px;color:var(--gold2);font-size:15px}
+.menu-card p{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.5;}
+
+/* ===== MATERI ===== */
+.mt-layout{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;align-items:stretch}
+.mt-nav{display:flex;flex-direction:column;gap:8px;padding:14px;min-width:0}
+.mt-btn{text-align:left;padding:11px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.35);background:rgba(23,14,6,.6);
+  color:var(--muted);transition:all .3s;font-size:13.5px;min-height:44px;line-height:1.3;width:100%;}
+.mt-btn:hover{color:var(--gold3);border-color:var(--gold2);transform:translateX(4px)}
+.mt-btn.active{background:linear-gradient(180deg,var(--gold2),#a97c22);color:#241503;font-weight:700;box-shadow:0 0 16px rgba(212,175,55,.4)}
+.mt-content{padding:16px;min-height:300px;min-width:0;overflow:hidden;}
+.mt-sec{display:none;animation:pIn .4s ease}
+.mt-sec.active{display:block}
+.mt-sec h3{font-family:var(--disp);color:var(--gold2);letter-spacing:1.5px;margin-bottom:12px;font-size:clamp(15px,3.5vw,18px)}
+.mt-sec p{line-height:1.7;color:#e6d5ae;font-size:14.5px}
+.timeline{display:flex;gap:10px;overflow-x:auto;padding:14px 6px 18px;position:relative;-webkit-overflow-scrolling:touch;}
+.timeline::before{content:"";position:absolute;top:34px;left:20px;right:20px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold),transparent)}
+.tl-card{min-width:118px;flex-shrink:0;text-align:center;padding:12px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.4);
+  background:linear-gradient(170deg,#33210f,#1c1107);cursor:pointer;transition:all .3s;position:relative;z-index:1;}
+.tl-card:hover{transform:translateY(-5px);box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 14px rgba(212,175,55,.3)}
+.tl-card.active{border-color:var(--gold2);box-shadow:0 0 20px rgba(212,175,55,.45)}
+.tl-year{display:inline-block;font-size:11px;color:#241503;background:var(--gold2);border-radius:999px;padding:2px 10px;font-weight:700}
+.tl-card b{display:block;margin-top:8px;color:var(--gold3);font-size:12.5px;line-height:1.3;}
+.sci-detail{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;margin-top:16px;padding:16px;align-items:center;
+  border:1px dashed rgba(212,175,55,.4);border-radius:12px;background:rgba(20,12,5,.5);animation:pIn .4s}
+.sci-detail svg{width:100%;filter:drop-shadow(0 0 14px rgba(212,175,55,.25))}
+.sci-detail h4{font-family:var(--disp);color:var(--gold2);letter-spacing:1px;font-size:16px}
+.sci-detail .mdl{color:var(--bronze);font-style:italic;margin:2px 0 8px;font-size:13px}
+.part-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.part-card{padding:16px 6px;text-align:center;border-radius:14px;border:1px solid rgba(212,175,55,.35);cursor:pointer;min-width:0;
+  background:linear-gradient(170deg,#2c1c0c,#190f06);transition:all .3s}
+.part-card .orb{width:48px;height:48px;border-radius:50%;margin:0 auto 10px}
+.part-card[data-part=p] .orb{background:radial-gradient(circle at 35% 30%,#ffc79c,#e2543e 60%,#7a1d0e)}
+.part-card[data-part=n] .orb{background:radial-gradient(circle at 35% 30%,#fff6c4,#f2d24b 60%,#8a6a10)}
+.part-card[data-part=e] .orb{background:radial-gradient(circle at 35% 30%,#d9ecff,#2f7fd6 60%,#0d3a75)}
+.part-card:hover{transform:translateY(-4px)}
+.part-card.glow[data-part=p]{box-shadow:0 0 30px rgba(226,84,62,.65);border-color:var(--red)}
+.part-card.glow[data-part=n]{box-shadow:0 0 30px rgba(242,210,75,.65);border-color:var(--yellow)}
+.part-card.glow[data-part=e]{box-shadow:0 0 30px rgba(106,183,255,.7);border-color:var(--blue)}
+.part-card h4{font-family:var(--disp);letter-spacing:1px;color:var(--gold2);font-size:12.5px}
+#partInfo{min-height:52px;margin:10px 0;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(212,175,55,.07);
+  border-radius:0 10px 10px 0;font-size:14px;line-height:1.6}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px;border-radius:8px}
+table.atom-table{width:100%;min-width:430px;border-collapse:collapse;font-size:13px}
+.atom-table th{font-family:var(--disp);letter-spacing:1px;color:#241503;background:linear-gradient(180deg,var(--gold2),#bd912f);padding:9px 6px;font-size:11.5px}
+.atom-table td{border:1px solid rgba(212,175,55,.3);padding:9px 6px;text-align:center;color:#ead9b0}
+.atom-table tr:nth-child(even) td{background:rgba(212,175,55,.06)}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin-top:12px}
+.formula{padding:16px;text-align:center;border-radius:14px;border:1px solid rgba(212,175,55,.4);background:rgba(23,14,6,.6);min-width:0}
+.formula .big{font-family:var(--disp);font-size:clamp(20px,5vw,26px);color:var(--gold3);letter-spacing:2px;text-shadow:0 0 14px rgba(212,175,55,.4)}
+.formula p{font-size:13px;margin-top:8px;color:var(--muted);line-height:1.55}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.1);color:var(--gold2);border-radius:999px;padding:7px 14px;
+  font-size:13px;transition:all .25s;min-height:36px;display:inline-flex;align-items:center;}
+.chip:hover{background:var(--gold2);color:#241503;box-shadow:0 0 12px rgba(212,175,55,.5)}
+.notation{font-family:var(--disp);font-size:clamp(22px,6vw,30px);color:var(--gold3);text-align:center;margin:8px 0;text-shadow:0 0 16px rgba(212,175,55,.4)}
+.notation sup,.notation sub{font-size:16px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed rgba(212,175,55,.25);font-size:14px;}
+.kv b{color:var(--gold2);text-align:right}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.calc-in label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.calc-out .res{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin:8px 0;border-radius:10px;
+  background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);font-size:14px}
+.calc-out .res b{font-family:var(--disp);font-size:clamp(16px,4.5vw,20px);color:var(--gold3)}
+.warn{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+
+/* ===== SIMULASI ===== */
+.sim-grid{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,320px);gap:14px;align-items:start}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.sim-card{padding:0 12px 12px;min-width:0;}
+.sym-scroll{text-align:center;padding:6px 0 2px}
+#simSymbolBig{font-family:var(--disp);font-size:clamp(36px,9vw,56px);color:var(--gold3);text-shadow:0 0 24px rgba(232,201,106,.55);line-height:1;word-break:break-all;}
+#simName{color:var(--muted);font-style:italic;margin-top:4px;font-size:13px;word-break:break-word;}
+.sim-card label.lb{display:block;font-size:11.5px;color:var(--muted);margin:10px 0 4px;letter-spacing:1px}
+#searchResults{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+#searchResults button{text-align:left;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);color:var(--ink);
+  border-radius:8px;padding:8px 10px;font-size:13px;min-height:38px;}
+#searchResults button:hover{background:rgba(212,175,55,.25)}
+#quickChips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.sim-stage{position:relative;padding:10px;min-width:0;}
+#simCanvas{width:100%;aspect-ratio:1/1;max-height:520px;display:block;border-radius:10px;background:rgba(0,0,0,.15);}
+.bowls-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;justify-items:center;align-items:end;padding:14px 2px 4px}
+.bowl-card{width:100%;max-width:150px;min-width:0;text-align:center;transition:transform .25s;}
+.bowl-card:hover{transform:translateY(-3px)}
+.bowl{position:relative;width:100%;max-width:130px;height:54px;margin:12px auto 8px;cursor:pointer;
+  background:linear-gradient(#f7ecd9,#cbb794 70%,#a8926c);border:1px solid #8a6a25;
+  border-radius:10px 10px 64px 64px/10px 10px 50px 50px;
+  box-shadow:inset 0 -10px 16px rgba(0,0,0,.28),inset 0 4px 6px rgba(255,255,255,.5),0 10px 20px rgba(0,0,0,.55);transition:all .25s}
+.bowl::before{content:"";position:absolute;top:-7px;left:6px;right:6px;height:16px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 35%,#8f7a55,#5d4c33 75%);box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.bowl:hover{box-shadow:inset 0 -10px 16px rgba(0,0,0,.28),0 0 22px rgba(232,201,106,.45),0 10px 20px rgba(0,0,0,.55)}
+.bowl:active{transform:scale(.96)}
+.pile{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:86px;height:36px;pointer-events:none}
+.pile i{position:absolute;width:18px;height:18px;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.pile i:nth-child(1){left:2px;top:14px}.pile i:nth-child(2){left:20px;top:12px}.pile i:nth-child(3){left:40px;top:14px}
+.pile i:nth-child(4){left:60px;top:12px}.pile i:nth-child(5){left:10px;top:2px}.pile i:nth-child(6){left:30px;top:0}
+.pile i:nth-child(7){left:50px;top:2px}.pile i:nth-child(8){left:22px;top:-8px}
+#bowlP .pile i{background:radial-gradient(circle at 35% 30%,#ffd0a8,#ff8c4a 55%,#a12610)}
+#bowlN .pile i{background:radial-gradient(circle at 35% 30%,#fff6c4,#f2d24b 55%,#8a6a10)}
+#bowlE .pile i{background:radial-gradient(circle at 35% 30%,#d9ecff,#6ab7ff 55%,#0d3a75)}
+.bowl-plate{display:inline-block;font-family:var(--disp);letter-spacing:1.5px;font-size:11px;color:#241503;font-weight:700;
+  background:linear-gradient(180deg,var(--gold2),#b98a2a);border:1px solid #f0d68a;border-radius:6px;padding:3px 12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.bowl-tools{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px}
+.bowl-tools .btn.small{width:44px;height:44px;padding:0;font-size:20px;font-weight:700;flex-shrink:0;}
+.bowl-count{font-family:var(--disp);font-size:17px;color:var(--gold3);min-width:30px;text-align:center;text-shadow:0 0 10px rgba(232,201,106,.5)}
+.bowl-hint{text-align:center;color:var(--muted);font-size:12px;font-style:italic;padding:6px 6px 2px;line-height:1.5}
+.stage-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;padding:10px 6px;border-top:1px solid rgba(212,175,55,.3)}
+.stage-bar .btn{width:100%}
+.stage-bar .spd{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;}
+.stage-bar .spd span{font-size:14px;color:var(--muted);white-space:nowrap}
+#speedVal{grid-column:1/-1;text-align:center;font-size:12px;}
+.pt-wrap{overflow:auto;padding-bottom:8px;max-height:330px;-webkit-overflow-scrolling:touch;position:relative;}
+.pt-wrap::after{content:"↔ scroll";position:absolute;bottom:2px;right:8px;font-size:10px;color:var(--muted);opacity:.7;pointer-events:none;}
+#ptable{display:grid;grid-template-columns:repeat(18,minmax(17px,1fr));grid-template-rows:repeat(7,auto) 8px repeat(2,auto);gap:2px;min-width:540px}
+.pt-cell{font-size:8px;padding:3px 0;border-radius:3px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.08);color:var(--muted);transition:all .2s;min-height:22px;}
+.pt-cell:hover{background:rgba(212,175,55,.3);color:var(--gold3)}
+.pt-cell.sel{background:linear-gradient(180deg,var(--gold2),#b98a2a);color:#241503;font-weight:700;box-shadow:0 0 10px rgba(212,175,55,.7)}
+.pt-cell.fblock{background:rgba(169,121,58,.16)}
+.sym-not{display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 0 4px;flex-wrap:wrap;}
+.sym-not .colL{display:flex;flex-direction:column;align-items:flex-end;font-size:17px;color:var(--gold2);font-family:var(--disp);line-height:1.5}
+.sym-not .X{font-family:var(--disp);font-size:clamp(36px,9vw,52px);color:var(--gold3);text-shadow:0 0 22px rgba(232,201,106,.55);line-height:1}
+.sym-not .colR{display:flex;flex-direction:column;font-size:17px;font-family:var(--disp);line-height:1.5}
+#ntQ{color:var(--orange)} #ntQ.neg{color:var(--blue)} #ntQ.zero{color:var(--gold2)}
+.big-ind{text-align:center;padding:4px 0}
+.big-ind .val{font-family:var(--disp);font-size:clamp(28px,8vw,40px);color:var(--gold3);text-shadow:0 0 20px rgba(232,201,106,.5)}
+.badge{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;font-size:11.5px;letter-spacing:1.2px;font-weight:700;border:1px solid}
+.badge.netral{color:var(--gold2);border-color:var(--gold);background:rgba(212,175,55,.12);box-shadow:0 0 12px rgba(212,175,55,.3)}
+.badge.kation{color:#ffb37c;border-color:var(--red);background:rgba(226,84,62,.12);box-shadow:0 0 12px rgba(226,84,62,.35)}
+.badge.anion{color:#a8d4ff;border-color:var(--blue);background:rgba(106,183,255,.12);box-shadow:0 0 12px rgba(106,183,255,.35)}
+.chk-list{display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:#e6d5ae}
+.chk-list label{display:flex;gap:9px;align-items:center;cursor:pointer;min-height:32px;}
+.chk-list input[type=checkbox]{width:18px;height:18px;flex-shrink:0;}
+
+/* ===== KUIS ===== */
+.quiz-wrap{max-width:860px;margin:0 auto}
+.quiz-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12.5px}
+.qs{padding:5px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.08);color:var(--gold2)}
+.qs b{color:var(--gold3)}
+.progress{height:10px;border-radius:999px;border:1px solid rgba(212,175,55,.4);background:#170e06;overflow:hidden;margin:8px 0 16px}
+.progress .fill{height:100%;width:0%;background:linear-gradient(90deg,#8a5a20,var(--gold2));box-shadow:0 0 12px rgba(232,201,106,.6);transition:width .5s}
+.quiz-card{padding:18px}
+.q-text{font-size:clamp(14px,3.6vw,17px);line-height:1.65;margin-bottom:14px;color:var(--ink)}
+.q-text b{color:var(--gold3)}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:11px;border:1px solid rgba(212,175,55,.4);background:rgba(23,14,6,.65);
+  color:var(--ink);font-size:14px;transition:all .25s;min-height:44px;line-height:1.4;}
+.opt:hover:not(:disabled){border-color:var(--gold2);background:rgba(212,175,55,.14);transform:translateX(3px)}
+.opt.correct{border-color:var(--ok);background:rgba(126,212,145,.16);color:#c9f2d3;box-shadow:0 0 16px rgba(126,212,145,.4);animation:pop .4s}
+.opt.wrong{border-color:var(--bad);background:rgba(255,123,107,.14);color:#ffd3cc;animation:shake .4s}
+@keyframes pop{40%{transform:scale(1.02)}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.explain{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13.5px;border-left:3px solid var(--gold);background:rgba(212,175,55,.09);animation:pIn .4s;line-height:1.6;}
+.quiz-foot{display:flex;justify-content:flex-end;margin-top:16px}
+#quizCanvas{width:100%;aspect-ratio:16/10;max-height:300px;display:block;border-radius:10px;background:rgba(0,0,0,.25);}
+.q-ctrl{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.q-ctrl .e-count{font-family:var(--disp);font-size:20px;color:var(--blue);min-width:40px;text-align:center}
+.q-ctrl .btn.small{width:44px;height:44px;padding:0;font-size:20px;font-weight:700;}
+.answer-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.answer-row input[type=number]{width:100px;}
+.result-box{text-align:center;padding:26px 16px}
+.result-box h2{font-family:var(--disp);letter-spacing:3px;color:var(--gold2);font-size:clamp(18px,5vw,26px)}
+#resScore{font-family:var(--disp);font-size:clamp(56px,16vw,84px);color:var(--gold3);text-shadow:0 0 34px rgba(232,201,106,.6);margin:14px 0 4px}
+#resCat{font-size:clamp(15px,4vw,20px);margin:6px 0 14px}
+.start-box{text-align:center;padding:26px 16px}
+.start-box .ico{font-size:56px;animation:ldPulse 2.4s infinite;display:inline-block}
+.start-box h2{font-family:var(--disp);letter-spacing:2px;color:var(--gold2);margin:14px 0 10px;font-size:clamp(18px,5vw,26px)}
+.start-box p{color:var(--muted);max-width:520px;margin:0 auto 22px;line-height:1.6;font-size:13.5px}
+
+/* ===== FOOTER ===== */
+footer{margin-top:auto;text-align:center;padding:18px 10px calc(22px + var(--safe-bot)) 10px}
+footer::before{content:"";display:block;width:min(560px,80%);height:1px;margin:0 auto 14px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 12px rgba(212,175,55,.6)}
+footer .ft{font-family:var(--disp);font-size:11px;letter-spacing:2px;color:var(--gold2);transition:all .3s;display:inline-block}
+footer .ft:hover{color:var(--gold3);text-shadow:0 0 14px rgba(232,201,106,.8)}
+footer .ft b{color:var(--gold3)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1120px){
+  .sim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sim-stage{grid-column:1/-1;order:-1}
+}
+@media(max-width:860px){
+  .mt-layout{grid-template-columns:minmax(0,1fr)}
+  .mt-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  .mt-btn{text-align:center;font-size:12.5px;padding:10px 8px;min-height:48px;}
+  .mt-content{padding:14px;min-height:0}
+  .sim-grid{grid-template-columns:minmax(0,1fr)}
+  .sim-card{padding:0 10px 10px}
+  .sci-detail{grid-template-columns:minmax(0,1fr);text-align:center;gap:12px;padding:14px}
+  .sci-detail svg{max-width:180px;margin:0 auto}
+}
+@media(max-width:640px){
+  main{padding:14px 10px 30px;padding-bottom:calc(30px + var(--safe-bot))}
+  header{padding:calc(8px + var(--safe-top)) 10px 8px 10px;gap:8px;}
+  .icon-btn{width:36px;height:36px;font-size:14px}
+  .menu-cards{grid-template-columns:minmax(0,1fr)}
+  .ornate::before,.ornate::after{width:18px;height:18px}
+  .card-title{font-size:11px;letter-spacing:2px;padding:5px 12px;margin:10px auto}
+  .part-card .orb{width:42px;height:42px}
+  .part-card h4{font-size:11.5px}
+  .part-cards{gap:8px}
+  .atom-table{min-width:430px}
+  .bowl{height:46px}
+  .pile{width:70px;top:-18px}
+  .pile i{width:15px;height:15px}
+  .pile i:nth-child(1){left:2px;top:12px}.pile i:nth-child(2){left:13px;top:10px}.pile i:nth-child(3){left:26px;top:12px}
+  .pile i:nth-child(4){left:39px;top:10px}.pile i:nth-child(5){left:7px;top:2px}.pile i:nth-child(6){left:20px;top:0}
+  .pile i:nth-child(7){left:33px;top:2px}.pile i:nth-child(8){left:15px;top:-5px}
+  .bowl-tools .btn.small{width:40px;height:40px;font-size:18px}
+  .kv{font-size:13px}
+  .chk-list{font-size:13px}
+}
+@media(max-width:560px){
+  .bowl-tools{flex-wrap:wrap;gap:6px}
+  .bowl-count{order:-1;width:100%;font-size:15px;min-width:0}
+  .bowl-plate{font-size:10px;padding:2px 10px}
+}
+@media(max-width:400px){
+  .brand-text{font-size:11px;letter-spacing:1px}
+  .nav-btn{font-size:11px;padding:8px 2px}
+  .mt-btn{font-size:11.5px}
+  .q-text{font-size:13.5px}
+  .opt{font-size:13px;padding:10px 12px}
+  .bowl{height:42px}
+  .pile{width:60px;top:-15px}
+  .pile i{width:13px;height:13px}
+  .pile i:nth-child(1){left:1px;top:10px}.pile i:nth-child(2){left:11px;top:9px}.pile i:nth-child(3){left:22px;top:10px}
+  .pile i:nth-child(4){left:33px;top:9px}.pile i:nth-child(5){left:6px;top:1px}.pile i:nth-child(6){left:17px;top:0}
+  .pile i:nth-child(7){left:28px;top:1px}.pile i:nth-child(8){left:13px;top:-4px}
+  .bowl-tools .btn.small{width:38px;height:38px;font-size:17px}
+}
+@media(max-width:360px){
+  header{padding:calc(6px + var(--safe-top)) 8px 6px 8px}
+  main{padding:10px 8px 24px;padding-bottom:calc(24px + var(--safe-bot))}
+  .brand-text{display:none}
+  .nav-btn{font-size:10.5px}
+  .bowl{height:40px}
+  .pile{width:54px;top:-13px}
+  .pile i{width:12px;height:12px}
+  .pile i:nth-child(1){left:1px;top:9px}.pile i:nth-child(2){left:10px;top:8px}.pile i:nth-child(3){left:20px;top:9px}
+  .pile i:nth-child(4){left:30px;top:8px}.pile i:nth-child(5){left:5px;top:1px}.pile i:nth-child(6){left:15px;top:0}
+  .pile i:nth-child(7){left:25px;top:1px}.pile i:nth-child(8){left:12px;top:-4px}
+}
+/* ===== LANDSCAPE PENDEK / FULLSCREEN: cegah terpotong ===== */
+@media (orientation:landscape) and (max-height:520px){
+  header{position:static;padding:8px 12px;}
+  main{padding:12px 12px 24px;}
+  #homeCanvas{height:34vh;}
+  #simCanvas{aspect-ratio:16/9;max-height:56vh;}
+  #quizCanvas{aspect-ratio:16/9;max-height:46vh;}
+  .sim-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sim-stage{grid-column:1/-1;order:-1;}
+  .mt-layout{grid-template-columns:minmax(0,1fr);}
+  .mt-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+  .loading-atom{width:90px;height:90px;}
+  #loadingScreen{gap:14px;}
+}
+@supports(-webkit-touch-callout:none){
+  body{min-height:-webkit-fill-available;}
+  #simCanvas,#quizCanvas,#homeCanvas{touch-action:manipulation;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING MATOKALABS -->
+<div id="loadingScreen">
+  <div class="loading-particles" id="loadingParticles"></div>
+  <div class="loading-atom">
+    <div class="atom-core"></div>
+    <div class="atom-orbit orbit-1"></div>
+    <div class="atom-orbit orbit-2"></div>
+    <div class="atom-orbit orbit-3"></div>
+  </div>
+  <h2 class="loading-brand">matokalabs</h2>
+  <p class="loading-tagline">Media Pembelajaran Interaktif</p>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    <span class="loading-percent" id="loadingPercent">0%</span>
+  </div>
+</div>
+
+<canvas id="bgFx"></canvas>
+<div id="tooltip"></div>
+
+<header>
+  <div class="brand"><span class="atom-ico"></span><span class="brand-text">SIMULASI BENTUK ATOM</span></div>
+  <button id="btnSound" class="icon-btn" title="Sound ON/OFF" aria-label="Toggle sound">🔊</button>
+  <button id="btnFull" class="icon-btn" title="Layar penuh" aria-label="Fullscreen">⛶</button>
+  <nav>
+    <button class="nav-btn active" data-panel="beranda">Beranda</button>
+    <button class="nav-btn" data-panel="materi">Materi</button>
+    <button class="nav-btn" data-panel="simulasi">Simulasi</button>
+    <button class="nav-btn" data-panel="kuis">Kuis</button>
+  </nav>
+</header>
+
+<main>
+<section id="panel-beranda" class="panel active">
+  <div class="hero">
+    <h1>SIMULASI BENTUK ATOM</h1>
+    <p class="tag">“Pelajari struktur atom, pahami komponennya, lakukan simulasi, dan uji pemahamanmu melalui kuis interaktif.”</p>
+    <canvas id="homeCanvas"></canvas>
+  </div>
+  <div class="menu-cards">
+    <div class="menu-card" data-goto="materi"><span class="ico">📚</span><h3>MATERI</h3><p>Sejarah teori atom, struktur atom, nomor atom & massa, serta kalkulator partikel.</p></div>
+    <div class="menu-card" data-goto="simulasi"><span class="ico">⚛</span><h3>SIMULASI</h3><p>Susun atom sendiri: pindahkan proton, neutron, elektron dari mangkok ke model atom.</p></div>
+    <div class="menu-card" data-goto="kuis"><span class="ico">🧠</span><h3>KUIS INTERAKTIF</h3><p>10 soal acak: pilihan ganda, perhitungan, dan kuis berbasis simulasi atom.</p></div>
+  </div>
+</section>
+
+<section id="panel-materi" class="panel">
+  <div class="panel-head"><div class="panel-title">Materi Pembelajaran</div>
+    <button class="btn small home-btn" data-goto="beranda">🏠 Beranda</button></div>
+  <div class="mt-layout">
+    <aside class="mt-nav ornate">
+      <button class="mt-btn active" data-mt="sejarah">1. Sejarah Teori Atom</button>
+      <button class="mt-btn" data-mt="struktur">2. Struktur Atom</button>
+      <button class="mt-btn" data-mt="nomor">3. Nomor Atom & Massa</button>
+      <button class="mt-btn" data-mt="hitung">4. Perhitungan Komponen</button>
+    </aside>
+    <div class="mt-content ornate">
+      <div class="mt-sec active" id="mt-sejarah">
+        <h3>Sejarah Perkembangan Teori Atom</h3>
+        <p>Klik kartu tokoh pada linimasa untuk melihat model atom dan penjelasannya.</p>
+        <div class="timeline" id="timeline"></div>
+        <div class="sci-detail" id="sciDetail"></div>
+      </div>
+      <div class="mt-sec" id="mt-struktur">
+        <h3>Struktur Atom</h3>
+        <p>Atom tersusun dari <b>proton</b> dan <b>neutron</b> di dalam inti, serta <b>elektron</b> yang bergerak mengelilingi inti pada kulit-kulit energi. Klik partikel di bawah ini!</p>
+        <div class="part-cards">
+          <div class="part-card" data-part="p"><div class="orb"></div><h4>PROTON</h4></div>
+          <div class="part-card" data-part="n"><div class="orb"></div><h4>NEUTRON</h4></div>
+          <div class="part-card" data-part="e"><div class="orb"></div><h4>ELEKTRON</h4></div>
+        </div>
+        <div id="partInfo">👆 Pilih salah satu partikel untuk melihat keterangannya.</div>
+        <div class="table-wrap">
+          <table class="atom-table">
+            <thead><tr><th>Partikel</th><th>Simbol</th><th>Muatan</th><th>Lokasi</th><th>Massa Relatif</th></tr></thead>
+            <tbody>
+            <tr><td>Proton</td><td>p⁺</td><td>+1</td><td>Inti atom</td><td>1 sma</td></tr>
+            <tr><td>Neutron</td><td>n⁰</td><td>0</td><td>Inti atom</td><td>1 sma</td></tr>
+            <tr><td>Elektron</td><td>e⁻</td><td>−1</td><td>Kulit atom</td><td>≈ 1/1836 sma</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mt-sec" id="mt-nomor">
+        <h3>Nomor Atom dan Nomor Massa</h3>
+        <div class="formula-grid">
+          <div class="formula"><div class="big">Z = p⁺</div><p><b>Nomor Atom (Z)</b> = jumlah proton. Untuk atom netral: jumlah proton = jumlah elektron.</p></div>
+          <div class="formula"><div class="big">A = p⁺ + n</div><p><b>Nomor Massa (A)</b> = jumlah proton + neutron. Massa atom terpusat di inti.</p></div>
+        </div>
+        <p style="margin-top:14px">Pilih unsur untuk melihat notasinya:</p>
+        <div class="chip-row" id="numChips"></div>
+        <div class="notation" id="numNotation"></div>
+        <div id="numKv"></div>
+      </div>
+      <div class="mt-sec" id="mt-hitung">
+        <h3>Kalkulator Komponen Atom</h3>
+        <div class="calc-grid">
+          <div class="calc-in">
+            <label>Nomor Atom (Z)</label><input type="number" id="calcZ" min="1" max="20" value="11" inputmode="numeric">
+            <label>Nomor Massa (A)</label><input type="number" id="calcA" min="1" max="60" value="23" inputmode="numeric">
+            <label>Muatan Ion</label><input type="number" id="calcQ" min="-5" max="5" value="0" inputmode="numeric">
+            <div class="chip-row">
+              <button class="chip calc-ex" data-z="11" data-a="23" data-q="0">Na</button>
+              <button class="chip calc-ex" data-z="11" data-a="23" data-q="1">Na⁺</button>
+              <button class="chip calc-ex" data-z="17" data-a="35" data-q="-1">Cl⁻</button>
+              <button class="chip calc-ex" data-z="8" data-a="16" data-q="-2">O²⁻</button>
+            </div>
+            <div class="warn" id="calcWarn"></div>
+          </div>
+          <div class="calc-out">
+            <div class="notation" id="calcNotation"></div>
+            <div class="res"><span>Proton (p = Z)</span><b id="calcP">11</b></div>
+            <div class="res"><span>Neutron (n = A − Z)</span><b id="calcN">12</b></div>
+            <div class="res"><span>Elektron (e)</span><b id="calcE">11</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="panel-simulasi" class="panel">
+  <div class="panel-head"><div class="panel-title">Simulasi Bentuk Atom</div>
+    <button class="btn small home-btn" data-goto="beranda">🏠 Beranda</button></div>
+  <div class="sim-grid">
+    <div class="sim-col">
+      <div class="ornate sim-card">
+        <div class="card-title">Simbol Unsur</div>
+        <div class="sym-scroll"><div id="simSymbolBig">—</div><div id="simName">Atom Kosong</div></div>
+        <label class="lb">PILIH UNSUR (ISI OTOMATIS)</label>
+        <select id="selElement"></select>
+        <label class="lb">CARI UNSUR</label>
+        <input type="text" id="searchEl" placeholder="Ketik nama / simbol / nomor...">
+        <div id="searchResults"></div>
+        <div id="quickChips"></div>
+      </div>
+      <div class="ornate sim-card">
+        <div class="card-title">Info Unsur</div>
+        <div class="kv"><span>Nama</span><b id="infoName">—</b></div>
+        <div class="kv"><span>Simbol</span><b id="infoSym">—</b></div>
+        <div class="kv"><span>Nomor Atom (Z)</span><b id="infoZ">—</b></div>
+        <div class="kv"><span>Golongan</span><b id="infoGroup">—</b></div>
+        <div class="kv"><span>Periode</span><b id="infoPeriod">—</b></div>
+        <div class="kv"><span>Konfigurasi Kulit</span><b id="infoConf">—</b></div>
+      </div>
+    </div>
+    <div class="ornate sim-stage">
+      <canvas id="simCanvas"></canvas>
+      <div class="bowls-bar">
+        <div class="bowl-card" id="bowlP">
+          <div class="bowl" data-add="p" data-tip="Klik untuk memindahkan 1 <b>proton</b> (muatan +1) ke atom."><div class="pile"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="bowl-plate">Proton</div>
+          <div class="bowl-tools"><button class="btn small" data-rem="p" title="Kembalikan proton" aria-label="Kurangi proton">−</button><span class="bowl-count" id="cntP">0</span><button class="btn small" data-add="p" title="Tambah proton" aria-label="Tambah proton">+</button></div>
+        </div>
+        <div class="bowl-card" id="bowlN">
+          <div class="bowl" data-add="n" data-tip="Klik untuk memindahkan 1 <b>neutron</b> (netral, kuning) ke inti atom."><div class="pile"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="bowl-plate">Neutron</div>
+          <div class="bowl-tools"><button class="btn small" data-rem="n" title="Kembalikan neutron" aria-label="Kurangi neutron">−</button><span class="bowl-count" id="cntN">0</span><button class="btn small" data-add="n" title="Tambah neutron" aria-label="Tambah neutron">+</button></div>
+        </div>
+        <div class="bowl-card" id="bowlE">
+          <div class="bowl" data-add="e" data-tip="Klik untuk memindahkan 1 <b>elektron</b> (muatan −1) ke kulit atom."><div class="pile"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="bowl-plate">Elektron</div>
+          <div class="bowl-tools"><button class="btn small" data-rem="e" title="Kembalikan elektron" aria-label="Kurangi elektron">−</button><span class="bowl-count" id="cntE">0</span><button class="btn small" data-add="e" title="Tambah elektron" aria-label="Tambah elektron">+</button></div>
+        </div>
+      </div>
+      <div class="bowl-hint">Klik mangkok / tombol + untuk memindahkan partikel ke atom · tombol − mengembalikan partikel ke mangkok</div>
+      <div class="stage-bar">
+        <button class="btn" id="btnPlay">⏸ Jeda</button>
+        <button class="btn" id="btnReset">🔄 Reset</button>
+        <div class="spd"><span>🐢</span><input type="range" id="speedSlider" min="0.2" max="3" step="0.1" value="1"><span>🐇</span></div>
+        <span class="qs" id="speedVal">1.0× · Sedang</span>
+      </div>
+    </div>
+    <div class="sim-col">
+      <div class="ornate sim-card">
+        <div class="card-title">Tabel Periodik (118 Unsur)</div>
+        <div class="pt-wrap"><div id="ptable"></div></div>
+      </div>
+      <div class="ornate sim-card">
+        <div class="card-title">Simbol Atom</div>
+        <div class="sym-not">
+          <div class="colL"><span id="ntA">0</span><span id="ntZ">0</span></div>
+          <div class="X" id="ntX">X</div>
+          <div class="colR"><span id="ntQ" class="zero">0</span></div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px 8px 8px;line-height:1.4">kiri-atas: nomor massa · kiri-bawah: nomor atom · kanan-atas: muatan ion</div>
+      </div>
+      <div class="ornate sim-card">
+        <div class="card-title">Muatan Total</div>
+        <div class="big-ind"><div class="val" id="chargeVal">0</div><div><span class="badge netral" id="chargeBadge">⚛ ATOM NETRAL</span></div></div>
+      </div>
+      <div class="ornate sim-card">
+        <div class="card-title">Kontrol Simulasi</div>
+        <div class="chk-list">
+          <label><input type="checkbox" id="chkName"> Tampilkan Nama Unsur</label>
+          <label><input type="checkbox" id="chkCharge" checked> Tampilkan Muatan</label>
+          <label><input type="checkbox" id="chkShells" checked> Tampilkan Kulit Elektron</label>
+          <label><input type="checkbox" id="chkLP"> Tampilkan Label Proton</label>
+          <label><input type="checkbox" id="chkLN"> Tampilkan Label Neutron</label>
+          <label><input type="checkbox" id="chkLE"> Tampilkan Label Elektron</label>
+          <label><input type="checkbox" id="chkAnim" checked> Animasi Elektron</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="panel-kuis" class="panel">
+  <div class="panel-head"><div class="panel-title">Kuis Interaktif</div>
+    <button class="btn small home-btn" data-goto="beranda">🏠 Beranda</button></div>
+  <div class="quiz-wrap">
+    <div id="quizStart" class="ornate start-box">
+      <span class="ico">⚛</span>
+      <h2>SIAP MENGUJI PEMAHAMANMU?</h2>
+      <p>10 soal acak: <b>pilihan ganda</b>, <b>perhitungan</b> (angka berubah otomatis), dan <b>kuis berbasis simulasi atom</b>. Setiap jawaban benar bernilai 10 poin.</p>
+      <button class="btn primary" id="btnStartQuiz">▶ Mulai Kuis</button>
+    </div>
+    <div id="quizPlay" style="display:none">
+      <div class="quiz-stats">
+        <span class="qs">Soal <b id="qNum">1/10</b></span>
+        <span class="qs">Skor: <b id="qScore">0</b></span>
+        <span class="qs">✔ Benar: <b id="qCorrect">0</b></span>
+        <span class="qs">✘ Salah: <b id="qWrong">0</b></span>
+      </div>
+      <div class="progress"><div class="fill" id="qProgress"></div></div>
+      <div class="ornate quiz-card"><div id="quizBody"></div>
+        <div class="quiz-foot"><button class="btn primary" id="btnNext" style="display:none">Soal Berikutnya →</button></div>
+      </div>
+    </div>
+    <div id="quizResult" class="ornate result-box" style="display:none">
+      <h2>HASIL KUIS</h2>
+      <div id="resScore">0</div>
+      <div id="resCat"></div>
+      <div id="resInfo" style="color:var(--muted);margin-bottom:22px"></div>
+      <button class="btn primary" id="btnRetry">🔄 Ulangi Kuis</button>
+      <button class="btn" id="btnHome2">🏠 Kembali ke Beranda</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><span class="ft">Developed by <b>matokalabs</b> 
+
+<script>
+'use strict';
+/* ===== LOADING 4 DETIK ===== */
+(function(){
+  var particleBox=document.getElementById('loadingParticles');
+  for(var i=0;i<25;i++){
+    var s=document.createElement('span');
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*4)+'s';
+    s.style.animationDuration=(3+Math.random()*3)+'s';
+    s.style.width=s.style.height=(1+Math.random()*2)+'px';
+    particleBox.appendChild(s);
+  }
+  var percent=document.getElementById('loadingPercent');
+  var DURATION=4000,start=performance.now(),raf;
+  function tick(now){
+    var t=Math.min(1,(now-start)/DURATION);
+    percent.textContent=Math.floor(t*100)+'%';
+    if(t<1)raf=requestAnimationFrame(tick);
+    else{percent.textContent='100%';hideLoading();}
+  }
+  raf=requestAnimationFrame(tick);
+  function hideLoading(){
+    var ls=document.getElementById('loadingScreen');
+    if(!ls||ls.classList.contains('hide'))return;
+    ls.classList.add('hide');
+    setTimeout(function(){ls.style.display='none';if(raf)cancelAnimationFrame(raf);},1000);
+  }
+  setTimeout(hideLoading,5000);
+})();
+
+/* ===== UTIL ===== */
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.from(document.querySelectorAll(s));};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var fmtCharge=function(q){return q===0?'0':(q>0?'+'+q:'−'+Math.abs(q));};
+
+/* ===== DATA 118 UNSUR ===== */
+var PT=[
+[1,'H','Hidrogen',1,1,1],[2,'He','Helium',4,18,1],
+[3,'Li','Litium',7,1,2],[4,'Be','Berilium',9,2,2],[5,'B','Boron',11,13,2],[6,'C','Karbon',12,14,2],[7,'N','Nitrogen',14,15,2],[8,'O','Oksigen',16,16,2],[9,'F','Fluor',19,17,2],[10,'Ne','Neon',20,18,2],
+[11,'Na','Natrium',23,1,3],[12,'Mg','Magnesium',24,2,3],[13,'Al','Aluminium',27,13,3],[14,'Si','Silikon',28,14,3],[15,'P','Fosfor',31,15,3],[16,'S','Belerang',32,16,3],[17,'Cl','Klorin',35,17,3],[18,'Ar','Argon',40,18,3],
+[19,'K','Kalium',39,1,4],[20,'Ca','Kalsium',40,2,4],[21,'Sc','Skandium',45,3,4],[22,'Ti','Titanium',48,4,4],[23,'V','Vanadium',51,5,4],[24,'Cr','Kromium',52,6,4],[25,'Mn','Mangan',55,7,4],[26,'Fe','Besi',56,8,4],[27,'Co','Kobalt',59,9,4],[28,'Ni','Nikel',59,10,4],[29,'Cu','Tembaga',64,11,4],[30,'Zn','Seng',65,12,4],[31,'Ga','Galium',70,13,4],[32,'Ge','Germanium',73,14,4],[33,'As','Arsen',75,15,4],[34,'Se','Selenium',79,16,4],[35,'Br','Bromin',80,17,4],[36,'Kr','Kripton',84,18,4],
+[37,'Rb','Rubidium',85,1,5],[38,'Sr','Stronsium',88,2,5],[39,'Y','Itrium',89,3,5],[40,'Zr','Zirkonium',91,4,5],[41,'Nb','Niobium',93,5,5],[42,'Mo','Molibdenum',96,6,5],[43,'Tc','Teknesium',98,7,5],[44,'Ru','Rutenium',101,8,5],[45,'Rh','Rodium',103,9,5],[46,'Pd','Paladium',106,10,5],[47,'Ag','Perak',108,11,5],[48,'Cd','Kadmium',112,12,5],[49,'In','Indium',115,13,5],[50,'Sn','Timah',119,14,5],[51,'Sb','Antimon',122,15,5],[52,'Te','Telurium',128,16,5],[53,'I','Iodin',127,17,5],[54,'Xe','Xenon',131,18,5],
+[55,'Cs','Sesium',133,1,6],[56,'Ba','Barium',137,2,6],
+[57,'La','Lantanum',139,0,6],[58,'Ce','Serium',140,0,6],[59,'Pr','Praseodimium',141,0,6],[60,'Nd','Neodimium',144,0,6],[61,'Pm','Prometium',145,0,6],[62,'Sm','Samarium',150,0,6],[63,'Eu','Europium',152,0,6],[64,'Gd','Gadolinium',157,0,6],[65,'Tb','Terbium',159,0,6],[66,'Dy','Disprosium',163,0,6],[67,'Ho','Holmium',165,0,6],[68,'Er','Erbium',167,0,6],[69,'Tm','Tulium',169,0,6],[70,'Yb','Iterbium',173,0,6],[71,'Lu','Lutetium',175,0,6],
+[72,'Hf','Hafnium',178,4,6],[73,'Ta','Tantalum',181,5,6],[74,'W','Wolfram',184,6,6],[75,'Re','Renium',186,7,6],[76,'Os','Osmium',190,8,6],[77,'Ir','Iridium',192,9,6],[78,'Pt','Platina',195,10,6],[79,'Au','Emas',197,11,6],[80,'Hg','Raksa',201,12,6],[81,'Tl','Talium',204,13,6],[82,'Pb','Timbal',207,14,6],[83,'Bi','Bismut',209,15,6],[84,'Po','Polonium',209,16,6],[85,'At','Astatin',210,17,6],[86,'Rn','Radon',222,18,6],
+[87,'Fr','Fransium',223,1,7],[88,'Ra','Radium',226,2,7],
+[89,'Ac','Aktinium',227,0,7],[90,'Th','Thorium',232,0,7],[91,'Pa','Protaktinium',231,0,7],[92,'U','Uranium',238,0,7],[93,'Np','Neptunium',237,0,7],[94,'Pu','Plutonium',244,0,7],[95,'Am','Amerisium',243,0,7],[96,'Cm','Kurium',247,0,7],[97,'Bk','Berkelium',247,0,7],[98,'Cf','Kalifornium',251,0,7],[99,'Es','Einsteinium',252,0,7],[100,'Fm','Fermium',257,0,7],[101,'Md','Mendelevium',258,0,7],[102,'No','Nobelium',259,0,7],[103,'Lr','Lawrensium',262,0,7],
+[104,'Rf','Rutherfordium',267,4,7],[105,'Db','Dubnium',268,5,7],[106,'Sg','Seaborgium',271,6,7],[107,'Bh','Bohrium',272,7,7],[108,'Hs','Hasium',270,8,7],[109,'Mt','Meitnerium',276,9,7],[110,'Ds','Darmstadtium',281,10,7],[111,'Rg','Roentgenium',280,11,7],[112,'Cn','Kopernisium',285,12,7],[113,'Nh','Nihonium',286,13,7],[114,'Fl','Flerovium',289,14,7],[115,'Mc','Moskovium',289,15,7],[116,'Lv','Livermorium',293,16,7],[117,'Ts','Tenesin',294,17,7],[118,'Og','Oganesson',294,18,7]];
+var ELEMENTS=PT.map(function(a){return{z:a[0],sym:a[1],name:a[2],mass:a[3],group:a[4],period:a[5]};});
+var elByZ=function(z){return ELEMENTS.find(function(e){return e.z===z;})||null;};
+var golonganLabel=function(el){return(el.z>=57&&el.z<=71)?'Lantanida':((el.z>=89&&el.z<=103)?'Aktinida':el.group);};
+function ptPos(z){
+  if(z>=57&&z<=71)return{r:9,c:3+(z-57)};
+  if(z>=89&&z<=103)return{r:10,c:3+(z-89)};
+  var el=elByZ(z);return{r:el.period,c:el.group};}
+var SUBSHELLS=[[1,2],[2,2],[2,6],[3,2],[3,6],[4,2],[3,10],[4,6],[5,2],[4,10],[5,6],[6,2],[4,14],[5,10],[6,6],[7,2],[5,14],[6,10],[7,6]];
+function distribute(e){
+  var sh=[0,0,0,0,0,0,0];var rem=Math.max(0,Math.floor(e));
+  for(var i=0;i<SUBSHELLS.length;i++){if(rem<=0)break;
+    var n=SUBSHELLS[i][0],cap=SUBSHELLS[i][1];
+    var t=Math.min(cap,rem);sh[n-1]+=t;rem-=t;}
+  if(rem>0)sh[6]+=rem;
+  return sh;}
+
+/* ===== SOUND ===== */
+var Sound={ctx:null,on:true,
+  ensure:function(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(err){this.ctx=null;}}},
+  play:function(t){if(!this.on)return;this.ensure();if(!this.ctx)return;
+    var c=this.ctx,tt=c.currentTime;
+    var mk=function(f,dt,dur,tp,g){var o=c.createOscillator(),gn=c.createGain();
+      o.type=tp||'sine';o.frequency.setValueAtTime(f,tt+dt);
+      gn.gain.setValueAtTime(.0001,tt+dt);
+      gn.gain.exponentialRampToValueAtTime(g||.07,tt+dt+.02);
+      gn.gain.exponentialRampToValueAtTime(.0001,tt+dt+dur);
+      o.connect(gn);gn.connect(c.destination);o.start(tt+dt);o.stop(tt+dt+dur+.05);};
+    if(t==='click')mk(540,0,.09,'triangle',.05);
+    else if(t==='correct'){mk(660,0,.12);mk(880,.13,.2);}
+    else if(t==='wrong'){mk(190,0,.2,'sawtooth',.06);mk(140,.13,.26,'sawtooth',.06);}}};
+$('#btnSound').addEventListener('click',function(){Sound.on=!Sound.on;this.textContent=Sound.on?'🔊':'🔇';Sound.play('click');});
+
+/* ===== FULLSCREEN (aman + resize canvas setelah masuk/keluar) ===== */
+$('#btnFull').addEventListener('click',function(){
+  Sound.play('click');
+  try{
+    var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+    if(!fsEl){var el=document.documentElement;
+      if(el.requestFullscreen)el.requestFullscreen();
+      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}
+    else{if(document.exitFullscreen)document.exitFullscreen();
+      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}
+  }catch(err){}});
+function fullIcon(){
+  var fs=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  var b=$('#btnFull');
+  b.textContent=fs?'✕':'';
+  b.title=fs?'Keluar layar penuh':'Layar penuh';
+  setTimeout(resizeAll,150);}
+function resizeAll(){
+  try{homeSim.resize();sim.resize();if(quizSim)quizSim.resize();}catch(e){}}
+document.addEventListener('fullscreenchange',fullIcon);
+document.addEventListener('webkitfullscreenchange',fullIcon);
+window.addEventListener('orientationchange',function(){setTimeout(resizeAll,250);});
+
+/* ===== TOOLTIP ===== */
+var tip=$('#tooltip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity=1;
+  tip.style.left=clamp(x+14,8,Math.max(8,innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=clamp(y+14,8,Math.max(8,innerHeight-tip.offsetHeight-8))+'px';}
+function hideTip(){tip.style.opacity=0;}
+document.addEventListener('mouseover',function(e){
+  if(!(e.target instanceof Element))return;
+  var t=e.target.closest('[data-tip]');
+  if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY);else hideTip();});
+document.addEventListener('mousemove',function(e){
+  if(!(e.target instanceof Element))return;
+  var t=e.target.closest('[data-tip]');
+  if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY);});
+document.addEventListener('touchstart',function(e){
+  if(!(e.target instanceof Element))return;
+  var t=e.target.closest('[data-tip]');
+  if(t){var touch=e.touches[0];showTip(t.getAttribute('data-tip'),touch.clientX,touch.clientY);
+    setTimeout(hideTip,2000);}
+},{passive:true});
+
+/* ===== PARTIKEL LATAR ===== */
+(function(){var cv=$('#bgFx'),ctx=cv.getContext('2d');var W,H;var ps=[];
+  function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  addEventListener('resize',rs);rs();
+  for(var i=0;i<50;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.4,s:Math.random()*.35+.08,ph:Math.random()*6.28});
+  (function loop(t){ctx.clearRect(0,0,W,H);
+    for(var i=0;i<ps.length;i++){var p=ps[i];p.y-=p.s;
+      if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
+      var a=.25+.35*Math.abs(Math.sin(t/900+p.ph));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);
+      ctx.fillStyle='rgba(232,201,106,'+a+')';ctx.fill();}
+    requestAnimationFrame(loop);})(0);})();
+
+/* ===== RENDERER ATOM ===== */
+var TIP_TEXT={
+  p:'<b style="color:var(--orange)">Proton</b> — muatan +1, massa ≈ 1 sma, berada di inti atom.',
+  n:'<b style="color:var(--yellow)">Neutron</b> — muatan 0 (netral), massa ≈ 1 sma, berada di inti atom.',
+  e:'<b style="color:var(--blue)">Elektron</b> — muatan −1, massa ≈ 1/1836 sma, mengelilingi inti.'};
+class AtomRenderer{
+  constructor(canvas){this.cv=canvas;this.ctx=canvas.getContext('2d');
+    this.p=0;this.n=0;this.e=0;this.t=Math.random()*100;this.running=true;this.raf=null;this.flash=0;
+    this.opt={animate:true,speed:1,shells:true,labelP:false,labelN:false,labelE:false,name:false,charge:true};
+    this.nPos=[];this.ePos=[];this.w=0;this.h=0;
+    var self=this;
+    if(window.ResizeObserver){this._ro=new ResizeObserver(function(){self.resize();});this._ro.observe(canvas);}
+    addEventListener('resize',function(){self.resize();});
+    canvas.addEventListener('mousemove',function(ev){self.hover(ev);});
+    canvas.addEventListener('mouseleave',hideTip);
+    this.resize();this.rebuild();}
+  setState(p,n,e){this.p=clamp(p,0,118);this.n=clamp(n,0,180);this.e=clamp(e,0,118);this.rebuild();}
+  rebuild(){
+    var seed=(this.p*7919+this.n*104729+this.e*15485863+7)%233280;
+    var r=function(){seed=(seed*9301+49297)%233280;return seed/233280;};
+    var types=[];var i;
+    for(i=0;i<this.p;i++)types.push('p');
+    for(i=0;i<this.n;i++)types.push('n');
+    for(i=types.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var tmp=types[i];types[i]=types[j];types[j]=tmp;}
+    this.nucleons=types.map(function(tp,idx){return{type:tp,i:idx,ph:r()*6.28};});
+    this.shells=distribute(this.e);this.electrons=[];
+    for(var si=0;si<this.shells.length;si++){var cnt=this.shells[si];
+      for(var k=0;k<cnt;k++)this.electrons.push({shell:si,base:(k/Math.max(cnt,1))*6.28,ph:r()*6.28,f:.85+r()*.3,dir:si%2===0?1:-1});}}
+  resize(){var r=this.cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+    if(r.width<10||r.height<10)return;
+    this.cv.width=r.width*d;this.cv.height=r.height*d;
+    this.ctx.setTransform(d,0,0,d,0,0);this.w=r.width;this.h=r.height;}
+  start(){if(!this.raf){this.last=performance.now();var self=this;this.raf=requestAnimationFrame(function(ts){self.loop(ts);});}}
+  stop(){if(this.raf){cancelAnimationFrame(this.raf);this.raf=null;}}
+  loop(ts){var dt=Math.min(.05,(ts-this.last)/1000);this.last=ts;
+    if(this.running&&this.opt.animate)this.t+=dt*this.opt.speed;
+    this.flash=Math.max(0,this.flash-dt*1.6);
+    this.draw();var self=this;this.raf=requestAnimationFrame(function(t2){self.loop(t2);});}
+  draw(){var ctx=this.ctx,w=this.w,h=this.h;if(!w||!h)return;
+    ctx.clearRect(0,0,w,h);
+    var cx=w/2,cy=h/2,outer=Math.min(w,h)/2-14;
+    var count=this.p+this.n;
+    var g=ctx.createRadialGradient(cx,cy,0,cx,cy,outer);
+    g.addColorStop(0,'rgba(255,190,90,'+(.12+this.flash*.25)+')');g.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    if(count===0&&this.e===0){
+      ctx.strokeStyle='rgba(212,175,55,.25)';ctx.setLineDash([6,8]);
+      ctx.beginPath();ctx.arc(cx,cy,outer*.5,0,6.28);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(200,174,125,.8)';ctx.font='italic 14px Spectral,Georgia';ctx.textAlign='center';
+      ctx.fillText('Atom masih kosong —',cx,cy-8);
+      ctx.fillText('klik mangkok partikel di bawah',cx,cy+14);
+      this.nPos=[];this.ePos=[];return;}
+    var nucR=count?Math.max(13,outer*(0.14+Math.min(count,120)/120*0.12)):10;
+    var nR=count?Math.max(2,nucR*0.95/Math.sqrt(count)):0;
+    var occ=-1;
+    for(var i=0;i<this.shells.length;i++)if(this.shells[i]>0)occ=i;
+    var shellR=function(i){return nucR+(outer-nucR)*((i+1)/(occ+1.4));};
+    if(this.opt.shells){ctx.lineWidth=1;
+      for(var i=0;i<this.shells.length;i++){if(this.shells[i]>0){
+        ctx.strokeStyle='rgba(212,175,55,.35)';ctx.setLineDash([4,5]);
+        ctx.beginPath();ctx.arc(cx,cy,shellR(i),0,6.28);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='rgba(200,174,125,.75)';ctx.font='10px Georgia';ctx.textAlign='center';
+        ctx.fillText('KLMNOPQ'.charAt(i),cx+shellR(i)+10,cy-4);}}}
+    this.ePos=[];
+    for(var i=0;i<this.electrons.length;i++){var el=this.electrons[i];
+      var r=shellR(el.shell)+Math.sin(this.t*.8+el.ph)*2;
+      var a=el.base+el.dir*this.t*Math.max(.18,(.5-el.shell*.05))*el.f;
+      var x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+      this.ePos.push({x:x,y:y,type:'e'});
+      ctx.save();ctx.shadowColor='rgba(120,190,255,.95)';ctx.shadowBlur=12;
+      var eg=ctx.createRadialGradient(x-1.5,y-1.5,.5,x,y,4.5);
+      eg.addColorStop(0,'#d9ecff');eg.addColorStop(.5,'#6ab7ff');eg.addColorStop(1,'#0d3a75');
+      ctx.fillStyle=eg;ctx.beginPath();ctx.arc(x,y,4.2,0,6.28);ctx.fill();ctx.restore();
+      if(this.opt.labelE){ctx.fillStyle='#eaf5ff';ctx.font='bold 8px Georgia';ctx.textAlign='center';ctx.fillText('−',x,y-6);}}
+    if(count){var pulse=Math.min(.8,.35+.15*Math.sin(this.t*2)+this.flash*.3);
+      var ng=ctx.createRadialGradient(cx,cy,0,cx,cy,nucR*2.1);
+      ng.addColorStop(0,'rgba(255,170,80,'+pulse+')');ng.addColorStop(1,'rgba(255,170,80,0)');
+      ctx.fillStyle=ng;ctx.beginPath();ctx.arc(cx,cy,nucR*2.1,0,6.28);ctx.fill();}
+    this.nPos=[];
+    for(var i=0;i<this.nucleons.length;i++){var nu=this.nucleons[i];
+      var rr=nucR*Math.sqrt((nu.i+.6)/Math.max(count,1));
+      var a=nu.i*2.39996+this.t*.15;
+      var x=cx+Math.cos(a)*rr+Math.sin(this.t*2+nu.ph)*.6;
+      var y=cy+Math.sin(a)*rr+Math.cos(this.t*1.7+nu.ph)*.6;
+      this.nPos.push({x:x,y:y,type:nu.type});
+      var col=nu.type==='p'?['#ffd0a8','#ff8c4a','#a12610']:['#fff6c4','#f2d24b','#8a6a10'];
+      var pg=ctx.createRadialGradient(x-nR*.35,y-nR*.35,.5,x,y,Math.max(nR,1));
+      pg.addColorStop(0,col[0]);pg.addColorStop(.55,col[1]);pg.addColorStop(1,col[2]);
+      ctx.fillStyle=pg;ctx.beginPath();ctx.arc(x,y,nR,0,6.28);ctx.fill();
+      if(nR>=5.5){ctx.font='bold '+Math.max(7,nR*.9)+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+        if(nu.type==='p'&&this.opt.labelP){ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText('+',x,y+.5);}
+        if(nu.type==='n'&&this.opt.labelN){ctx.fillStyle='rgba(60,40,0,.95)';ctx.fillText('0',x,y+.5);}
+        ctx.textBaseline='alphabetic';}}
+    var el=elByZ(this.p),q=this.p-this.e;
+    ctx.textAlign='left';ctx.fillStyle='rgba(232,201,106,.95)';ctx.font='600 20px Cinzel,Georgia';
+    var sym=el?el.sym:'X';ctx.fillText(sym,18,36);
+    ctx.font='11px Georgia';ctx.fillStyle='rgba(200,174,125,.95)';
+    ctx.fillText(String(this.p+this.n),18,20);
+    ctx.fillText(String(this.p),18,50);
+    if(this.opt.charge){ctx.fillStyle=q===0?'rgba(232,201,106,.95)':(q>0?'rgba(255,140,90,.95)':'rgba(140,200,255,.95)');
+      ctx.font='600 12px Georgia';ctx.fillText(fmtCharge(q),36,28);}
+    if(this.opt.name){ctx.fillStyle='rgba(243,231,201,.9)';ctx.font='italic 11px Spectral,Georgia';
+      ctx.fillText(el?el.name:'Susunan manual',18,66);}}
+  hover(ev){var r=this.cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+    var best=null,bd=12;
+    var all=this.nPos.concat(this.ePos);
+    for(var i=0;i<all.length;i++){var p=all[i];var d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}
+    if(best){showTip(TIP_TEXT[best.type],ev.clientX,ev.clientY);this.cv.style.cursor='pointer';}
+    else{hideTip();this.cv.style.cursor='default';}}
+}
+
+/* ===== NAVIGASI ===== */
+var currentPanel='beranda';
+var homeSim=new AtomRenderer($('#homeCanvas'));homeSim.setState(6,6,6);
+var sim=new AtomRenderer($('#simCanvas'));
+var quizSim=null;
+function stopRenderers(){homeSim.stop();sim.stop();if(quizSim)quizSim.stop();}
+function showPanel(name){
+  if(name===currentPanel)return;
+  Sound.play('click');
+  var cur=$('#panel-'+currentPanel),nxt=$('#panel-'+name);
+  $$('.nav-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-panel')===name);});
+  cur.classList.add('leaving');stopRenderers();
+  setTimeout(function(){cur.classList.remove('active','leaving');nxt.classList.add('active');currentPanel=name;
+    if(name==='beranda')homeSim.start();
+    if(name==='simulasi')sim.start();
+    if(name==='kuis'&&quizSim&&quiz.playing)quizSim.start();
+    scrollTo({top:0,behavior:'smooth'});
+    setTimeout(resizeAll,60);},240);}
+$$('.nav-btn').forEach(function(b){b.addEventListener('click',function(){showPanel(b.getAttribute('data-panel'));});});
+document.addEventListener('click',function(e){
+  if(!(e.target instanceof Element))return;
+  var g=e.target.closest('[data-goto]');if(g)showPanel(g.getAttribute('data-goto'));});
+
+/* ===== MATERI ===== */
+$$('.mt-btn').forEach(function(b){b.addEventListener('click',function(){
+  Sound.play('click');
+  $$('.mt-btn').forEach(function(x){x.classList.remove('active');});
+  b.classList.add('active');
+  $$('.mt-sec').forEach(function(s){s.classList.remove('active');});
+  var sec=$('#mt-'+b.getAttribute('data-mt'));
+  if(sec)sec.classList.add('active');});});
+
+var SCIENTISTS=[
+ {id:'demokritus',year:'± 400 SM',name:'Demokritus',model:'Konsep "Atomos"',desc:'Filsuf Yunani yang pertama kali menggagas bahwa materi tersusun dari bagian-bagian kecil yang <b>tidak dapat dibagi lagi</b>, disebut <i>atomos</i>.'},
+ {id:'dalton',year:'1803',name:'John Dalton',model:'Model Bola Pejal',desc:'Atom adalah <b>bola pejal yang tidak dapat dibagi lagi</b>. Unsur berbeda tersusun dari atom yang berbeda massa dan sifatnya.'},
+ {id:'thomson',year:'1897',name:'J.J. Thomson',model:'Model Roti Kismis',desc:'Penemu <b>elektron</b> melalui percobaan sinar katoda. Atom berbentuk bola bermuatan positif dengan elektron tersebar seperti kismis.'},
+ {id:'rutherford',year:'1911',name:'Ernest Rutherford',model:'Model Inti Atom',desc:'Melalui percobaan <b>lempeng emas</b>, menemukan bahwa atom sebagian besar berupa ruang kosong; massa terpusat pada inti atom.'},
+ {id:'bohr',year:'1913',name:'Niels Bohr',model:'Model Kulit Atom',desc:'Elektron mengelilingi inti pada <b>lintasan (kulit) tertentu</b> dengan tingkat energi tetap.'},
+ {id:'modern',year:'1926 →',name:'Mekanika Kuantum',model:'Model Awan Elektron',desc:'Elektron tidak bergerak pada lintasan pasti, melainkan sebagai <b>awan peluang (orbital)</b> di sekitar inti.'}];
+function modelSVG(kind){
+  var G='#d4af37',B='#6ab7ff',R='#e2543e';
+  if(kind==='demokritus')return '<svg viewBox="0 0 140 140"><defs><radialGradient id="a1" cx="35%" cy="30%"><stop offset="0%" stop-color="#e8c96a"/><stop offset="100%" stop-color="#6b4413"/></radialGradient></defs><circle cx="70" cy="70" r="40" fill="url(#a1)" stroke="'+G+'"/><path d="M40 82 Q70 96 100 82" stroke="#6b4413" fill="none" stroke-width="2"/></svg>';
+  if(kind==='dalton')return '<svg viewBox="0 0 140 140"><defs><radialGradient id="a2" cx="35%" cy="30%"><stop offset="0%" stop-color="#c9a06a"/><stop offset="100%" stop-color="#4a2c0e"/></radialGradient></defs><circle cx="70" cy="70" r="42" fill="url(#a2)" stroke="'+G+'"/><circle cx="56" cy="54" r="11" fill="#fff" opacity=".22"/></svg>';
+  if(kind==='thomson'){var dots='';[[52,52],[86,58],[62,86],[90,88],[70,68],[46,74]].forEach(function(p){dots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+B+'"/><text x="'+p[0]+'" y="'+(p[1]+2.5)+'" font-size="7" text-anchor="middle" fill="#fff">−</text>';});
+    return '<svg viewBox="0 0 140 140"><defs><radialGradient id="a3" cx="35%" cy="30%"><stop offset="0%" stop-color="#e8c96a"/><stop offset="100%" stop-color="#7a5218"/></radialGradient></defs><circle cx="70" cy="70" r="44" fill="url(#a3)" stroke="'+G+'" opacity=".9"/>'+dots+'</svg>';}
+  if(kind==='rutherford')return '<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="7" fill="'+R+'"/><ellipse cx="70" cy="70" rx="52" ry="18" fill="none" stroke="'+G+'" opacity=".8"/><ellipse cx="70" cy="70" rx="52" ry="18" fill="none" stroke="'+G+'" opacity=".8" transform="rotate(60 70 70)"/><ellipse cx="70" cy="70" rx="52" ry="18" fill="none" stroke="'+G+'" opacity=".8" transform="rotate(120 70 70)"/><circle cx="122" cy="70" r="4" fill="'+B+'"/><circle cx="44" cy="26" r="4" fill="'+B+'"/></svg>';
+  if(kind==='bohr')return '<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="8" fill="'+R+'"/><circle cx="70" cy="70" r="22" fill="none" stroke="'+G+'"/><circle cx="70" cy="70" r="38" fill="none" stroke="'+G+'"/><circle cx="70" cy="70" r="54" fill="none" stroke="'+G+'" opacity=".7"/><circle cx="92" cy="70" r="4" fill="'+B+'"/><circle cx="43" cy="43" r="4" fill="'+B+'"/><circle cx="108" cy="97" r="4" fill="'+B+'"/></svg>';
+  var dots='';[[50,50],[88,60],[64,92],[92,90],[42,76],[76,40],[58,66]].forEach(function(p){dots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="'+B+'" opacity=".85"/>';});
+  return '<svg viewBox="0 0 140 140"><defs><radialGradient id="a6"><stop offset="0%" stop-color="'+B+'" stop-opacity=".55"/><stop offset="100%" stop-color="'+B+'" stop-opacity="0"/></radialGradient></defs><circle cx="70" cy="70" r="8" fill="'+R+'"/><circle cx="70" cy="70" r="52" fill="url(#a6)"/>'+dots+'</svg>';}
+(function(){var tl=$('#timeline');
+  SCIENTISTS.forEach(function(s,i){var c=document.createElement('div');
+    c.className='tl-card'+(i===0?' active':'');
+    c.innerHTML='<span class="tl-year">'+s.year+'</span><b>'+s.name+'</b>';
+    c.addEventListener('click',function(){Sound.play('click');
+      $$('.tl-card').forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');showSci(s.id);});
+    tl.appendChild(c);});
+  showSci('demokritus');})();
+function showSci(id){var s=SCIENTISTS.find(function(x){return x.id===id;});
+  $('#sciDetail').innerHTML='<div>'+modelSVG(id)+'</div><div><h4>'+s.name+' <span style="color:var(--bronze);font-size:13px">('+s.year+')</span></h4><div class="mdl">'+s.model+'</div><p>'+s.desc+'</p></div>';}
+
+var PART_INFO={
+  p:'<b style="color:var(--orange)">PROTON</b> — partikel bermuatan <b>positif (+1)</b>, massa ≈ 1 sma, berada di dalam inti atom. Jumlah proton menentukan identitas unsur (nomor atom).',
+  n:'<b style="color:var(--yellow)">NEUTRON</b> — partikel <b>netral (muatan 0)</b> berwarna kuning, massa ≈ 1 sma, berada di inti atom.',
+  e:'<b style="color:var(--blue)">ELEKTRON</b> — partikel bermuatan <b>negatif (−1)</b>, massa sangat kecil, bergerak mengelilingi inti pada kulit-kulit energi.'};
+$$('.part-card').forEach(function(c){c.addEventListener('click',function(){Sound.play('click');
+  $$('.part-card').forEach(function(x){x.classList.remove('glow');});
+  c.classList.add('glow');
+  $('#partInfo').innerHTML=PART_INFO[c.getAttribute('data-part')];});});
+
+(function(){var chips=$('#numChips');
+  [6,8,11,17,20].forEach(function(z){var el=elByZ(z);
+    var b=document.createElement('button');b.className='chip';b.textContent=el.sym;
+    b.addEventListener('click',function(){Sound.play('click');
+      $('#numNotation').innerHTML='<sup>'+el.mass+'</sup><sub>'+el.z+'</sub>'+el.sym;
+      $('#numKv').innerHTML='<div class="kv"><span>Nomor Atom (Z)</span><b>'+el.z+'</b></div>'+
+        '<div class="kv"><span>Nomor Massa (A)</span><b>'+el.mass+'</b></div>'+
+        '<div class="kv"><span>Neutron (A − Z)</span><b>'+(el.mass-el.z)+'</b></div>'+
+        '<div class="kv"><span>Elektron (netral)</span><b>'+el.z+'</b></div>';});
+    chips.appendChild(b);});
+  if(chips.children[0])chips.children[0].click();})();
+
+function calcUpdate(){
+  var Z=clamp(parseInt($('#calcZ').value,10)||0,0,99);
+  var A=clamp(parseInt($('#calcA').value,10)||0,0,199);
+  var q=clamp(parseInt($('#calcQ').value,10)||0,-9,9);
+  $('#calcWarn').textContent=(A<Z)?'⚠ Nomor massa (A) tidak boleh lebih kecil dari nomor atom (Z)!':'';
+  var p=Z,n=Math.max(0,A-Z),e=Math.max(0,Z-q);
+  $('#calcP').textContent=p;$('#calcN').textContent=n;$('#calcE').textContent=e;
+  var el=elByZ(Z);
+  $('#calcNotation').innerHTML='<sup>'+A+'</sup><sub>'+Z+'</sub>'+(el?el.sym:'X')+'<sup>'+(q!==0?fmtCharge(q):'')+'</sup>';}
+['calcZ','calcA','calcQ'].forEach(function(id){$('#'+id).addEventListener('input',calcUpdate);});
+$$('.calc-ex').forEach(function(b){b.addEventListener('click',function(){Sound.play('click');
+  $('#calcZ').value=b.getAttribute('data-z');
+  $('#calcA').value=b.getAttribute('data-a');
+  $('#calcQ').value=b.getAttribute('data-q');calcUpdate();});});
+calcUpdate();
+
+/* ===== SIMULASI ===== */
+(function(){var s=$('#selElement');
+  var o0=document.createElement('option');o0.value='';o0.textContent='— Susun manual dari mangkok —';s.appendChild(o0);
+  ELEMENTS.forEach(function(el){var o=document.createElement('option');o.value=el.z;o.textContent=el.z+'. '+el.sym+' — '+el.name;s.appendChild(o);});
+  s.addEventListener('change',function(){if(s.value)selectElement(+s.value);Sound.play('click');});})();
+(function(){var pt=$('#ptable');
+  ELEMENTS.forEach(function(el){var b=document.createElement('button');
+    b.className='pt-cell'+(el.group===0?' fblock':'');b.textContent=el.sym;
+    var pos=ptPos(el.z);b.style.gridColumn=pos.c;b.style.gridRow=pos.r;b.setAttribute('data-z',el.z);
+    b.title=el.name+' ('+el.z+') · A='+el.mass;
+    b.addEventListener('click',function(){selectElement(el.z);Sound.play('click');});
+    pt.appendChild(b);});})();
+(function(){var qc=$('#quickChips');
+  [1,6,7,8,11,17,26,79].forEach(function(z){var el=elByZ(z);
+    var b=document.createElement('button');b.className='chip';b.textContent=el.sym;
+    b.addEventListener('click',function(){selectElement(z);Sound.play('click');});
+    qc.appendChild(b);});})();
+$('#searchEl').addEventListener('input',function(e){
+  var v=e.target.value.trim().toLowerCase(),box=$('#searchResults');box.innerHTML='';if(!v)return;
+  ELEMENTS.filter(function(el){return el.name.toLowerCase().indexOf(v)>=0||el.sym.toLowerCase().indexOf(v)>=0||String(el.z)===v;}).slice(0,6)
+    .forEach(function(el){var b=document.createElement('button');
+      b.textContent=el.sym+' · '+el.name+' (Z='+el.z+')';
+      b.addEventListener('click',function(){selectElement(el.z);box.innerHTML='';$('#searchEl').value='';});
+      box.appendChild(b);});});
+function selectElement(z){var el=elByZ(z);if(!el)return;
+  sim.setState(el.z,el.mass-el.z,el.z);sim.flash=1;refreshSimUI();}
+function refreshSimUI(){
+  var p=sim.p,n=sim.n,e=sim.e,el=elByZ(p),q=p-e;
+  $('#cntP').textContent=p;$('#cntN').textContent=n;$('#cntE').textContent=e;
+  $('#simSymbolBig').textContent=el?el.sym:((p+n+e>0)?'X':'—');
+  $('#simName').textContent=el?el.name:((p+n+e>0)?'Susunan manual':'Atom Kosong');
+  $('#selElement').value=el?String(el.z):'';
+  $('#infoName').textContent=el?el.name:'—';
+  $('#infoSym').textContent=el?el.sym:'X';
+  $('#infoZ').textContent=p||'—';
+  $('#infoGroup').textContent=el?golonganLabel(el):'—';
+  $('#infoPeriod').textContent=el?el.period:'—';
+  var sh=sim.shells.filter(function(x){return x>0;});
+  $('#infoConf').textContent=e?sh.join(' · '):'—';
+  $('#ntA').textContent=p+n;$('#ntZ').textContent=p;
+  var nq=$('#ntQ');nq.textContent=fmtCharge(q);
+  nq.className=q>0?'':(q<0?'neg':'zero');
+  $('#ntX').textContent=el?el.sym:'X';
+  $('#chargeVal').textContent=fmtCharge(q);
+  var badge=$('#chargeBadge');
+  if(p===0&&e===0){badge.className='badge netral';badge.textContent='· KOSONG ·';}
+  else if(q===0){badge.className='badge netral';badge.textContent='⚛ ATOM NETRAL';}
+  else if(q>0){badge.className='badge kation';badge.textContent='⚡ KATION';}
+  else{badge.className='badge anion';badge.textContent='⚡ ANION';}
+  $$('.pt-cell').forEach(function(c){c.classList.toggle('sel',+c.getAttribute('data-z')===p&&p>0);});}
+
+var LIM={p:118,n:180,e:118};
+function addPart(t){if(sim[t]>=LIM[t])return;sim[t]++;sim.rebuild();sim.flash=1;refreshSimUI();Sound.play('click');}
+function remPart(t){if(sim[t]<=0)return;sim[t]--;sim.rebuild();refreshSimUI();Sound.play('click');}
+document.addEventListener('click',function(e){
+  if(!(e.target instanceof Element))return;
+  var a=e.target.closest('[data-add]');if(a){addPart(a.getAttribute('data-add'));return;}
+  var r=e.target.closest('[data-rem]');if(r){remPart(r.getAttribute('data-rem'));}});
+
+[['chkName','name'],['chkCharge','charge'],['chkShells','shells'],['chkLP','labelP'],['chkLN','labelN'],['chkLE','labelE'],['chkAnim','animate']]
+  .forEach(function(pair){$('#'+pair[0]).addEventListener('change',function(e){sim.opt[pair[1]]=e.target.checked;});});
+$('#speedSlider').addEventListener('input',function(e){var v=+e.target.value;sim.opt.speed=v;
+  $('#speedVal').textContent=v.toFixed(1)+'× · '+(v<0.8?'Lambat':(v<1.6?'Sedang':'Cepat'));});
+$('#btnPlay').addEventListener('click',function(e){Sound.play('click');sim.running=!sim.running;
+  e.currentTarget.textContent=sim.running?'⏸ Jeda':'▶ Mulai';});
+$('#btnReset').addEventListener('click',function(){Sound.play('click');
+  sim.setState(0,0,0);sim.flash=1;
+  $('#speedSlider').value=1;sim.opt.speed=1;$('#speedVal').textContent='1.0× · Sedang';
+  sim.running=true;$('#btnPlay').textContent='⏸ Jeda';refreshSimUI();});
+refreshSimUI();
+
+/* ===== KUIS ===== */
+var MC_BANK=[
+ {q:'Partikel penyusun atom yang bermuatan positif adalah...',o:['Elektron','Proton','Neutron','Nukleon'],a:1,x:'Proton bermuatan positif dan berada di dalam inti atom.'},
+ {q:'Partikel yang bermuatan negatif adalah...',o:['Proton','Neutron','Elektron','Foton'],a:2,x:'Elektron bermuatan negatif dan bergerak mengelilingi inti.'},
+ {q:'Neutron memiliki muatan...',o:['Positif','Negatif','Netral','Dua kali proton'],a:2,x:'Neutron bersifat netral (muatan 0), berada di inti atom.'},
+ {q:'Tokoh yang mengemukakan model atom "roti kismis" adalah...',o:['Dalton','Thomson','Rutherford','Bohr'],a:1,x:'Thomson menggambarkan atom sebagai bola positif dengan elektron tersebar seperti kismis.'},
+ {q:'Percobaan lempeng emas yang menemukan inti atom dilakukan oleh...',o:['Dalton','Bohr','Rutherford','Thomson'],a:2,x:'Rutherford menemukan inti atom melalui hamburan sinar alfa pada lempeng emas.'},
+ {q:'Menurut Niels Bohr, elektron bergerak...',o:['Acak di dalam inti','Pada lintasan/kulit tertentu dengan energi tetap','Menempel pada inti','Tidak pernah bergerak'],a:1,x:'Bohr: elektron beredar pada kulit tertentu dengan tingkat energi tetap.'},
+ {q:'Nomor atom (Z) suatu unsur menunjukkan jumlah...',o:['Neutron','Proton','Elektron + neutron','Massa atom'],a:1,x:'Z = jumlah proton (sama dengan elektron pada atom netral).'},
+ {q:'Nomor massa (A) sama dengan...',o:['Proton + elektron','Proton + neutron','Elektron + neutron','Jumlah kulit'],a:1,x:'A = jumlah proton + neutron.'},
+ {q:'Atom yang kehilangan satu elektron menjadi...',o:['Anion','Kation','Isotop','Netral'],a:1,x:'Kehilangan elektron → muatan positif → kation.'},
+ {q:'Atom ²³₁₁Na memiliki jumlah neutron sebanyak...',o:['11','12','23','34'],a:1,x:'n = A − Z = 23 − 11 = 12.'},
+ {q:'Kulit L dapat menampung maksimal elektron sebanyak...',o:['2','8','18','32'],a:1,x:'Kapasitas kulit: K=2, L=8, M=18, N=32.'},
+ {q:'Massa atom terpusat di...',o:['Kulit elektron','Inti atom','Lintasan terluar','Awan elektron'],a:1,x:'Proton + neutron di inti menyumbang hampir seluruh massa atom.'}];
+var quiz={list:[],i:0,correct:0,wrong:0,playing:false,answered:false};
+$('#btnStartQuiz').addEventListener('click',function(){Sound.play('click');startQuiz();});
+$('#btnRetry').addEventListener('click',function(){Sound.play('click');startQuiz();});
+$('#btnHome2').addEventListener('click',function(){showPanel('beranda');});
+$('#btnNext').addEventListener('click',function(){Sound.play('click');nextQ();});
+function startQuiz(){
+  quiz.list=buildQuestions();quiz.i=0;quiz.correct=0;quiz.wrong=0;quiz.playing=true;quiz.answered=false;
+  $('#quizStart').style.display='none';$('#quizResult').style.display='none';$('#quizPlay').style.display='block';
+  renderQ();}
+function buildQuestions(){
+  var small=ELEMENTS.slice(0,20);
+  var mc=shuffle(MC_BANK.slice()).slice(0,4).map(function(q){return{type:'mc',data:q};});
+  var els=shuffle(small.slice());
+  var calc=els.slice(0,3).map(function(el){return{type:'calc',data:el};});
+  var subs=shuffle(['element','mass','ion','neutral']).slice(0,3);
+  var sims=subs.map(function(st,i){return{type:'sim',sub:st,data:els[3+i]};});
+  return shuffle(mc.concat(calc).concat(sims));}
+function updateStats(){
+  $('#qNum').textContent=(quiz.i+1)+'/10';
+  $('#qScore').textContent=quiz.correct*10;
+  $('#qCorrect').textContent=quiz.correct;
+  $('#qWrong').textContent=quiz.wrong;
+  $('#qProgress').style.width=(quiz.i/10*100)+'%';}
+function simExplain(sub,S){
+  var el=elByZ(S.p);
+  if(sub==='element')return 'Jumlah proton = nomor atom = '+S.p+' → unsur '+(el?el.name+' ('+el.sym+')':'tidak dikenal')+'.';
+  if(sub==='mass')return 'Nomor massa A = proton + neutron = '+S.p+' + '+S.n+' = '+(S.p+S.n)+'.';
+  if(sub==='ion'){var d=S.p-S.e;return 'Muatan = p − e = '+S.p+' − '+S.e+' = '+fmtCharge(d)+' → '+(d===0?'Atom Netral':(d>0?'Kation':'Anion'))+'.';}
+  return 'Atom netral membutuhkan jumlah elektron = jumlah proton = '+S.p+'.';}
+function renderQ(){
+  quiz.answered=false;$('#btnNext').style.display='none';updateStats();
+  if(quizSim){quizSim.stop();quizSim=null;}
+  var q=quiz.list[quiz.i],body=$('#quizBody');
+  if(q.type==='mc'){
+    var opts=shuffle(q.data.o.map(function(t,i){return{t:t,i:i};}));
+    var html='<div class="q-text">'+q.data.q+'</div><div class="opt-list">';
+    opts.forEach(function(o){html+='<button class="opt" data-i="'+o.i+'">'+String.fromCharCode(65+o.i)+'. '+o.t+'</button>';});
+    html+='</div><div class="explain" style="display:none"></div>';
+    body.innerHTML=html;
+    body.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){
+      if(quiz.answered)return;quiz.answered=true;
+      var ok=(+b.getAttribute('data-i'))===q.data.a;
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok){var c=body.querySelector('.opt[data-i="'+q.data.a+'"]');if(c)c.classList.add('correct');}
+      finishAnswer(ok,q.data.x);});});
+    return;}
+  if(q.type==='calc'){
+    var el=q.data;
+    body.innerHTML='<div class="q-text">Atom memiliki <b>Z = '+el.z+'</b> dan <b>A = '+el.mass+'</b> (netral). Tentukan jumlah proton, neutron, dan elektron!</div>'+
+      '<div class="answer-row"><span>Proton <input type="number" id="cP" inputmode="numeric"></span>'+
+      '<span>Neutron <input type="number" id="cN" inputmode="numeric"></span>'+
+      '<span>Elektron <input type="number" id="cE" inputmode="numeric"></span></div>'+
+      '<div class="q-ctrl"><button class="btn primary" id="cCheck">✔ Periksa</button></div>'+
+      '<div class="explain" style="display:none"></div>';
+    $('#cCheck').addEventListener('click',function(){
+      if(quiz.answered)return;quiz.answered=true;
+      var ok=((+$('#cP').value)===el.z)&&((+$('#cN').value)===(el.mass-el.z))&&((+$('#cE').value)===el.z);
+      finishAnswer(ok,'p = Z = '+el.z+'; n = A − Z = '+(el.mass-el.z)+'; e = p = '+el.z+'. Unsur: '+el.name+' ('+el.sym+').');});
+    return;}
+  var el=q.data;
+  var S={p:el.z,n:el.mass-el.z,e:el.z};
+  if(q.sub==='ion'||q.sub==='neutral'){var qv=shuffle([-3,-2,-1,1,2,3])[0];S.e=clamp(S.p-qv,0,40);}
+  body.innerHTML='<div class="q-text" id="qSimText"></div>'+
+    '<canvas id="quizCanvas"></canvas>'+
+    '<div class="q-ctrl" id="qNeutral" style="display:none">'+
+    '<button class="btn small" id="qEm">−</button><span class="e-count" id="qEc">'+S.e+'</span><button class="btn small" id="qEp">+</button>'+
+    '<span style="color:var(--muted);font-size:12px">elektron</span></div>'+
+    '<div class="opt-list" id="qOpts"></div>'+
+    '<div class="answer-row" id="qInput" style="display:none"><input type="number" id="qNumIn" inputmode="numeric" placeholder="Jawaban..."><button class="btn primary" id="qNumBtn">✔ Periksa</button></div>'+
+    '<div class="explain" style="display:none"></div>';
+  quizSim=new AtomRenderer($('#quizCanvas'));
+  quizSim.setState(S.p,S.n,S.e);quizSim.opt.charge=false;quizSim.opt.name=false;quizSim.start();
+  var optsBox=$('#qOpts');
+  function setOpts(arr,getVal){
+    var html='';arr.forEach(function(o){html+='<button class="opt" data-v="'+o.v+'">'+o.t+'</button>';});
+    optsBox.innerHTML=html;
+    optsBox.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){
+      if(quiz.answered)return;quiz.answered=true;
+      var ok=getVal(b.getAttribute('data-v'))===true;
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok){for(var i=0;i<arr.length;i++){if(arr[i].correct){var cb=optsBox.querySelector('.opt[data-v="'+arr[i].v+'"]');if(cb)cb.classList.add('correct');break;}}}
+      finishAnswer(ok,simExplain(q.sub,S));});});}
+  if(q.sub==='element'){
+    $('#qSimText').innerHTML='Atom (<b>'+S.p+' p, '+S.n+' n, '+S.e+' e</b>) termasuk unsur apa?';
+    var wrong=shuffle(ELEMENTS.slice(0,20).filter(function(x){return x.z!==S.p;})).slice(0,3)
+      .map(function(x){return{t:x.sym,v:x.z,correct:false};});
+    setOpts(shuffle(wrong.concat([{t:el.sym,v:el.z,correct:true}])),function(v){return +v===S.p;});}
+  else if(q.sub==='mass'){
+    $('#qSimText').innerHTML='Berapakah <b>nomor massa</b> atom tersebut?';
+    $('#qOpts').style.display='none';$('#qInput').style.display='flex';
+    $('#qNumBtn').addEventListener('click',function(){
+      if(quiz.answered)return;quiz.answered=true;
+      finishAnswer((+$('#qNumIn').value)===(S.p+S.n),simExplain('mass',S));});}
+  else if(q.sub==='ion'){
+    var status=S.p>S.e?'kation':(S.p<S.e?'anion':'netral');
+    $('#qSimText').innerHTML='Atom <b>'+S.p+' p, '+S.e+' e</b> termasuk?';
+    setOpts([{t:'⚛ Netral',v:'netral',correct:status==='netral'},
+             {t:'⚡ Kation',v:'kation',correct:status==='kation'},
+             {t:'⚡ Anion',v:'anion',correct:status==='anion'}],
+      function(v){return v===status;});}
+  else{
+    $('#qSimText').innerHTML='Atom <b>'+S.p+' p, '+S.e+' e</b>. Gunakan tombol <b>+/−</b> agar atom menjadi <b>netral</b>!';
+    $('#qOpts').style.display='none';$('#qNeutral').style.display='flex';
+    var ce=S.e;
+    var upd=function(){ce=clamp(ce,0,40);quizSim.setState(S.p,S.n,ce);$('#qEc').textContent=ce;};
+    $('#qEp').addEventListener('click',function(){if(!quiz.answered){ce++;upd();Sound.play('click');}});
+    $('#qEm').addEventListener('click',function(){if(!quiz.answered){ce--;upd();Sound.play('click');}});
+    var btn=document.createElement('button');btn.className='btn primary';btn.textContent='✔ Periksa';
+    $('#qNeutral').appendChild(btn);
+    btn.addEventListener('click',function(){
+      if(quiz.answered)return;quiz.answered=true;
+      S.e=ce;finishAnswer(ce===S.p,simExplain('neutral',S));});}}
+function finishAnswer(ok,explain){
+  if(ok){quiz.correct++;Sound.play('correct');}else{quiz.wrong++;Sound.play('wrong');}
+  updateStats();
+  var ex=document.querySelector('#quizBody .explain');
+  if(ex){ex.style.display='block';ex.innerHTML=(ok?'✅ <b>Benar!</b> ':'❌ <b>Salah.</b> ')+(explain||'');}
+  var nb=$('#btnNext');nb.style.display='inline-block';
+  nb.textContent=(quiz.i===quiz.list.length-1)?'🏁 Lihat Hasil':'Soal Berikutnya →';}
+function nextQ(){if(quiz.i<quiz.list.length-1){quiz.i++;renderQ();}else finishQuiz();}
+function finishQuiz(){
+  quiz.playing=false;if(quizSim)quizSim.stop();
+  $('#quizPlay').style.display='none';$('#quizResult').style.display='block';
+  var nilai=quiz.correct*10;
+  $('#resCat').textContent='Kategori: '+(nilai>=90?'🌟 Sangat Baik':(nilai>=75?'🎉 Baik':(nilai>=60?'📖 Cukup':'📚 Perlu Belajar Lagi')));
+  $('#resInfo').innerHTML='Benar: <b>'+quiz.correct+'</b> · Salah: <b>'+quiz.wrong+'</b> · Total: <b>10</b>';
+  var cur=0;var step=Math.max(1,Math.round(nilai/40));
+  var iv=setInterval(function(){cur=Math.min(nilai,cur+step);$('#resScore').textContent=cur;
+    if(cur>=nilai){clearInterval(iv);if(nilai>=75)Sound.play('correct');}},30);}
+
+/* ===== BOOT ===== */
+var booted=false;
+function boot(){if(booted)return;booted=true;
+  if(currentPanel==='beranda')homeSim.start();
+  resizeAll();}
+if(document.readyState==='complete')setTimeout(boot,800);
+else window.addEventListener('load',function(){setTimeout(boot,800);});
+setTimeout(boot,4000);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)stopRenderers();
+  else{if(currentPanel==='beranda')homeSim.start();
+    if(currentPanel==='simulasi')sim.start();
+    if(currentPanel==='kuis'&&quiz.playing&&quizSim)quizSim.start();
+    resizeAll();}});
+</script>
+</body>
+</html>

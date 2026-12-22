@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#150d06">
+<title>Laboratorium Pengenalan Alat Kimia — MatokaLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Spectral:ital,wght@0,300;0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150d06;--panel:#221408;--panel2:#1b1008;
+  --gold:#d4af37;--gold2:#e8c96a;--gold3:#f6e2a0;--bronze:#a9793a;
+  --ink:#f3e7c9;--muted:#c8ae7d;--red:#e2543e;--orange:#ff8c4a;
+  --blue:#6ab7ff;--yellow:#f2d24b;--green:#7ed491;--bad:#ff7b6b;
+  --disp:'Cinzel',Georgia,serif;--body:'Spectral',Georgia,serif;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{width:100%;max-width:100%;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-x:clip;display:flex;flex-direction:column;padding-left:var(--safe-left);padding-right:var(--safe-right);font-family:var(--body);color:var(--ink);background:radial-gradient(1000px 580px at 76% -8%,rgba(255,177,78,.12),transparent 60%),radial-gradient(800px 500px at 3% 80%,rgba(212,175,55,.075),transparent 62%),linear-gradient(180deg,#1b1008 0%,#150d06 48%,#0b0603 100%)}
+button,input,select{font:inherit}button{color:inherit;cursor:pointer;border:0;background:none}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#bgFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1;width:100%;max-width:100vw}
+:fullscreen{--safe-top:0px;--safe-bot:0px;--safe-left:0px;--safe-right:0px}
+:fullscreen body{padding:0}
+/* LOADING */
+#loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;background:radial-gradient(ellipse at center,#34200d 0%,#150d06 52%,#080502 100%);transition:opacity .9s ease,visibility .9s ease}
+#loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loadDust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.loadDust i{position:absolute;bottom:-12px;width:3px;height:3px;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px var(--gold2);animation:rise 4s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0) scale(.3);opacity:0}12%{opacity:.8}88%{opacity:.7}100%{transform:translateY(-105vh) scale(1.6);opacity:0}}
+.loadFlask{width:clamp(100px,25vw,150px);height:clamp(120px,29vw,175px);position:relative;filter:drop-shadow(0 0 20px rgba(232,201,106,.35));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.loadBrand{font-family:var(--disp);font-weight:900;letter-spacing:clamp(4px,1vw,10px);font-size:clamp(25px,7vw,46px);background:linear-gradient(180deg,#fff0b4,#d4af37 55%,#8a5a20);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(212,175,55,.5));text-align:center}
+.loadTag{font-style:italic;text-transform:uppercase;letter-spacing:3px;font-size:clamp(10px,2.7vw,13px);color:var(--muted);text-align:center}
+.loadBar{width:min(280px,70vw);height:3px;border-radius:99px;overflow:hidden;background:rgba(212,175,55,.16);margin-top:8px}
+.loadBar b{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold2),#fff0b4,var(--gold2));box-shadow:0 0 14px var(--gold2);animation:load 2.8s cubic-bezier(.3,.1,.4,1) forwards}
+@keyframes load{to{width:100%}}
+.loadPct{font:11px var(--disp);letter-spacing:3px;color:var(--gold2)}
+/* HEADER */
+header{position:sticky;top:0;z-index:80;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:calc(10px + var(--safe-top)) 15px 10px;background:rgba(20,12,5,.97);border-bottom:1px solid rgba(212,175,55,.42);box-shadow:0 7px 26px rgba(0,0,0,.55)}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;min-width:0;color:var(--gold2);font:700 clamp(12px,2.5vw,17px) var(--disp);letter-spacing:clamp(1px,.35vw,2px)}
+.brandText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandMark{width:28px;height:30px;position:relative;flex-shrink:0;filter:drop-shadow(0 0 7px rgba(232,201,106,.55));animation:markFloat 4s ease-in-out infinite}
+@keyframes markFloat{50%{transform:translateY(-3px) rotate(2deg)}}
+.iconBtn{width:39px;height:39px;border:1px solid rgba(212,175,55,.45);border-radius:50%;color:var(--gold2);font-size:16px;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
+.iconBtn:hover{box-shadow:0 0 16px rgba(212,175,55,.4);border-color:var(--gold2);color:var(--gold3)}
+nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.navBtn{min-width:0;min-height:40px;padding:8px 4px;border:1px solid transparent;border-radius:999px;color:var(--muted);font-size:12.5px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.25s}
+.navBtn:hover{color:var(--gold3);background:rgba(212,175,55,.1)}
+.navBtn.active{color:#241503;font-weight:700;background:linear-gradient(180deg,var(--gold2),#b98a2a);box-shadow:0 0 17px rgba(212,175,55,.4)}
+/* GLOBAL */
+main{flex:1;width:100%;max-width:1480px;margin:0 auto;padding:21px 17px calc(42px + var(--safe-bot))}
+.page{display:none}.page.active{display:block;animation:pageIn .5s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.pageHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.pageTitle{flex:1;min-width:0;font:700 clamp(17px,4vw,27px) var(--disp);letter-spacing:clamp(1px,.5vw,3px);color:var(--gold2);text-transform:uppercase;text-shadow:0 0 18px rgba(212,175,55,.35)}
+.pageTitle:before{content:'❖ ';color:var(--bronze)}
+.btn{min-height:40px;padding:9px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(212,175,55,.55);border-radius:10px;background:linear-gradient(180deg,#3a2712,#241507);color:var(--gold2);font-size:13px;letter-spacing:.3px;transition:.23s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,175,55,.22);border-color:var(--gold2);color:var(--gold3)}
+.btn:active{transform:scale(.97)}.btn.primary{background:linear-gradient(180deg,var(--gold2),#a97c22);color:#241503;border-color:#f0d68a;font-weight:700}.btn.small{min-height:35px;padding:6px 11px;font-size:12px}
+.ornate{position:relative;min-width:0;border:1px solid rgba(212,175,55,.43);border-radius:14px;background:linear-gradient(160deg,rgba(48,31,14,.97),rgba(24,15,7,.99));box-shadow:0 12px 38px rgba(0,0,0,.48),inset 0 0 34px rgba(212,175,55,.045)}
+.ornate:before,.ornate:after{content:'';position:absolute;width:19px;height:19px;border:2px solid var(--gold2);pointer-events:none;filter:drop-shadow(0 0 5px rgba(232,201,106,.5));z-index:3}
+.ornate:before{top:6px;left:6px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.ornate:after{right:6px;bottom:6px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.cardTitle{width:max-content;max-width:94%;margin:12px auto;padding:6px 16px;border-radius:4px;text-align:center;text-transform:uppercase;font:700 11px var(--disp);letter-spacing:2px;color:#241503;background:linear-gradient(90deg,transparent,var(--gold2) 12%,var(--gold) 50%,var(--gold2) 88%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.muted{color:var(--muted)}.gold{color:var(--gold2)}.smallText{font-size:12px;line-height:1.6;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}select,input[type=number],input[type=text]{width:100%;max-width:100%;padding:10px 12px;border-radius:9px;background:#170e06;border:1px solid rgba(212,175,55,.5);color:var(--ink);outline:none;font-size:14px}select:focus,input:focus{border-color:var(--gold2);box-shadow:0 0 10px rgba(212,175,55,.25)}
+label.fieldLabel{display:block;font-size:11px;letter-spacing:1px;color:var(--muted);margin:11px 0 5px;text-transform:uppercase}
+/* HOME */
+.hero{text-align:center;padding:11px 0 4px}.eyebrow{font:600 10px var(--disp);letter-spacing:4px;text-transform:uppercase;color:var(--bronze)}
+.hero h1{margin-top:7px;font:900 clamp(22px,6vw,57px) var(--disp);letter-spacing:clamp(2px,1vw,6px);line-height:1.18;background:linear-gradient(180deg,#fff0b4,#d4af37 55%,#8a5a20);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 15px rgba(212,175,55,.35));animation:titleGlow 3.3s ease-in-out infinite}
+@keyframes titleGlow{50%{filter:drop-shadow(0 4px 28px rgba(232,201,106,.65))}}
+.hero p{max-width:720px;margin:10px auto 0;padding:0 8px;font-style:italic;font-size:clamp(12px,3vw,16px);color:var(--muted);line-height:1.55}
+.heroScene{width:100%;height:clamp(210px,37vw,380px);display:block;margin:8px auto 0;filter:drop-shadow(0 15px 30px rgba(0,0,0,.35))}
+.heroCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin-top:17px}
+.heroCard{position:relative;overflow:hidden;min-width:0;padding:21px 15px;text-align:center;border:1px solid rgba(212,175,55,.4);border-radius:16px;background:linear-gradient(165deg,rgba(52,34,15,.94),rgba(26,16,7,.97));cursor:pointer;transition:.3s}
+.heroCard:after{content:'';position:absolute;top:-60%;left:-35%;width:38%;height:200%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(246,226,160,.15),transparent);transition:left .7s}
+.heroCard:hover:after{left:120%}.heroCard:hover{transform:translateY(-4px);border-color:var(--gold2);box-shadow:0 14px 35px rgba(0,0,0,.55),0 0 25px rgba(212,175,55,.22)}
+.heroIcon{display:block;font-size:34px;margin-bottom:8px;filter:drop-shadow(0 0 9px rgba(232,201,106,.3))}.heroCard h3{font:700 13px var(--disp);letter-spacing:1.5px;color:var(--gold2)}.heroCard p{margin-top:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.homeNote{margin-top:17px;padding:13px 16px;border:1px dashed rgba(212,175,55,.35);border-radius:11px;background:rgba(212,175,55,.045);display:flex;gap:12px;align-items:center}.homeNote b{color:var(--gold2);font:700 11px var(--disp);letter-spacing:1px;white-space:nowrap}.homeNote span{font-size:12.5px;color:var(--muted);line-height:1.5}
+/* MATERI */
+.materialLayout{display:grid;grid-template-columns:minmax(0,235px) minmax(0,1fr);gap:15px;align-items:stretch}
+.materialNav{padding:13px;display:flex;flex-direction:column;gap:7px}
+.mTab{padding:11px 12px;text-align:left;border:1px solid rgba(212,175,55,.28);border-radius:9px;background:rgba(23,14,6,.62);color:var(--muted);font-size:13px;line-height:1.3;transition:.25s}
+.mTab:hover{border-color:var(--gold2);color:var(--gold3);transform:translateX(3px)}.mTab.active{background:linear-gradient(180deg,var(--gold2),#a97c22);color:#241503;font-weight:700;box-shadow:0 0 13px rgba(212,175,55,.32)}
+.materialContent{padding:18px;min-width:0;min-height:360px;overflow:hidden}.mSection{display:none;animation:pageIn .35s ease}.mSection.active{display:block}.mSection h2{font:700 clamp(16px,3vw,21px) var(--disp);color:var(--gold2);letter-spacing:1px;margin:2px 0 11px}.mSection p{font-size:14px;line-height:1.72;color:#e6d5ae;margin:7px 0}.mSection ul{padding-left:21px;margin:9px 0;color:#e6d5ae;font-size:13.5px;line-height:1.8}.mSection li::marker{color:var(--gold2)}
+.infoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:11px;margin-top:15px}.infoTile{padding:14px;border:1px solid rgba(212,175,55,.3);border-radius:12px;background:linear-gradient(160deg,#2c1c0c,#190f06)}.infoTile b{display:block;color:var(--gold2);font:700 11px var(--disp);letter-spacing:1px;margin-bottom:6px}.infoTile p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.hazardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-top:14px}.hazard{padding:12px 7px;text-align:center;border:1px solid rgba(212,175,55,.28);border-radius:11px;background:rgba(20,12,5,.55);cursor:pointer;transition:.23s}.hazard:hover,.hazard.active{border-color:var(--gold2);box-shadow:0 0 16px rgba(212,175,55,.2);transform:translateY(-2px)}.hazardIcon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 7px;border:2px solid #e8c96a;transform:rotate(45deg);border-radius:5px;background:rgba(232,201,106,.08);color:#f6e2a0;font-size:24px}.hazardIcon span{transform:rotate(-45deg)}.hazard b{display:block;font:700 10px var(--disp);color:var(--gold2);letter-spacing:.6px}.hazardInfo{margin-top:12px;padding:13px 15px;min-height:66px;border-left:3px solid var(--gold);background:rgba(212,175,55,.07);border-radius:0 9px 9px 0;color:#e6d5ae;font-size:13px;line-height:1.6}
+.ppeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:13px}.ppe{padding:13px 9px;border:1px solid rgba(212,175,55,.32);border-radius:11px;background:rgba(20,12,5,.5);text-align:center;cursor:pointer;transition:.25s}.ppe .ppeIcon{font-size:28px;display:block;margin-bottom:6px}.ppe b{font:700 10px var(--disp);letter-spacing:.5px;color:var(--gold2)}.ppe small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.ppe.checked{border-color:var(--green);box-shadow:0 0 15px rgba(126,212,145,.18);background:rgba(126,212,145,.07)}.ppe.checked b{color:#b8f0c7}.ppeStatus{margin-top:12px;color:var(--muted);font-size:12px;text-align:center}
+/* LABORATORY */
+.labIntro{display:flex;gap:11px;align-items:center;padding:12px 15px;margin-bottom:14px;border:1px dashed rgba(212,175,55,.33);border-radius:11px;background:rgba(212,175,55,.045)}.labIntro b{font:700 11px var(--disp);letter-spacing:1px;color:var(--gold2);white-space:nowrap}.labIntro span{font-size:12px;color:var(--muted);line-height:1.5}
+.labGrid{display:grid;grid-template-columns:minmax(0,245px) minmax(0,1fr) minmax(0,255px);gap:13px;align-items:start}.labCol{display:flex;flex-direction:column;gap:12px;min-width:0}.toolShelf{padding:0 10px 12px}.toolList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.toolBtn{min-width:0;min-height:91px;padding:8px 5px 9px;border:1px solid rgba(212,175,55,.28);border-radius:10px;background:linear-gradient(160deg,#30200f,#190f06);color:var(--muted);transition:.22s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.toolBtn:hover{border-color:var(--gold2);transform:translateY(-2px);box-shadow:0 6px 17px rgba(0,0,0,.4)}.toolBtn.active{border-color:var(--gold2);background:linear-gradient(160deg,#60451b,#261706);box-shadow:0 0 16px rgba(212,175,55,.28);color:var(--gold3)}.toolMini{width:42px;height:43px;display:block;filter:drop-shadow(0 0 5px rgba(232,201,106,.2))}.toolBtn b{font:700 9px var(--disp);letter-spacing:.4px;text-align:center;line-height:1.25}.toolBtn small{font-size:9px;color:var(--bronze)}
+.filterRow{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}.filterChip{padding:5px 9px;border:1px solid rgba(212,175,55,.25);border-radius:99px;color:var(--muted);font-size:10px}.filterChip.active{background:var(--gold2);color:#241503;border-color:var(--gold2);font-weight:700}
+.stageCard{padding:10px;overflow:hidden}.stageTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 10px}.stageTop b{font:700 11px var(--disp);letter-spacing:1px;color:var(--gold2)}.stageTop span{font-size:10px;color:var(--muted)}
+.stageScene{position:relative;min-height:375px;overflow:hidden;border:1px solid rgba(212,175,55,.22);border-radius:10px;background:radial-gradient(ellipse at 50% 55%,rgba(255,177,80,.12),transparent 50%),linear-gradient(180deg,#171009,#0c0805 82%)}
+.stageScene:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(212,175,55,.025) 80px),linear-gradient(180deg,transparent 70%,rgba(0,0,0,.4));pointer-events:none}
+.stageScene:after{content:'';position:absolute;left:0;right:0;bottom:0;height:25%;background:linear-gradient(180deg,rgba(92,57,22,.12),rgba(38,22,9,.85));border-top:1px solid rgba(212,175,55,.22);pointer-events:none}
+.stageHalo{position:absolute;width:270px;height:270px;left:50%;top:46%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.13),rgba(106,183,255,.04) 45%,transparent 70%);filter:blur(5px)}
+.stageOrbits{position:absolute;width:260px;height:120px;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-15deg);border:1px solid rgba(212,175,55,.13);border-radius:50%;box-shadow:0 0 17px rgba(212,175,55,.06)}
+#apparatus{position:absolute;inset:12px 10px 38px;width:calc(100% - 20px);height:calc(100% - 50px);z-index:2;overflow:visible;filter:drop-shadow(0 16px 12px rgba(0,0,0,.42))}
+.stageCaption{position:absolute;z-index:4;left:10px;right:10px;bottom:9px;text-align:center;color:var(--muted);font:italic 11px var(--body);text-shadow:0 2px 6px #000}
+.stageDust{position:absolute;inset:0;z-index:1;pointer-events:none}.stageDust i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold2);opacity:.45;animation:drift 6s ease-in-out infinite}@keyframes drift{50%{transform:translate(12px,-17px);opacity:.9}}
+.simControls{padding:0 13px 14px}.controlRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;color:var(--muted);font-size:12px}.controlRow strong{font:700 15px var(--disp);color:var(--gold3)}.colorChoices{display:flex;gap:8px;margin-top:8px}.liquidColor{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.3);box-shadow:inset 0 0 6px rgba(255,255,255,.3),0 0 7px rgba(0,0,0,.3);cursor:pointer}.liquidColor.active{outline:2px solid var(--gold2);outline-offset:3px}.checkLine{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin-top:12px}.checkLine input{accent-color:var(--gold)}
+.toolFacts{padding:0 13px 13px}.toolFacts h3{font:700 14px var(--disp);color:var(--gold2);text-align:center;letter-spacing:.6px;margin:2px 0 7px}.toolFacts p{font-size:12.5px;color:#e2d0a7;line-height:1.55}.factLine{padding:7px 0;border-bottom:1px dashed rgba(212,175,55,.2);display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.factLine b{color:var(--gold2);text-align:right}.tipBox{margin-top:10px;padding:10px;border-radius:9px;background:rgba(212,175,55,.07);border-left:2px solid var(--gold);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.observation{margin-top:14px;padding:0 12px 12px}.obsHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.obsTableWrap{overflow-x:auto;margin-top:8px}table{width:100%;border-collapse:collapse;min-width:410px;font-size:11px}th{padding:9px 7px;background:linear-gradient(180deg,var(--gold2),#bd912f);color:#241503;font:700 9px var(--disp);letter-spacing:.7px}td{padding:8px 7px;text-align:center;border:1px solid rgba(212,175,55,.22);color:#ead9b0}tbody tr:nth-child(even){background:rgba(212,175,55,.05)}.emptyObs{padding:14px;text-align:center;color:var(--muted);font-size:11px}
+.challenge{margin-top:14px;padding:0 13px 14px}.challengePrompt{padding:10px 12px;border-radius:9px;background:rgba(212,175,55,.07);border-left:3px solid var(--gold);color:#ead9b0;font-size:12.5px;line-height:1.55;margin:10px 0}.answerChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.answerChoice{padding:9px 8px;border:1px solid rgba(212,175,55,.35);border-radius:9px;background:rgba(20,12,5,.7);color:var(--muted);font-size:11px;text-align:center;transition:.2s}.answerChoice:hover{border-color:var(--gold2);color:var(--gold3)}.answerChoice.correct{border-color:var(--green);background:rgba(126,212,145,.12);color:#c9f2d3}.answerChoice.wrong{border-color:var(--bad);background:rgba(255,123,107,.1);color:#ffd3cc}.challengeFeedback{min-height:24px;margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5}
+/* QUIZ */
+.quizWrap{max-width:880px;margin:0 auto}.quizStats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}.statPill{padding:6px 11px;border:1px solid rgba(212,175,55,.35);border-radius:99px;background:rgba(212,175,55,.07);color:var(--gold2);font-size:11px}.statPill b{color:var(--gold3)}.quizProgress{height:9px;border-radius:99px;background:#170e06;border:1px solid rgba(212,175,55,.35);overflow:hidden;margin:9px 0 16px}.quizProgress b{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5a20,var(--gold2));box-shadow:0 0 12px rgba(232,201,106,.5);transition:width .4s}.quizCard{padding:20px}.quizStart{text-align:center;padding:33px 15px}.quizStart .bigIcon{font-size:55px;filter:drop-shadow(0 0 15px rgba(232,201,106,.35))}.quizStart h2{font:700 clamp(18px,5vw,25px) var(--disp);color:var(--gold2);letter-spacing:2px;margin:14px 0 8px}.quizStart p{max-width:550px;margin:0 auto 20px;color:var(--muted);font-size:13px;line-height:1.6}.question{font-size:15px;line-height:1.65;margin-bottom:15px;color:var(--ink)}.question b{color:var(--gold3)}.options{display:grid;gap:8px}.option{padding:12px 14px;text-align:left;border:1px solid rgba(212,175,55,.36);border-radius:10px;background:rgba(23,14,6,.68);color:var(--ink);font-size:13px;line-height:1.4;transition:.2s}.option:hover:not(:disabled){border-color:var(--gold2);background:rgba(212,175,55,.12);transform:translateX(3px)}.option.correct{border-color:var(--green);background:rgba(126,212,145,.13);color:#c9f2d3}.option.wrong{border-color:var(--bad);background:rgba(255,123,107,.12);color:#ffd3cc}.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:0 9px 9px 0;background:rgba(212,175,55,.08);font-size:12.5px;line-height:1.6;color:#e6d5ae}.quizFooter{display:flex;justify-content:flex-end;margin-top:15px}.resultBox{text-align:center;padding:28px 15px}.resultBox h2{font:700 22px var(--disp);letter-spacing:2px;color:var(--gold2)}.score{font:900 clamp(56px,16vw,84px) var(--disp);color:var(--gold3);text-shadow:0 0 30px rgba(232,201,106,.55);margin:12px 0 1px}.resultBox p{color:var(--muted);font-size:13px;line-height:1.7}
+footer{margin-top:auto;padding:18px 10px calc(22px + var(--safe-bot));text-align:center}footer:before{content:'';display:block;width:min(550px,80%);height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 10px rgba(212,175,55,.45)}footer span{font:11px var(--disp);letter-spacing:2px;color:var(--gold2)}footer b{color:var(--gold3)}
+/* SVG animation helpers */
+.bubble{animation:bubbleRise 3.5s ease-in infinite;transform-box:fill-box;transform-origin:center}@keyframes bubbleRise{0%{transform:translateY(9px);opacity:0}25%{opacity:.8}100%{transform:translateY(-27px);opacity:0}}
+.glassShine{animation:shine 5s ease-in-out infinite}@keyframes shine{50%{opacity:.9}}
+/* RESPONSIVE */
+@media(max-width:1120px){.labGrid{grid-template-columns:minmax(0,220px) minmax(0,1fr)}.labGrid>.labCol:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stageScene{min-height:340px}}
+@media(max-width:850px){.materialLayout{grid-template-columns:1fr}.materialNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mTab{text-align:center;font-size:12px;padding:10px 7px}.materialContent{min-height:0}.labGrid{grid-template-columns:1fr}.labGrid>.labCol:last-child{grid-column:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.toolList{grid-template-columns:repeat(5,minmax(0,1fr))}.toolBtn{min-height:83px}.toolMini{width:36px;height:38px}.stageScene{min-height:390px}}
+@media(max-width:620px){main{padding:14px 10px calc(30px + var(--safe-bot))}header{padding:calc(8px + var(--safe-top)) 10px 8px;gap:8px}.iconBtn{width:36px;height:36px}.heroCards{grid-template-columns:1fr}.heroCard{padding:18px 13px}.homeNote{align-items:flex-start;flex-direction:column;gap:4px}.materialNav{padding:9px;gap:6px}.materialContent{padding:13px}.labIntro{align-items:flex-start;flex-direction:column;gap:4px}.toolShelf{padding-left:8px;padding-right:8px}.toolList{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.toolBtn{min-height:78px}.toolBtn b{font-size:8px}.stageScene{min-height:330px}.labGrid>.labCol:last-child{grid-template-columns:1fr}.quizCard{padding:14px}.hazardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ppeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.brandText{font-size:10.5px;letter-spacing:.5px}.navBtn{font-size:10.5px;padding:7px 2px}.toolList{grid-template-columns:repeat(2,minmax(0,1fr))}.stageScene{min-height:290px}.hazardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pageTitle{font-size:15px}}
+@media(orientation:landscape) and (max-height:520px){header{position:static;padding:7px 10px}main{padding:12px}.heroScene{height:38vh}.stageScene{min-height:55vh}.labGrid{grid-template-columns:190px minmax(0,1fr)}.labGrid>.labCol:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.materialLayout{grid-template-columns:1fr}.materialNav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="loading" aria-label="Memuat laboratorium virtual">
+  <div class="loadDust" id="loadDust"></div>
+  <div class="loadFlask" aria-hidden="true">
+    <svg viewBox="0 0 150 175" width="100%" height="100%">
+      <defs><linearGradient id="lfGlass" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#b7dfff" stop-opacity=".12"/><stop offset=".72" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#e8c96a" stop-opacity=".45"/></linearGradient><linearGradient id="lfLiquid" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdd80"/><stop offset=".5" stop-color="#da7a24"/><stop offset="1" stop-color="#7d3210"/></linearGradient><filter id="lfGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="lfClip"><path d="M58 35h34v28l32 70q6 15-12 15H38q-18 0-12-15l32-70z"/></clipPath></defs>
+      <ellipse cx="75" cy="162" rx="50" ry="7" fill="#d4af37" opacity=".18"/>
+      <path d="M58 12h34v51l32 70q6 15-12 15H38q-18 0-12-15l32-70z" fill="url(#lfGlass)" stroke="#e8c96a" stroke-width="2.5"/>
+      <g clip-path="url(#lfClip)"><path d="M29 102q46-12 92 0v48H29z" fill="url(#lfLiquid)" filter="url(#lfGlow)"/><path d="M30 102q45-10 90 0" fill="none" stroke="#ffe8a0" stroke-width="2"/><circle cx="60" cy="126" r="4" fill="#fff0b4" opacity=".75"/><circle cx="88" cy="115" r="3" fill="#fff0b4" opacity=".7"/></g>
+      <path d="M65 17v44l-34 76q-5 12 8 12" fill="none" stroke="#fff6db" stroke-width="3" opacity=".42" stroke-linecap="round"/><path d="M55 10h40" stroke="#f6e2a0" stroke-width="4" stroke-linecap="round"/><path d="M48 88q27 7 54 0" stroke="#e8c96a" stroke-width="1" opacity=".45"/>
+      <g fill="#f6e2a0" filter="url(#lfGlow)"><circle cx="35" cy="68" r="2"/><circle cx="112" cy="51" r="2.5"/><circle cx="106" cy="116" r="2"/><circle cx="42" cy="119" r="1.8"/></g>
+    </svg>
+  </div>
+  <div class="loadBrand">matokalabs</div><div class="loadTag">Alchemy Laboratory · Chemistry</div>
+  <div class="loadBar"><b></b></div><div class="loadPct" id="loadPct">0%</div>
+</div>
+<canvas id="bgFx"></canvas>
+<header>
+  <div class="brand"><span class="brandMark"><svg viewBox="0 0 30 32" width="100%" height="100%"><path d="M10 3h10M12 3v9L5 25q-2 4 3 4h14q5 0 3-4l-7-13V3" fill="none" stroke="#e8c96a" stroke-width="1.6" stroke-linecap="round"/><path d="M8 22q7-4 14 0v5H8z" fill="#d48a30" opacity=".8"/><path d="M8 22q7-3 14 0" fill="none" stroke="#ffe8a0" stroke-width="1"/><circle cx="13" cy="23" r="1" fill="#fff0b4"/><circle cx="18" cy="25" r="1.2" fill="#fff0b4"/></svg></span><span class="brandText">MATOKALABS · KIMIA SMA</span></div>
+  <button class="iconBtn" id="soundBtn" title="Suara ON/OFF" aria-label="Suara">🔊</button><button class="iconBtn" id="fullBtn" title="Layar penuh" aria-label="Layar penuh">⛶</button>
+  <nav><button class="navBtn active" data-page="home">Beranda</button><button class="navBtn" data-page="materi">Materi</button><button class="navBtn" data-page="lab">Laboratorium</button><button class="navBtn" data-page="quiz">Kuis</button></nav>
+</header>
+<main>
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="hero"><div class="eyebrow">Virtual Chemistry Experience</div><h1>ALCHEMY LABORATORY</h1><p>Kenali dunia laboratorium kimia, jelajahi peralatan ilmiah, dan pelajari keselamatan kerja melalui pengalaman eksperimen virtual yang interaktif.</p></div>
+  <svg class="heroScene" viewBox="0 0 1200 390" role="img" aria-label="Ilustrasi laboratorium kimia fantasi dengan peralatan kaca bercahaya">
+    <defs>
+      <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#483019"/><stop offset="1" stop-color="#160d06"/></linearGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#795026"/><stop offset=".22" stop-color="#3e2814"/><stop offset="1" stop-color="#170d06"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#e7f6ff" stop-opacity=".5"/><stop offset=".2" stop-color="#9bc9df" stop-opacity=".12"/><stop offset=".7" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#e8c96a" stop-opacity=".3"/></linearGradient>
+      <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#baffbd"/><stop offset=".3" stop-color="#39bd82"/><stop offset="1" stop-color="#07513e"/></linearGradient>
+      <linearGradient id="ruby" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd2a0"/><stop offset=".35" stop-color="#e85a47"/><stop offset="1" stop-color="#6e1422"/></linearGradient>
+      <linearGradient id="sapphire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7f3ff"/><stop offset=".35" stop-color="#4ea9ef"/><stop offset="1" stop-color="#122b75"/></linearGradient>
+      <filter id="glowGold"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="glowRuby"><feGaussianBlur stdDeviation="8"/></filter>
+      <pattern id="grain" width="42" height="12" patternUnits="userSpaceOnUse"><path d="M0 4h42M8 9h18" stroke="#d4af37" stroke-opacity=".09"/></pattern>
+    </defs>
+    <path d="M45 300V98Q45 16 130 16h940q85 0 85 82v202z" fill="url(#arch)" stroke="#a9793a" stroke-opacity=".52" stroke-width="3"/>
+    <path d="M80 300V112q0-60 60-60h920q60 0 60 60v188" fill="none" stroke="#d4af37" stroke-opacity=".18" stroke-width="2"/>
+    <g opacity=".4" stroke="#d4af37" fill="none"><path d="M170 52v110m0-110l-26 27m26-27l26 27M1030 52v110m0-110l-26 27m26-27l26 27"/><path d="M240 58h720M240 72h720" stroke-opacity=".25"/></g>
+    <g fill="#c89c42" opacity=".18"><circle cx="205" cy="91" r="3"/><circle cx="995" cy="100" r="3"/><circle cx="600" cy="40" r="2"/></g>
+    <!-- rear shelves -->
+    <path d="M125 176h950v13H125zM125 247h950v13H125z" fill="#4a2b12" stroke="#a9793a" stroke-width="2"/><path d="M125 189h950v5H125zM125 260h950v5H125z" fill="#c08b39" opacity=".4"/>
+    <!-- small glass bottles left -->
+    <g transform="translate(185 116)"><path d="M17 0h25v19l12 35q3 8-7 8H12q-10 0-7-8l12-35z" fill="url(#glass)" stroke="#c9dce0" stroke-opacity=".8" stroke-width="2"/><path d="M9 42q17-5 40 0l5 17H4z" fill="url(#ruby)" opacity=".9"/><path d="M23 4v19L9 54" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="M14 0h31" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="45" r="3" fill="#ffe8a0" opacity=".8"/></g>
+    <g transform="translate(270 128) scale(.78)"><path d="M17 0h25v19l12 35q3 8-7 8H12q-10 0-7-8l12-35z" fill="url(#glass)" stroke="#c9dce0" stroke-opacity=".8" stroke-width="2"/><path d="M8 43q18-7 42 0l6 16H4z" fill="url(#sapphire)"/><path d="M23 4v19L9 54" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="M14 0h31" stroke="#d4af37" stroke-width="4"/></g>
+    <!-- right bottles -->
+    <g transform="translate(920 110) scale(.9)"><path d="M17 0h25v19l12 35q3 8-7 8H12q-10 0-7-8l12-35z" fill="url(#glass)" stroke="#c9dce0" stroke-opacity=".8" stroke-width="2"/><path d="M7 43q20-6 46 0l5 16H3z" fill="url(#emerald)"/><path d="M23 4v19L9 54" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="M14 0h31" stroke="#d4af37" stroke-width="4"/></g>
+    <g transform="translate(1000 126) scale(.7)"><path d="M17 0h25v19l12 35q3 8-7 8H12q-10 0-7-8l12-35z" fill="url(#glass)" stroke="#c9dce0" stroke-opacity=".8" stroke-width="2"/><path d="M7 43q20-6 46 0l5 16H3z" fill="url(#ruby)"/><path d="M23 4v19L9 54" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="M14 0h31" stroke="#d4af37" stroke-width="4"/></g>
+    <!-- center magical flask -->
+    <ellipse cx="600" cy="320" rx="135" ry="22" fill="#d4af37" opacity=".13" filter="url(#glowRuby)"/>
+    <g transform="translate(0 0)">
+      <path d="M555 91h90v72l72 130q13 24-18 24H501q-31 0-18-24l72-130z" fill="url(#glass)" stroke="#e8c96a" stroke-width="3"/>
+      <path d="M555 91h90M568 97v66l-78 139q-7 13 12 13h196q19 0 12-13l-78-139V97" fill="none" stroke="#fff3cc" stroke-opacity=".48" stroke-width="3"/>
+      <path d="M489 254q111-22 222 0l27 48q7 13-12 13H474q-19 0-12-13z" fill="url(#emerald)" opacity=".93"/>
+      <path d="M489 254q111-22 222 0" fill="none" stroke="#c8ffd9" stroke-width="3" opacity=".85"/>
+      <path d="M572 96v63l-67 126" fill="none" stroke="#fff" stroke-width="7" opacity=".16" stroke-linecap="round"/>
+      <path d="M574 83h52v10h-52z" fill="#9d6d29" stroke="#f6e2a0" stroke-width="2"/><path d="M580 83v-10h40v10" fill="#503216" stroke="#d4af37" stroke-width="2"/>
+      <g filter="url(#glowGold)" fill="#fff0b4"><circle cx="555" cy="265" r="4"/><circle cx="628" cy="284" r="3"/><circle cx="590" cy="297" r="2.5"/></g>
+      <g fill="none" stroke="#e5ffd9" stroke-width="2" opacity=".65"><circle class="bubble" cx="570" cy="278" r="5"/><circle class="bubble" cx="618" cy="265" r="4" style="animation-delay:1s"/><circle class="bubble" cx="600" cy="290" r="3" style="animation-delay:2s"/></g>
+    </g>
+    <!-- foreground vessels -->
+    <g transform="translate(365 210) scale(.75)"><path d="M35 0h34v48l45 75q9 17-12 17H2q-21 0-12-17l45-75z" fill="url(#glass)" stroke="#d8e9ec" stroke-width="3"/><path d="M3 108q57-15 110 0l10 17H-7z" fill="url(#ruby)"/><path d="M49 4v43L2 124" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4"/><path d="M30 0h44" stroke="#e8c96a" stroke-width="5"/></g>
+    <g transform="translate(755 228) scale(.82)"><path d="M12 0h65v18H12zM20 18h49v100q0 14-14 14H34q-14 0-14-14z" fill="url(#glass)" stroke="#d8e9ec" stroke-width="3"/><path d="M23 82q22-8 43 0v39q0 8-11 8H34q-11 0-11-8z" fill="url(#sapphire)"/><path d="M29 20v84" stroke="#fff" stroke-opacity=".4" stroke-width="4"/><path d="M13 0h63" stroke="#e8c96a" stroke-width="4"/></g>
+    <!-- table -->
+    <path d="M65 320h1070l-48 45H113z" fill="url(#wood)" stroke="#a9793a" stroke-width="2"/><path d="M113 365h1000v20H113z" fill="#160c05"/><path d="M65 320h1070l-48 45H113z" fill="url(#grain)" opacity=".9"/>
+    <path d="M85 322h1030" stroke="#e8c96a" stroke-opacity=".38" stroke-width="2"/>
+    <!-- sparkles -->
+    <g fill="#f6e2a0" filter="url(#glowGold)"><circle cx="443" cy="87" r="2"/><circle cx="720" cy="84" r="2.3"/><circle cx="842" cy="160" r="1.8"/><circle cx="330" cy="78" r="1.8"/><circle cx="865" cy="78" r="2"/><circle cx="520" cy="55" r="1.6"/></g>
+  </svg>
+  <div class="heroCards">
+    <button class="heroCard" data-goto="materi"><span class="heroIcon">📜</span><h3>MATERI PEMBELAJARAN</h3><p>Pelajari fungsi peralatan, cara membaca alat ukur, APD, dan simbol bahaya laboratorium.</p></button>
+    <button class="heroCard" data-goto="lab"><span class="heroIcon">⚗️</span><h3>LABORATORIUM VIRTUAL</h3><p>Pilih alat, amati bentuknya, ubah parameter, dan catat hasil pengamatan.</p></button>
+    <button class="heroCard" data-goto="quiz"><span class="heroIcon">✦</span><h3>UJI PEMAHAMAN</h3><p>Uji pengetahuan melalui kuis interaktif dengan pembahasan setiap jawaban.</p></button>
+  </div>
+  <div class="homeNote"><b>✧ MISI LABORATORIUM</b><span>Kenali alat sebelum menggunakannya. Setiap peralatan memiliki fungsi, batas penggunaan, dan prosedur keselamatan yang berbeda.</span></div>
+</section>
+<!-- MATERI -->
+<section class="page" id="page-materi">
+  <div class="pageHead"><h1 class="pageTitle">Materi Pembelajaran</h1><button class="btn small" data-goto="home">⌂ Beranda</button></div>
+  <div class="materialLayout">
+    <aside class="materialNav ornate">
+      <button class="mTab active" data-mat="fungsi">1. Fungsi Laboratorium</button>
+      <button class="mTab" data-mat="gelas">2. Alat-Alat Gelas</button>
+      <button class="mTab" data-mat="ukur">3. Alat Ukur</button>
+      <button class="mTab" data-mat="pendukung">4. Alat Pendukung</button>
+      <button class="mTab" data-mat="apd">5. APD Laboratorium</button>
+      <button class="mTab" data-mat="simbol">6. Simbol Bahaya</button>
+      <button class="mTab" data-mat="prosedur">7. Prosedur Keselamatan</button>
+    </aside>
+    <div class="materialContent ornate">
+      <article class="mSection active" id="mat-fungsi">
+        <h2>Laboratorium Kimia dan Fungsinya</h2>
+        <p>Laboratorium kimia merupakan tempat untuk melakukan pengamatan, pengukuran, pengujian, dan eksperimen yang berkaitan dengan sifat serta perubahan materi. Di dalamnya terdapat peralatan khusus yang dirancang untuk menampung, mengukur, memindahkan, atau mengamati zat.</p>
+        <div class="infoGrid">
+          <div class="infoTile"><b>⚗ TEMPAT EKSPERIMEN</b><p>Tempat melakukan kegiatan ilmiah secara terencana berdasarkan tujuan dan prosedur percobaan.</p></div>
+          <div class="infoTile"><b>◈ PENGAMATAN</b><p>Mengamati perubahan warna, suhu, terbentuknya endapan, gas, dan fenomena kimia lainnya.</p></div>
+          <div class="infoTile"><b>⌁ PENGUKURAN</b><p>Menghasilkan data kuantitatif seperti massa, volume, suhu, dan waktu dengan alat yang sesuai.</p></div>
+          <div class="infoTile"><b>✧ KESELAMATAN</b><p>Menerapkan prosedur kerja agar kegiatan laboratorium berlangsung tertib dan risiko dapat dikendalikan.</p></div>
+        </div>
+        <p><b class="gold">Prinsip penting:</b> pilih alat berdasarkan fungsi dan ketelitian yang dibutuhkan. Bentuk alat yang berbeda biasanya menunjukkan tujuan penggunaan yang berbeda pula.</p>
+      </article>
+      <article class="mSection" id="mat-gelas">
+        <h2>Alat-Alat Gelas Laboratorium</h2>
+        <p>Peralatan gelas digunakan untuk menampung, mencampur, memindahkan, dan dalam beberapa kasus mengukur volume zat. Gelas laboratorium dibuat dengan bentuk dan skala yang disesuaikan dengan fungsinya.</p>
+        <div class="infoGrid">
+          <div class="infoTile"><b>BEAKER / GELAS KIMIA</b><p>Menampung, mencampur, dan memanaskan larutan sesuai prosedur. Skala pada beaker umumnya hanya perkiraan.</p></div>
+          <div class="infoTile"><b>ERLENMEYER</b><p>Wadah berbentuk kerucut yang memudahkan pencampuran dengan gerakan memutar dan mengurangi risiko percikan.</p></div>
+          <div class="infoTile"><b>GELAS UKUR</b><p>Mengukur volume cairan dengan skala. Ketelitian pembacaannya lebih baik daripada skala perkiraan pada beaker.</p></div>
+          <div class="infoTile"><b>TABUNG REAKSI</b><p>Menampung sampel dalam jumlah kecil untuk pengamatan atau percobaan skala kecil.</p></div>
+          <div class="infoTile"><b>BURET</b><p>Mengeluarkan cairan secara terukur melalui kran, terutama digunakan dalam kegiatan titrasi.</p></div>
+          <div class="infoTile"><b>LABU UKUR</b><p>Membuat larutan dengan volume tertentu secara teliti hingga tanda batas kalibrasi.</p></div>
+        </div>
+      </article>
+      <article class="mSection" id="mat-ukur">
+        <h2>Alat Ukur Laboratorium</h2>
+        <p>Pengukuran kimia harus menggunakan alat yang sesuai dengan besaran yang diukur. Ketelitian alat perlu diperhatikan ketika memilih instrumen.</p>
+        <div class="infoGrid">
+          <div class="infoTile"><b>NERACA DIGITAL</b><p>Mengukur massa zat. Perhatikan kapasitas maksimum, satuan, dan angka ketelitian yang ditampilkan.</p></div>
+          <div class="infoTile"><b>TERMOMETER</b><p>Mengukur suhu bahan atau lingkungan. Pilih rentang ukur yang sesuai dengan kebutuhan pengamatan.</p></div>
+          <div class="infoTile"><b>PIPET VOLUMETRIK</b><p>Memindahkan satu volume tetap dengan ketelitian tinggi sesuai nilai kalibrasinya.</p></div>
+          <div class="infoTile"><b>GELAS UKUR</b><p>Mengukur volume cairan. Pembacaan dilakukan sejajar dengan meniskus untuk mengurangi kesalahan paralaks.</p></div>
+        </div>
+        <p><b class="gold">Membaca meniskus:</b> untuk sebagian besar cairan bening seperti air, baca bagian bawah lengkungan meniskus pada posisi mata sejajar dengan permukaan cairan.</p>
+      </article>
+      <article class="mSection" id="mat-pendukung">
+        <h2>Alat Pendukung Eksperimen</h2>
+        <p>Alat pendukung membantu proses pemindahan, penyaringan, penempatan, atau pengambilan sampel.</p>
+        <div class="infoGrid">
+          <div class="infoTile"><b>PIPET TETES</b><p>Memindahkan cairan dalam jumlah kecil, biasanya tetes demi tetes. Bukan alat ukur volume presisi.</p></div>
+          <div class="infoTile"><b>CORONG</b><p>Membantu menuangkan cairan ke wadah bermulut sempit atau digunakan bersama kertas saring.</p></div>
+          <div class="infoTile"><b>SPATULA</b><p>Mengambil dan memindahkan bahan kimia padat dalam jumlah kecil.</p></div>
+          <div class="infoTile"><b>KACA ARLOJI</b><p>Menampung sampel kecil, membantu penguapan skala kecil, atau menutup beaker.</p></div>
+        </div>
+      </article>
+      <article class="mSection" id="mat-apd">
+        <h2>Alat Pelindung Diri (APD)</h2>
+        <p>APD merupakan perlengkapan untuk membantu melindungi pengguna dari paparan atau percikan selama kegiatan laboratorium. Klik perlengkapan berikut untuk melihat fungsinya dan membangun perlengkapan kerja yang sesuai.</p>
+        <div class="ppeGrid" id="ppeGrid">
+          <button class="ppe" data-ppe="goggles"><span class="ppeIcon">🥽</span><b>KACAMATA LAB</b><small>Melindungi mata</small></button>
+          <button class="ppe" data-ppe="coat"><span class="ppeIcon">🥼</span><b>JAS LAB</b><small>Melindungi pakaian dan kulit</small></button>
+          <button class="ppe" data-ppe="gloves"><span class="ppeIcon">🧤</span><b> SARUNG TANGAN</b><small>Sesuai jenis bahan</small></button>
+          <button class="ppe" data-ppe="shoes"><span class="ppeIcon">🥾</span><b>SEPATU TERTUTUP</b><small>Melindungi kaki</small></button>
+          <button class="ppe" data-ppe="mask"><span class="ppeIcon">😷</span><b>PELINDUNG PERNAPASAN</b><small>Sesuai penilaian risiko</small></button>
+        </div>
+        <div class="hazardInfo" id="ppeInfo">Pilih perlengkapan untuk melihat fungsinya. Kebutuhan APD ditentukan oleh jenis kegiatan dan prosedur keselamatan laboratorium.</div>
+        <div class="ppeStatus" id="ppeStatus">Perlengkapan dipilih: 0 dari 5</div>
+      </article>
+      <article class="mSection" id="mat-simbol">
+        <h2>Simbol Bahaya Bahan Kimia</h2>
+        <p>Simbol bahaya memberikan informasi awal mengenai sifat bahaya suatu bahan. Selalu baca label dan lembar data keselamatan (SDS) sebelum bekerja dengan bahan kimia.</p>
+        <div class="hazardGrid" id="hazardGrid">
+          <button class="hazard active" data-hazard="corrosive"><span class="hazardIcon"><span>🧪</span></span><b>KOROSIF</b></button>
+          <button class="hazard" data-hazard="flammable"><span class="hazardIcon"><span>♨</span></span><b>MUDAH TERBAKAR</b></button>
+          <button class="hazard" data-hazard="toxic"><span class="hazardIcon"><span>☠</span></span><b>BERACUN</b></button>
+          <button class="hazard" data-hazard="irritant"><span class="hazardIcon"><span>❕</span></span><b>IRITAN / BERBAHAYA</b></button>
+          <button class="hazard" data-hazard="oxidizer"><span class="hazardIcon"><span>🔥</span></span><b>PENGOKSIDASI</b></button>
+          <button class="hazard" data-hazard="environment"><span class="hazardIcon"><span>🐟</span></span><b>BAHAYA LINGKUNGAN</b></button>
+        </div>
+        <div class="hazardInfo" id="hazardInfo"><b class="gold">Korosif:</b> dapat menyebabkan kerusakan pada kulit dan mata serta merusak beberapa jenis logam. Hindari kontak dan ikuti prosedur penanganan pada label serta SDS.</div>
+      </article>
+      <article class="mSection" id="mat-prosedur">
+        <h2>Prosedur Keselamatan Laboratorium</h2>
+        <p>Keselamatan merupakan bagian dari setiap eksperimen. Kegiatan laboratorium hanya dilakukan dengan arahan guru atau petugas laboratorium serta mengikuti SOP yang berlaku.</p>
+        <ol style="padding-left:22px;color:#e6d5ae;font-size:13.5px;line-height:1.85;margin-top:10px">
+          <li>Baca tujuan percobaan, instruksi, label bahan, dan prosedur sebelum mulai bekerja.</li>
+          <li>Gunakan APD yang sesuai dan pastikan meja kerja tertata.</li>
+          <li>Periksa kondisi alat gelas. Jangan gunakan alat yang retak atau rusak.</li>
+          <li>Jangan makan, minum, mencicipi bahan, atau menghirup bahan secara langsung.</li>
+          <li>Gunakan alat sesuai fungsi dan jangan mengembalikan sisa bahan ke botol asal kecuali prosedur menyatakan demikian.</li>
+          <li>Laporkan tumpahan, pecahan kaca, atau kejadian tidak aman kepada guru/petugas.</li>
+          <li>Bersihkan area kerja, kembalikan peralatan, dan cuci tangan setelah kegiatan.</li>
+        </ol>
+        <div class="tipBox">✦ Simulasi ini merupakan media pembelajaran. Praktik nyata harus mengikuti SOP sekolah, label bahan, SDS, dan arahan guru atau petugas laboratorium.</div>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- LAB -->
+<section class="page" id="page-lab">
+  <div class="pageHead"><h1 class="pageTitle">Laboratorium Peralatan Kimia</h1><button class="btn small" data-goto="home">⌂ Beranda</button></div>
+  <div class="labIntro"><b>✧ RUANG EKSPERIMEN</b><span>Pilih peralatan pada lemari instrumen. Amati bentuk dan fungsinya, lalu coba kontrol virtual untuk memahami karakteristik alat.</span></div>
+  <div class="labGrid">
+    <div class="labCol">
+      <div class="ornate toolShelf"><div class="cardTitle">Lemari Peralatan</div><div class="filterRow"><button class="filterChip active" data-filter="all">Semua</button><button class="filterChip" data-filter="glass">Alat Gelas</button><button class="filterChip" data-filter="measure">Alat Ukur</button><button class="filterChip" data-filter="support">Pendukung</button></div><div class="toolList" id="toolList"></div></div>
+      <div class="ornate toolFacts"><div class="cardTitle">Identitas Alat</div><h3 id="toolName">Gelas Kimia (Beaker)</h3><p id="toolDesc">Wadah serbaguna untuk menampung dan mencampur larutan.</p><div class="factLine"><span>Kategori</span><b id="toolCategory">Alat gelas</b></div><div class="factLine"><span>Fungsi utama</span><b id="toolFunction">Menampung / mencampur</b></div><div class="factLine"><span>Ketelitian</span><b id="toolAccuracy">Skala perkiraan</b></div><div class="tipBox" id="toolTip">Gunakan gelas ukur jika memerlukan pengukuran volume yang lebih teliti.</div></div>
+    </div>
+    <div class="labCol">
+      <div class="ornate stageCard"><div class="stageTop"><b>MEJA EKSPERIMEN</b><span id="stageMeta">BEAKER · 250 mL</span></div>
+        <div class="stageScene"><div class="stageHalo"></div><div class="stageOrbits"></div><div class="stageDust" id="stageDust"></div><svg id="apparatus" viewBox="0 0 400 400" role="img" aria-label="Ilustrasi peralatan laboratorium"></svg><div class="stageCaption" id="stageCaption">Gelas kimia · Wadah untuk menampung dan mencampur larutan</div></div>
+        <div class="simControls"><div class="cardTitle">Kontrol Eksperimen</div><div id="dynamicControls"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px"><button class="btn primary" id="recordBtn">＋ Catat Pengamatan</button><button class="btn" id="resetToolBtn">↺ Reset</button></div></div>
+      </div>
+    </div>
+    <div class="labCol">
+      <div class="ornate challenge"><div class="cardTitle">Tantangan Pemilihan Alat</div><div class="challengePrompt" id="challengePrompt">Alat apa yang paling tepat untuk mengukur 25 mL cairan dengan skala yang mudah dibaca?</div><div class="answerChoices" id="answerChoices"></div><div class="challengeFeedback" id="challengeFeedback">Pilih satu alat untuk menjawab tantangan.</div><button class="btn small" id="nextChallenge" style="margin-top:7px">Tantangan Berikutnya ↗</button></div>
+      <div class="ornate observation"><div class="obsHead"><div class="cardTitle" style="margin-left:0">Tabel Pengamatan</div><button class="btn small" id="clearObs">Hapus</button></div><div class="obsTableWrap"><table><thead><tr><th>NO.</th><th>ALAT</th><th>VARIABEL</th><th>HASIL</th></tr></thead><tbody id="obsBody"><tr><td colspan="4" class="emptyObs">Belum ada data. Gunakan kontrol lalu catat pengamatan.</td></tr></tbody></table></div></div>
+    </div>
+  </div>
+</section>
+<!-- QUIZ -->
+<section class="page" id="page-quiz">
+  <div class="pageHead"><h1 class="pageTitle">Kuis Laboratorium Kimia</h1><button class="btn small" data-goto="home">⌂ Beranda</button></div>
+  <div class="quizWrap">
+    <div class="quizStats" id="quizStats" style="display:none"><span class="statPill">Soal <b id="qNo">1/10</b></span><span class="statPill">Benar <b id="qCorrect">0</b></span><span class="statPill">Salah <b id="qWrong">0</b></span><span class="statPill">Nilai <b id="qScore">0</b></span></div>
+    <div class="quizProgress" id="quizProgress" style="display:none"><b id="qFill"></b></div>
+    <div class="ornate quizCard">
+      <div class="quizStart" id="quizStart"><div class="bigIcon">⚗️</div><h2>UJI PENGETAHUANMU</h2><p>Kerjakan 10 soal acak mengenai fungsi peralatan laboratorium, alat ukur, APD, simbol bahaya, dan prosedur keselamatan kerja.</p><button class="btn primary" id="startQuiz">✦ Mulai Kuis</button></div>
+      <div id="quizPlay" style="display:none"><div class="question" id="questionText"></div><div class="options" id="options"></div><div class="explain" id="explanation" style="display:none"></div><div class="quizFooter"><button class="btn primary" id="nextQuestion" style="display:none">Soal Berikutnya →</button></div></div>
+      <div class="resultBox" id="quizResult" style="display:none"><h2>HASIL LABORATORIUM</h2><div class="score" id="finalScore">0</div><p id="finalMessage"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="retryQuiz">↻ Ulangi Kuis</button><button class="btn" data-goto="home">⌂ Beranda</button></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><span>MATOKALABS · <b>VIRTUAL CHEMISTRY LABORATORY</b></span></footer>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* sound */
+const Sound={on:true,ctx:null,play(type='click'){if(!this.on)return;try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=this.ctx,t=c.currentTime;const tones=type==='correct'?[660,880]:type==='wrong'?[190,140]:[520];tones.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+i*.11);g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.045,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.16);o.connect(g);g.connect(c.destination);o.start(t+i*.11);o.stop(t+i*.11+.18);});}catch(e){}}};
+$('#soundBtn').addEventListener('click',function(){Sound.on=!Sound.on;this.textContent=Sound.on?'🔊':'🔇';Sound.play();});
+$('#fullBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){}});
+/* page navigation */
+let currentPage='home';
+function showPage(name){if(!$('#page-'+name)||name===currentPage)return;Sound.play();$$('.page').forEach(p=>p.classList.remove('active'));$('#page-'+name).classList.add('active');$$('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));currentPage=name;window.scrollTo({top:0,behavior:'smooth'});if(name==='lab')renderApparatus();}
+$$('.navBtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)showPage(b.dataset.goto);});
+/* ambient particles */
+(function(){const c=$('#bgFx'),ctx=c.getContext('2d');let w=0,h=0,ps=[];function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);ps=Array.from({length:Math.min(65,Math.floor(w/17))},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.5,s:.12+Math.random()*.32,p:Math.random()*6.28,blue:Math.random()<.16}));}addEventListener('resize',resize);resize();function draw(t){ctx.clearRect(0,0,w,h);for(const p of ps){p.y-=p.s;if(p.y<-4){p.y=h+4;p.x=Math.random()*w;}const a=.18+.35*Math.abs(Math.sin(t/1000+p.p));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.blue?`rgba(106,183,255,${a*.55})`:`rgba(232,201,106,${a})`;ctx.shadowBlur=8;ctx.shadowColor=p.blue?'#6ab7ff':'#e8c96a';ctx.fill();}ctx.shadowBlur=0;requestAnimationFrame(draw);}requestAnimationFrame(draw);})();
+/* loading particles */
+(function(){const d=$('#loadDust');for(let i=0;i<35;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.animationDelay=(Math.random()*4)+'s';s.style.animationDuration=(3+Math.random()*3)+'s';s.style.width=s.style.height=(1+Math.random()*3)+'px';d.appendChild(s);}let p=0;const iv=setInterval(()=>{$('#loadPct').textContent=Math.min(99,p+=4)+'%';if(p>=100)clearInterval(iv);},100);window.addEventListener('load',()=>setTimeout(()=>$('#loading').classList.add('hide'),1000));setTimeout(()=>$('#loading').classList.add('hide'),4200);})();
+/* Materials navigation */
+$$('.mTab').forEach(b=>b.addEventListener('click',()=>{$$('.mTab').forEach(x=>x.classList.toggle('active',x===b));$$('.mSection').forEach(x=>x.classList.toggle('active',x.id==='mat-'+b.dataset.mat));Sound.play();}));
+/* PPE interaction */
+const ppeInfo={goggles:'Kacamata keselamatan membantu melindungi mata dari percikan dan partikel. Pilih model yang sesuai dengan risiko percobaan.',coat:'Jas laboratorium membantu melindungi pakaian dan kulit dari percikan. Gunakan dalam kondisi tertutup dan sesuai ukuran.',gloves:'Sarung tangan dipilih berdasarkan kompatibilitas bahan dan prosedur. Tidak semua sarung tangan cocok untuk semua bahan kimia.',shoes:'Sepatu tertutup melindungi kaki dari tumpahan dan benda yang terjatuh. Hindari alas kaki terbuka di laboratorium.',mask:'Pelindung pernapasan hanya digunakan sesuai penilaian risiko dan prosedur. Masker biasa tidak menggantikan respirator yang sesuai.'};
+$$('.ppe').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('checked');const key=b.dataset.ppe;$('#ppeInfo').textContent=ppeInfo[key];$('#ppeStatus').textContent='Perlengkapan dipilih: '+$$('.ppe.checked').length+' dari 5';Sound.play();}));
+/* Hazard symbols */
+const hazardInfo={corrosive:'<b class="gold">Korosif:</b> dapat menyebabkan kerusakan pada kulit dan mata serta merusak beberapa jenis logam. Hindari kontak dan ikuti prosedur penanganan pada label serta SDS.',flammable:'<b class="gold">Mudah terbakar:</b> bahan dapat mudah menyala. Jauhkan dari sumber penyalaan sesuai prosedur dan ikuti petunjuk penyimpanan pada label.',toxic:'<b class="gold">Beracun:</b> paparan dapat menimbulkan efek kesehatan serius. Hindari paparan dan ikuti pengendalian risiko serta instruksi petugas.',irritant:'<b class="gold">Iritan / berbahaya:</b> dapat menyebabkan iritasi atau efek kesehatan tertentu. Perhatikan label dan gunakan APD yang ditentukan.',oxidizer:'<b class="gold">Pengoksidasi:</b> dapat memperhebat kebakaran karena mendukung proses oksidasi. Simpan dan tangani sesuai ketentuan kompatibilitas bahan.',environment:'<b class="gold">Bahaya lingkungan:</b> dapat menimbulkan dampak terhadap organisme dan lingkungan perairan. Limbah harus dikelola sesuai prosedur.'};
+$$('.hazard').forEach(b=>b.addEventListener('click',()=>{$$('.hazard').forEach(x=>x.classList.toggle('active',x===b));$('#hazardInfo').innerHTML=hazardInfo[b.dataset.hazard];Sound.play();}));
+/* tool dataset */
+const tools=[
+{id:'beaker',name:'Gelas Kimia',alias:'Beaker',category:'glass',catLabel:'Alat gelas',func:'Menampung / mencampur',accuracy:'Skala perkiraan',capacity:250,unit:'mL',desc:'Wadah silinder dengan cerat untuk menuangkan cairan. Cocok untuk menampung, mencampur, dan menyiapkan larutan secara umum; skala volumenya bukan untuk pengukuran presisi.',tip:'Gunakan gelas ukur atau pipet volumetrik jika memerlukan volume yang lebih teliti.',caption:'Wadah serbaguna untuk menampung dan mencampur larutan.'},
+{id:'erlenmeyer',name:'Labu Erlenmeyer',alias:'Erlenmeyer',category:'glass',catLabel:'Alat gelas',func:'Mencampur larutan',accuracy:'Bukan alat ukur presisi',capacity:250,unit:'mL',desc:'Wadah berbentuk kerucut dengan leher sempit. Bentuknya memudahkan larutan dicampur dengan gerakan memutar dan membantu mengurangi risiko percikan.',tip:'Erlenmeyer sering digunakan sebagai wadah analit pada titrasi. Jangan menganggap skala volumenya sebagai hasil ukur presisi.',caption:'Bentuk kerucut membantu pencampuran dengan gerakan memutar.'},
+{id:'cylinder',name:'Gelas Ukur',alias:'Graduated Cylinder',category:'glass',catLabel:'Alat gelas ukur',func:'Mengukur volume',accuracy:'Lebih teliti dari beaker',capacity:100,unit:'mL',desc:'Silinder tinggi dengan skala volume. Digunakan untuk mengukur volume cairan. Pembacaan dilakukan sejajar mata dengan memperhatikan meniskus.',tip:'Letakkan gelas ukur di permukaan datar dan baca bagian bawah meniskus untuk cairan bening seperti air.',caption:'Skala bertingkat membantu pengukuran volume cairan.'},
+{id:'testtube',name:'Tabung Reaksi',alias:'Test Tube',category:'glass',catLabel:'Alat gelas',func:'Menampung sampel kecil',accuracy:'Bukan alat ukur',capacity:30,unit:'mL',desc:'Tabung kaca berdiameter kecil dengan bagian bawah membulat. Digunakan untuk menampung sampel kecil dalam pengamatan atau percobaan skala kecil.',tip:'Gunakan rak tabung reaksi agar tabung berdiri stabil. Periksa apakah kaca retak sebelum digunakan.',caption:'Wadah sampel kecil untuk pengamatan skala mikro.'},
+{id:'burette',name:'Buret',alias:'Burette',category:'glass',catLabel:'Alat gelas ukur',func:'Mengeluarkan volume terukur',accuracy:'Tinggi sesuai kalibrasi',capacity:50,unit:'mL',desc:'Tabung panjang berskala dengan kran pada bagian bawah. Buret mengeluarkan volume cairan yang dapat dibaca dari selisih skala awal dan akhir.',tip:'Pastikan kran tertutup sebelum pengisian. Hindari gelembung udara pada ujung buret dan baca meniskus sejajar mata.',caption:'Kran mengatur keluarnya titran tetes demi tetes.'},
+{id:'volpipette',name:'Pipet Volumetrik',alias:'Volumetric Pipette',category:'glass',catLabel:'Alat gelas ukur',func:'Memindahkan volume tetap',accuracy:'Tinggi sesuai kalibrasi',capacity:10,unit:'mL',desc:'Pipet dengan satu tanda batas kalibrasi untuk memindahkan satu volume tertentu secara teliti. Alat ini dirancang untuk volume tetap.',tip:'Gunakan alat bantu pipet yang sesuai. Jangan mengisap cairan dengan mulut.',caption:'Dirancang untuk memindahkan satu volume tetap.'},
+{id:'dropper',name:'Pipet Tetes',alias:'Dropper',category:'support',catLabel:'Alat pendukung',func:'Memindahkan tetesan',accuracy:'Tidak untuk volume presisi',capacity:12,unit:'tetes',desc:'Pipet kecil dengan karet pengisap untuk memindahkan cairan sedikit demi sedikit. Jumlah tetes bukan pengukuran volume yang presisi.',tip:'Gunakan pipet terpisah untuk bahan yang berbeda agar tidak terjadi kontaminasi silang.',caption:'Mengambil cairan sedikit demi sedikit dalam bentuk tetesan.'},
+{id:'funnel',name:'Corong Kaca',alias:'Glass Funnel',category:'support',catLabel:'Alat pendukung',func:'Menuang / filtrasi',accuracy:'Bukan alat ukur',capacity:0,unit:'',desc:'Alat berbentuk kerucut dengan batang sempit. Membantu menuangkan cairan ke wadah bermulut kecil dan dapat digunakan untuk filtrasi bersama kertas saring.',tip:'Pastikan corong terpasang stabil. Ketika melakukan filtrasi, pilih ukuran kertas saring yang sesuai.',caption:'Mengarahkan aliran cairan ke wadah yang lebih sempit.'},
+{id:'balance',name:'Neraca Digital',alias:'Digital Balance',category:'measure',catLabel:'Alat ukur',func:'Mengukur massa',accuracy:'Sesuai resolusi alat',capacity:100,unit:'g',desc:'Alat ukur massa yang menampilkan hasil secara digital. Nilai yang terbaca dipengaruhi kapasitas dan resolusi neraca.',tip:'Pastikan neraca berada pada permukaan datar dan lakukan tare / nolkan wadah sebelum mengukur.',caption:'Pembacaan massa tampil pada layar digital.'},
+{id:'thermometer',name:'Termometer',alias:'Thermometer',category:'measure',catLabel:'Alat ukur',func:'Mengukur suhu',accuracy:'Sesuai skala alat',capacity:100,unit:'°C',desc:'Alat untuk mengukur suhu. Rentang dan ketelitian berbeda menurut jenis termometer yang digunakan.',tip:'Pilih rentang suhu yang sesuai. Hindari benturan dan baca skala sesuai petunjuk alat.',caption:'Kolom cairan menunjukkan perubahan suhu.'},
+{id:'watchglass',name:'Kaca Arloji',alias:'Watch Glass',category:'support',catLabel:'Alat pendukung',func:'Menampung sampel kecil',accuracy:'Bukan alat ukur',capacity:0,unit:'',desc:'Piring kaca dangkal dan cekung. Digunakan untuk menampung sampel kecil, membantu penguapan skala kecil, atau sebagai penutup beaker.',tip:'Pegang pada bagian tepi dan hindari perubahan suhu mendadak yang dapat merusak kaca.',caption:'Permukaan cekung untuk sampel berukuran kecil.'},
+{id:'spatula',name:'Spatula',alias:'Laboratory Spatula',category:'support',catLabel:'Alat pendukung',func:'Mengambil bahan padat',accuracy:'Bukan alat ukur',capacity:0,unit:'',desc:'Alat kecil berbahan logam atau bahan tahan kimia yang digunakan untuk mengambil dan memindahkan sedikit bahan padat.',tip:'Gunakan spatula yang bersih dan kering. Hindari mengembalikan sisa sampel ke wadah asal untuk mencegah kontaminasi.',caption:'Alat bantu untuk mengambil bahan kimia padat dalam jumlah kecil.'}
+];
+let selectedTool='beaker',liquidVolume=80,liquidColor='emerald',bubblesOn=true,tempValue=25,massValue=12,dropCount=5,observations=[];
+const colorMap={emerald:{a:'#baffbd',b:'#39bd82',c:'#07513e',glow:'#39bd82',name:'Emerald'},sapphire:{a:'#d7f3ff',b:'#4ea9ef',c:'#122b75',glow:'#4ea9ef',name:'Sapphire'},ruby:{a:'#ffd2a0',b:'#e85a47',c:'#6e1422',glow:'#e85a47',name:'Ruby'},amber:{a:'#fff0a8',b:'#e5a62d',c:'#7a3a0b',glow:'#e5a62d',name:'Amber'}};
+const toolById=id=>tools.find(t=>t.id===id)||tools[0];
+function miniSvg(id){const common='fill="url(#mg)" stroke="#d9e8e8" stroke-width="2"';const liquid='fill="#4fae87" opacity=".75"';let shape='';if(['beaker','erlenmeyer','cylinder','testtube','burette','volpipette','dropper','funnel','watchglass'].includes(id)){if(id==='beaker')shape='<path d="M9 7h28v7l-3 31H12L9 14z" '+common+'/><path d="M12 30h22l-2 14H14z" '+liquid+'/>';if(id==='erlenmeyer')shape='<path d="M17 4h12v12l13 27q2 5-5 5H9q-7 0-5-5l13-27z" '+common+'/><path d="M9 34h28l4 10H5z" '+liquid+'/>';if(id==='cylinder')shape='<path d="M16 3h15v43H16z" '+common+'/><path d="M17 29h13v16H17z" '+liquid+'/><path d="M31 10h5m-5 7h4m-4 7h5" stroke="#e8c96a" stroke-width="1"/>';if(id==='testtube')shape='<path d="M15 3h18v31q0 13-9 13t-9-13z" '+common+'/><path d="M16 28h16v8q0 10-8 10t-8-10z" '+liquid+'/>';if(id==='burette')shape='<path d="M18 2h14v38h-14z" '+common+'/><path d="M19 24h12v15H19z" '+liquid+'/><path d="M15 17h5m-5 5h5m-5 5h5m-5 5h5" stroke="#e8c96a"/><path d="M25 40v6m-7 0h14" stroke="#e8c96a" stroke-width="2"/>';if(id==='volpipette')shape='<path d="M23 2h5v10q9 3 9 10t-9 10v15h-5V32q-9-3-9-10t9-10z" '+common+'/><circle cx="25.5" cy="22" r="7" '+liquid+'/>';if(id==='dropper')shape='<path d="M18 4q7-7 14 0l-4 9H22z" fill="#b77b4d" stroke="#e8c96a"/><path d="M22 13h7v26l-3.5 8-3.5-8z" '+common+'/><path d="M23 29h5v10h-5z" '+liquid+'/>';if(id==='funnel')shape='<path d="M5 4h40L30 27v18h-10V27z" '+common+'/><path d="M9 8h32L27 24H23z" '+liquid+'/>';if(id==='watchglass')shape='<path d="M4 19q21-22 42 0Q25 43 4 19z" '+common+'/><path d="M9 19q16-13 32 0-16 16-32 0" '+liquid+'/>';if(id==='spatula')shape='<path d="M23 4h6v26h-6z" fill="#bfc6c4" stroke="#e8c96a"/><path d="M18 27h16l8 17H10z" fill="url(#mg)" stroke="#e8c96a" stroke-width="2"/><path d="M25 6v21" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>';}else if(id==='balance')shape='<rect x="9" y="31" width="34" height="13" rx="3" fill="#8d8b80" stroke="#e8c96a"/><rect x="14" y="8" width="24" height="14" rx="2" fill="#17231d" stroke="#c8ae7d"/><text x="26" y="18" font-size="7" text-anchor="middle" fill="#7ed491">12.0</text><path d="M12 28h28M26 22v6" stroke="#e8c96a" stroke-width="2"/>';else if(id==='thermometer')shape='<rect x="21" y="4" width="10" height="35" rx="5" '+common+'/><circle cx="26" cy="41" r="7" fill="#e2543e" stroke="#e8c96a"/><path d="M26 38V13" stroke="#e2543e" stroke-width="4"/><path d="M32 13h5m-5 7h4m-4 7h5" stroke="#e8c96a"/>';
+return `<svg class="toolMini" viewBox="0 0 52 52"><defs><linearGradient id="mg" x1="0" x2="1"><stop stop-color="#e8f8ff" stop-opacity=".55"/><stop offset=".5" stop-color="#91cce6" stop-opacity=".13"/><stop offset="1" stop-color="#e8c96a" stop-opacity=".4"/></linearGradient></defs>${shape}</svg>`;}
+function renderToolList(filter='all'){$('#toolList').innerHTML='';tools.filter(t=>filter==='all'||t.category===filter).forEach(t=>{const b=document.createElement('button');b.className='toolBtn'+(t.id===selectedTool?' active':'');b.innerHTML=miniSvg(t.id)+`<b>${t.name}</b><small>${t.alias}</small>`;b.addEventListener('click',()=>selectTool(t.id));$('#toolList').appendChild(b);});}
+$$('.filterChip').forEach(b=>b.addEventListener('click',()=>{$$('.filterChip').forEach(x=>x.classList.toggle('active',x===b));renderToolList(b.dataset.filter);Sound.play();}));
+function liquidDefs(){const c=colorMap[liquidColor];return `<defs><linearGradient id="liq" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.a}" stop-opacity=".98"/><stop offset=".48" stop-color="${c.b}" stop-opacity=".91"/><stop offset="1" stop-color="${c.c}" stop-opacity=".98"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#eaf8ff" stop-opacity=".5"/><stop offset=".18" stop-color="#bde7f5" stop-opacity=".1"/><stop offset=".72" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#e8c96a" stop-opacity=".35"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0ae"/><stop offset=".3" stop-color="#a9793a"/><stop offset=".65" stop-color="#503216"/><stop offset="1" stop-color="#e8c96a"/></linearGradient><filter id="liquidGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="softShadow"><feGaussianBlur stdDeviation="3"/></filter></defs>`;}
+function glassVessel(id){const pct=clamp(liquidVolume/(toolById(id).capacity||100),0,1),c=colorMap[liquidColor];let s='';
+if(id==='beaker'){let y=340-pct*230;s=`<defs><clipPath id="inside"><path d="M91 62h218l-13 278q-96 19-192 0z"/></clipPath></defs><ellipse cx="200" cy="346" rx="105" ry="9" fill="#000" opacity=".35"/><g clip-path="url(#inside)"><path d="M88 ${y} Q200 ${y-8} 312 ${y} L303 357H97z" fill="url(#liq)" filter="url(#liquidGlow)"/><path d="M91 ${y} Q200 ${y-8} 309 ${y}" fill="none" stroke="${c.a}" stroke-width="4" opacity=".9"/>${bubblesOn?bubbleMarkup(y):''}</g><path d="M86 55h228v10H86z" fill="url(#glass)" stroke="#d6e6e8" stroke-width="2"/><path d="M91 62h218l-13 278q-96 19-192 0z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M102 78v242m10-242v230" stroke="#fff" opacity=".42" stroke-width="4"/><path d="M292 78v247" stroke="#e8c96a" opacity=".32" stroke-width="2"/><path d="M278 115h15m-15 42h15m-15 42h15m-15 42h15m-15 42h15" stroke="#e8c96a" stroke-width="2"/>${[100,150,200,250,300].map((v,i)=>`<text x="265" y="${345-i*45}" fill="#e8c96a" font-size="10" text-anchor="end">${i*50}</text>`).join('')}`;}
+else if(id==='cylinder'){let y=343-pct*247;s=`<defs><clipPath id="inside"><path d="M154 45h92v303h-92z"/></clipPath></defs><ellipse cx="200" cy="350" rx="50" ry="7" fill="#000" opacity=".35"/><g clip-path="url(#inside)"><path d="M151 ${y}q49-7 98 0v210h-98z" fill="url(#liq)" filter="url(#liquidGlow)"/><path d="M153 ${y}q47-7 94 0" fill="none" stroke="${c.a}" stroke-width="3"/>${bubblesOn?bubbleMarkup(y):''}</g><path d="M150 45h100v7H150z" fill="url(#glass)" stroke="#d6e6e8" stroke-width="2"/><path d="M154 51h92v297h-92z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M163 64v266m72-266v266" stroke="#fff" opacity=".5" stroke-width="4"/><path d="M210 87h31m-31 48h31m-31 48h31m-31 48h31m-31 48h31" stroke="#e8c96a" stroke-width="2"/>${[0,20,40,60,80,100].map((v,i)=>`<text x="203" y="${348-i*49}" fill="#f6e2a0" font-size="10" text-anchor="end">${v}</text>`).join('')}<path d="M190 348h20" stroke="#e8c96a" stroke-width="5"/>`;}
+else if(id==='erlenmeyer'){let y=340-pct*224;s=`<defs><clipPath id="inside"><path d="M175 55h50v112l103 168q9 18-14 18H86q-23 0-14-18l103-168z"/></clipPath></defs><ellipse cx="200" cy="354" rx="126" ry="8" fill="#000" opacity=".36"/><g clip-path="url(#inside)"><path d="M70 ${y}q130-9 260 0l34 290H36z" fill="url(#liq)" filter="url(#liquidGlow)"/><path d="M72 ${y}q128-9 256 0" fill="none" stroke="${c.a}" stroke-width="4"/>${bubblesOn?bubbleMarkup(y):''}</g><path d="M176 46h48v120l113 170q10 21-17 21H80q-27 0-17-21l113-170z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M180 49h40" stroke="#fff" opacity=".6" stroke-width="4"/><path d="M188 58v108L78 337" stroke="#fff" opacity=".4" stroke-width="5" fill="none"/><path d="M178 45h44v8h-44z" fill="url(#glass)" stroke="#d6e6e8" stroke-width="2"/><path d="M134 250h21m-28 37h27m-35 38h43" stroke="#e8c96a" stroke-opacity=".5" stroke-width="2"/>`;}
+else if(id==='testtube'){let y=338-pct*250;s=`<defs><clipPath id="inside"><path d="M160 45h80v280q0 43-40 43t-40-43z"/></clipPath></defs><ellipse cx="200" cy="367" rx="49" ry="7" fill="#000" opacity=".35"/><g clip-path="url(#inside)"><path d="M157 ${y}q43-7 86 0v190q0 42-43 42t-43-42z" fill="url(#liq)" filter="url(#liquidGlow)"/><path d="M158 ${y}q42-7 84 0" stroke="${c.a}" stroke-width="3" fill="none"/>${bubblesOn?bubbleMarkup(y):''}</g><path d="M157 44h86v282q0 45-43 45t-43-45z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M166 56v259q0 35 20 43" stroke="#fff" stroke-opacity=".46" stroke-width="5" fill="none"/><path d="M158 44h84" stroke="#e8c96a" stroke-width="3"/>`;}
+else if(id==='burette'){let y=330-pct*274;s=`<rect x="174" y="30" width="52" height="316" rx="3" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><rect x="182" y="34" width="36" height="306" fill="#10100e" opacity=".22"/><path d="M183 ${y}h34v${340-y}h-34z" fill="url(#liq)" filter="url(#liquidGlow)"/><path d="M183 ${y}h34" stroke="${c.a}" stroke-width="3"/>${Array.from({length:11},(_,i)=>`<path d="M226 ${48+i*26}h${i%2?13:22}" stroke="#e8c96a" stroke-width="1.6"/><text x="254" y="${52+i*26}" fill="#e8c96a" font-size="9">${i*5}</text>`).join('')}<path d="M200 346v18m-22 0h44" stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/><path d="M178 364h44" stroke="#e8c96a" stroke-width="3"/><path d="M200 364v15" stroke="#cfeeff" stroke-width="5"/><path d="M192 379h16" stroke="#e8c96a" stroke-width="5"/><path d="M200 384q-7 9 0 15q7-6 0-15" fill="${c.b}" filter="url(#liquidGlow)"/>`;}
+else if(id==='volpipette'){s=`<path d="M192 35h16v85q31 12 31 47t-31 48v150h-16V215q-31-12-31-48t31-47z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M196 42h8v77q24 13 24 48t-24 48v140h-8V215q-24-13-24-48t24-48z" fill="url(#liq)" opacity=".75"/><path d="M191 35h18m-18 5h18m-18 45h18" stroke="#e8c96a" stroke-width="2"/><path d="M198 38v80q-28 12-28 49t28 49v140" fill="none" stroke="#fff" opacity=".5" stroke-width="4"/><path d="M185 165h30" stroke="#e8c96a" stroke-width="3"/><text x="237" y="169" fill="#f6e2a0" font-size="12">${toolById(id).capacity} mL</text>`;}
+else if(id==='dropper'){s=`<path d="M171 44q29-35 58 0l-9 42h-40z" fill="#98613b" stroke="#e8c96a" stroke-width="3"/><path d="M181 82h38v210l-19 39-19-39z" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><path d="M185 187h30v100l-15 34-15-34z" fill="url(#liq)" opacity=".8"/><path d="M190 91v195" stroke="#fff" stroke-opacity=".5" stroke-width="4"/><path d="M200 337q-13 17 0 31q13-14 0-31" fill="url(#liq)" filter="url(#liquidGlow)"/><g fill="${c.a}"><circle class="bubble" cx="200" cy="375" r="4"/><circle class="bubble" cx="200" cy="380" r="2" style="animation-delay:1s"/></g>`;}
+else if(id==='funnel'){s=`<path d="M82 67h236L224 221v129h-48V221z" fill="url(#glass)" stroke="#c6d9df" stroke-width="4"/><path d="M99 79h202L216 211h-32z" fill="url(#liq)" opacity=".55"/><path d="M91 70h218" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M185 224v110" stroke="#fff" stroke-width="5" opacity=".38"/><path d="M174 349h52" stroke="#e8c96a" stroke-width="2"/>`;}
+else if(id==='balance'){const val=massValue.toFixed(1);s=`<ellipse cx="200" cy="354" rx="135" ry="12" fill="#000" opacity=".4"/><path d="M100 260h200l-17 92H117z" fill="url(#metal)" stroke="#e8c96a" stroke-width="3"/><path d="M120 273h160v67H120z" fill="#2b1b0d" stroke="#6b4d26" stroke-width="2"/><rect x="132" y="282" width="136" height="37" rx="5" fill="#101c17" stroke="#b7a16b" stroke-width="2"/><text x="200" y="307" text-anchor="middle" fill="#7ed491" font-family="monospace" font-size="22">${val} g</text><path d="M132 235h136l-20 20H152z" fill="url(#metal)" stroke="#e8c96a" stroke-width="3"/><path d="M151 232q49-30 98 0" fill="none" stroke="#f6e2a0" stroke-width="4"/><path d="M169 228q31-18 62 0" fill="none" stroke="#e8c96a" stroke-width="2"/><path d="M180 219q20-21 40 0l-5 12h-30z" fill="url(#glass)" stroke="#d6e6e8" stroke-width="2"/><circle cx="200" cy="201" r="13" fill="url(#liq)" stroke="#e8c96a" stroke-width="2"/>`;
+}else if(id==='thermometer'){let h=clamp((tempValue+10)/110,0,1)*245;s=`<ellipse cx="200" cy="357" rx="52" ry="8" fill="#000" opacity=".34"/><rect x="175" y="44" width="50" height="295" rx="25" fill="url(#glass)" stroke="#c6d9df" stroke-width="3"/><rect x="190" y="65" width="20" height="270" rx="10" fill="#14202a" opacity=".35"/><rect x="194" y="${335-h}" width="12" height="${h}" rx="6" fill="#e2543e" filter="url(#liquidGlow)"/><circle cx="200" cy="348" r="25" fill="#e2543e" stroke="#f6e2a0" stroke-width="3"/><path d="M228 82h19m-19 38h14m-14 38h19m-19 38h14m-14 38h19m-19 38h14" stroke="#e8c96a" stroke-width="2"/><text x="253" y="86" fill="#f6e2a0" font-size="12">100°</text><text x="253" y="327" fill="#f6e2a0" font-size="12">0°</text><path d="M188 54v260" stroke="#fff" opacity=".4" stroke-width="3"/>`;
+}else if(id==='watchglass'){s=`<ellipse cx="200" cy="336" rx="147" ry="18" fill="#000" opacity=".38"/><path d="M48 226q152-139 304 0q-152 180-304 0z" fill="url(#glass)" stroke="#d8e8ec" stroke-width="4"/><path d="M58 225q142-117 284 0q-142 146-284 0z" fill="url(#liq)" opacity=".68"/><path d="M57 225q143-126 286 0" fill="none" stroke="#fff" stroke-width="5" opacity=".58"/><path d="M81 235q118 103 238 0" fill="none" stroke="#e8c96a" stroke-opacity=".4" stroke-width="2"/>`;
+}
+return liquidDefs()+s;}
+function bubbleMarkup(y){return `<g fill="#fff" fill-opacity=".7" stroke="#eaffff" stroke-opacity=".5"><circle class="bubble" cx="170" cy="${y+55}" r="5"/><circle class="bubble" cx="228" cy="${y+87}" r="3.5" style="animation-delay:.8s"/><circle class="bubble" cx="265" cy="${y+35}" r="4" style="animation-delay:1.5s"/></g>`;}
+function stageFor(id){if(id==='beaker')return'BEAKER · 250 mL';if(id==='cylinder')return'GELAS UKUR · 100 mL';if(id==='erlenmeyer')return'ERLENMEYER · 250 mL';if(id==='testtube')return'TABUNG REAKSI · 30 mL';if(id==='burette')return'BURET · 50 mL';if(id==='volpipette')return'PIPET VOLUMETRIK · 10 mL';if(id==='dropper')return'PIPET TETES';if(id==='funnel')return'CORONG KACA';if(id==='balance')return'NERACA DIGITAL';if(id==='thermometer')return'TERMOMETER';return'KACA ARLOJI';}
+function renderApparatus(){$('#apparatus').innerHTML=glassVessel(selectedTool);}
+function updateToolInfo(){const t=toolById(selectedTool);$('#toolName').textContent=t.name+' ('+t.alias+')';$('#toolDesc').textContent=t.desc;$('#toolCategory').textContent=t.catLabel;$('#toolFunction').textContent=t.func;$('#toolAccuracy').textContent=t.accuracy;$('#toolTip').textContent=t.tip;$('#stageMeta').textContent=stageFor(t.id);$('#stageCaption').textContent=t.caption;}
+function updateControls(){const t=toolById(selectedTool);let html='';if(t.id==='volpipette'){html=`<div class="controlRow"><span>Volume terkalibrasi</span><strong>${t.capacity} ${t.unit}</strong></div><p class="smallText">Pipet volumetrik ini dirancang untuk memindahkan satu volume tetap. Nilainya tidak diubah dengan slider.</p><div class="controlRow"><span>Warna larutan ilustratif</span><span id="colorName">${colorMap[liquidColor].name}</span></div><div class="colorChoices">${Object.entries(colorMap).map(([k,v])=>`<button class="liquidColor ${k===liquidColor?'active':''}" data-color="${k}" style="background:radial-gradient(circle at 30% 25%,${v.a},${v.b} 55%,${v.c})" title="${v.name}" aria-label="${v.name}"></button>`).join('')}</div>`;
+}else if(['beaker','erlenmeyer','cylinder','testtube','burette'].includes(t.id)){const val=liquidVolume;html=`<div class="controlRow"><span>Volume cairan</span><strong id="volumeRead">${val} ${t.unit}</strong></div><input id="volumeSlider" type="range" min="0" max="${t.capacity}" step="${t.capacity>100?5:1}" value="${val}"><div class="controlRow"><span>Warna larutan</span><span id="colorName">${colorMap[liquidColor].name}</span></div><div class="colorChoices">${Object.entries(colorMap).map(([k,v])=>`<button class="liquidColor ${k===liquidColor?'active':''}" data-color="${k}" style="background:radial-gradient(circle at 30% 25%,${v.a},${v.b} 55%,${v.c})" title="${v.name}" aria-label="${v.name}"></button>`).join('')}</div><label class="checkLine"><input type="checkbox" id="bubbleToggle" ${bubblesOn?'checked':''}> Tampilkan gelembung visual</label>`;
+}else if(t.id==='balance'){html=`<div class="controlRow"><span>Massa sampel</span><strong id="massRead">${massValue.toFixed(1)} g</strong></div><input id="massSlider" type="range" min="0" max="100" step="0.1" value="${massValue}"><p class="smallText">Atur massa benda simulasi. Nilai pada layar neraca akan berubah secara langsung.</p>`;
+}else if(t.id==='thermometer'){html=`<div class="controlRow"><span>Suhu simulasi</span><strong id="tempRead">${tempValue} °C</strong></div><input id="tempSlider" type="range" min="-10" max="100" step="1" value="${tempValue}"><p class="smallText">Geser suhu untuk melihat perubahan tinggi kolom indikator pada termometer.</p>`;
+}else if(t.id==='dropper'){html=`<div class="controlRow"><span>Jumlah tetes</span><strong id="dropRead">${dropCount} tetes</strong></div><input id="dropSlider" type="range" min="1" max="12" value="${dropCount}"><p class="smallText">Jumlah tetes hanya simulasi visual; ukuran tetes dapat berbeda menurut cairan dan pipet.</p>`;
+}else{html=`<p class="smallText">${t.tip}</p><div class="tipBox">Amati bentuk alat pada meja eksperimen dan baca fungsi utamanya di panel identitas alat.</div>`;}
+$('#dynamicControls').innerHTML=html;
+const vs=$('#volumeSlider');if(vs)vs.addEventListener('input',()=>{liquidVolume=+vs.value;$('#volumeRead').textContent=liquidVolume+' '+t.unit;renderApparatus();});
+$$('.liquidColor').forEach(b=>b.addEventListener('click',()=>{liquidColor=b.dataset.color;$$('.liquidColor').forEach(x=>x.classList.toggle('active',x===b));$('#colorName').textContent=colorMap[liquidColor].name;renderApparatus();Sound.play();}));
+const bt=$('#bubbleToggle');if(bt)bt.addEventListener('change',()=>{bubblesOn=bt.checked;renderApparatus();});
+const ms=$('#massSlider');if(ms)ms.addEventListener('input',()=>{massValue=+ms.value;$('#massRead').textContent=massValue.toFixed(1)+' g';renderApparatus();});
+const ts=$('#tempSlider');if(ts)ts.addEventListener('input',()=>{tempValue=+ts.value;$('#tempRead').textContent=tempValue+' °C';renderApparatus();});
+const ds=$('#dropSlider');if(ds)ds.addEventListener('input',()=>{dropCount=+ds.value;$('#dropRead').textContent=dropCount+' tetes';renderApparatus();});
+}
+function selectTool(id){selectedTool=id;const t=toolById(id);if(['beaker','erlenmeyer','cylinder','testtube','burette'].includes(id))liquidVolume=Math.round(t.capacity*.32);$$('.toolBtn').forEach(b=>b.classList.toggle('active',b.querySelector('b')?.textContent===t.name));updateToolInfo();updateControls();renderApparatus();Sound.play();}
+renderToolList();updateToolInfo();updateControls();renderApparatus();
+$('#resetToolBtn').addEventListener('click',()=>{const t=toolById(selectedTool);liquidVolume=Math.round((t.capacity||100)*.32);tempValue=25;massValue=12;dropCount=5;liquidColor='emerald';bubblesOn=true;updateControls();renderApparatus();Sound.play();});
+$('#recordBtn').addEventListener('click',()=>{const t=toolById(selectedTool);let variable='Fungsi alat',value=t.func;if(['beaker','erlenmeyer','cylinder','testtube','burette','volpipette'].includes(t.id)){variable='Volume simulasi';value=(t.id==='volpipette'?t.capacity:liquidVolume)+' mL · '+colorMap[liquidColor].name;}else if(t.id==='balance'){variable='Massa simulasi';value=massValue.toFixed(1)+' g';}else if(t.id==='thermometer'){variable='Suhu simulasi';value=tempValue+' °C';}else if(t.id==='dropper'){variable='Jumlah tetes';value=dropCount+' tetes';}observations.push({tool:t.name,variable,value});renderObservations();Sound.play('correct');});
+function renderObservations(){const body=$('#obsBody');if(!observations.length){body.innerHTML='<tr><td colspan="4" class="emptyObs">Belum ada data. Gunakan kontrol lalu catat pengamatan.</td></tr>';return;}body.innerHTML=observations.map((o,i)=>`<tr><td>${i+1}</td><td>${o.tool}</td><td>${o.variable}</td><td>${o.value}</td></tr>`).join('');}
+$('#clearObs').addEventListener('click',()=>{observations=[];renderObservations();Sound.play();});
+/* challenge */
+const challenges=[
+{q:'Anda perlu mengukur 25 mL air dengan skala volume yang lebih mudah dibaca. Alat manakah yang paling tepat?',a:'cylinder',opts:['beaker','cylinder','watchglass','spatula'],why:'Gelas ukur memiliki skala volume dan dirancang untuk mengukur volume cairan. Beaker hanya memberikan skala perkiraan.'},
+{q:'Anda ingin mencampur larutan dengan gerakan memutar sambil mengurangi risiko percikan. Pilih alat yang sesuai.',a:'erlenmeyer',opts:['erlenmeyer','watchglass','thermometer','funnel'],why:'Bentuk kerucut dan leher sempit pada Erlenmeyer memudahkan pencampuran dengan gerakan memutar.'},
+{q:'Anda akan memindahkan satu volume tetap 10 mL dengan ketelitian tinggi. Alat yang paling tepat adalah…',a:'volpipette',opts:['dropper','volpipette','beaker','testtube'],why:'Pipet volumetrik dikalibrasi untuk memindahkan satu volume tetap secara teliti.'},
+{q:'Anda perlu menimbang sampel padat dan membaca massanya secara digital. Alat yang digunakan adalah…',a:'balance',opts:['balance','burette','funnel','thermometer'],why:'Neraca digital digunakan untuk mengukur massa dan menampilkan hasil pada layar.'},
+{q:'Anda ingin meneteskan indikator dalam jumlah kecil ke larutan. Pilih alat yang sesuai.',a:'dropper',opts:['dropper','cylinder','watchglass','balance'],why:'Pipet tetes memindahkan cairan sedikit demi sedikit. Pipet tetes bukan alat ukur volume presisi.'},
+{q:'Anda ingin mengukur suhu larutan selama pengamatan. Alat yang digunakan adalah…',a:'thermometer',opts:['thermometer','funnel','erlenmeyer','spatula'],why:'Termometer digunakan untuk mengukur suhu. Pilih rentang dan ketelitian sesuai kebutuhan.'},
+{q:'Untuk membantu menuangkan cairan ke dalam wadah bermulut sempit, gunakan…',a:'funnel',opts:['funnel','watchglass','balance','testtube'],why:'Corong mengarahkan aliran cairan ke wadah bermulut sempit.'}
+];
+let challengeIndex=0;function drawChallenge(){const c=challenges[challengeIndex%challenges.length];$('#challengePrompt').textContent=c.q;$('#challengeFeedback').textContent='Pilih satu alat untuk menjawab tantangan.';$('#answerChoices').innerHTML=c.opts.map(id=>{const t=tools.find(x=>x.id===id)||{name:id};return `<button class="answerChoice" data-answer="${id}">${t.name}</button>`;}).join('');$$('.answerChoice').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.answer===c.a;$$('.answerChoice').forEach(x=>{x.disabled=true;if(x.dataset.answer===c.a)x.classList.add('correct');});if(!ok)b.classList.add('wrong');$('#challengeFeedback').innerHTML=(ok?'✦ <b style="color:#7ed491">Tepat!</b> ':'<b style="color:#ff9a8d">Belum tepat.</b> ')+c.why;Sound.play(ok?'correct':'wrong');}));}
+$('#nextChallenge').addEventListener('click',()=>{challengeIndex=(challengeIndex+1)%challenges.length;drawChallenge();Sound.play();});drawChallenge();
+/* quiz */
+const questionBank=[
+{q:'Alat yang paling tepat untuk mengukur volume cairan dengan skala adalah…',o:['Gelas ukur','Kaca arloji','Spatula','Tabung reaksi'],a:0,x:'Gelas ukur memiliki skala dan dirancang untuk pengukuran volume cairan.'},
+{q:'Wadah berbentuk kerucut dengan leher sempit yang cocok untuk pencampuran dengan gerakan memutar adalah…',o:['Beaker','Erlenmeyer','Corong','Gelas ukur'],a:1,x:'Erlenmeyer memiliki bentuk kerucut dan leher sempit sehingga membantu mengurangi percikan saat pencampuran.'},
+{q:'Pipet volumetrik digunakan untuk…',o:['Mengukur suhu','Memindahkan satu volume tetap secara teliti','Menimbang zat','Menyaring campuran'],a:1,x:'Pipet volumetrik dikalibrasi untuk memindahkan satu volume tertentu secara teliti.'},
+{q:'Bagian alat yang digunakan untuk mengatur aliran cairan pada buret adalah…',o:['Leher','Kran','Cerat','Skala atas'],a:1,x:'Kran buret mengatur keluarnya cairan secara terkontrol.'},
+{q:'Ketika membaca volume air pada gelas ukur, posisi mata sebaiknya…',o:['Di atas permukaan','Di bawah permukaan','Sejajar dengan meniskus','Dari samping jauh'],a:2,x:'Posisi mata sejajar dengan meniskus membantu mengurangi kesalahan paralaks.'},
+{q:'Alat yang digunakan untuk mengukur massa adalah…',o:['Termometer','Neraca digital','Buret','Corong'],a:1,x:'Neraca digunakan untuk mengukur massa. Perhatikan kapasitas dan resolusinya.'},
+{q:'Pipet tetes sebaiknya digunakan untuk…',o:['Mengukur volume 25 mL secara presisi','Memindahkan cairan sedikit demi sedikit','Mengukur massa','Membaca suhu'],a:1,x:'Pipet tetes cocok untuk memindahkan cairan dalam bentuk tetesan, bukan untuk pengukuran presisi.'},
+{q:'APD yang secara khusus membantu melindungi mata dari percikan adalah…',o:['Jas laboratorium','Kacamata keselamatan','Sepatu tertutup','Spatula'],a:1,x:'Kacamata keselamatan membantu melindungi mata dari percikan dan partikel.'},
+{q:'Simbol korosif menunjukkan bahwa bahan dapat…',o:['Menyebabkan kerusakan kulit/mata dan merusak logam','Selalu aman disentuh','Hanya berbau tajam','Tidak bereaksi dengan zat lain'],a:0,x:'Bahan korosif dapat merusak jaringan tubuh dan beberapa logam. Ikuti label dan SDS.'},
+{q:'Apa tindakan yang tepat jika menemukan alat gelas retak sebelum percobaan?',o:['Tetap digunakan dengan hati-hati','Disembunyikan','Tidak digunakan dan dilaporkan kepada guru/petugas','Diisi penuh agar stabil'],a:2,x:'Alat gelas yang retak berisiko pecah. Jangan digunakan dan laporkan kepada guru atau petugas.'},
+{q:'Mengapa bahan kimia tidak boleh dicicipi di laboratorium?',o:['Agar alat tidak kotor','Karena dapat berbahaya bagi kesehatan','Supaya warnanya tidak berubah','Agar percobaan lebih cepat'],a:1,x:'Bahan kimia dapat menimbulkan bahaya jika tertelan. Jangan pernah mencicipi bahan laboratorium.'},
+{q:'Alat yang dapat membantu menuangkan cairan ke wadah bermulut sempit adalah…',o:['Corong','Neraca','Termometer','Kaca arloji'],a:0,x:'Corong membantu mengarahkan cairan ke wadah bermulut sempit.'}
+];
+let quiz={list:[],index:0,correct:0,wrong:0,answered:false};function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+$('#startQuiz').addEventListener('click',startQuiz);$('#retryQuiz').addEventListener('click',startQuiz);$('#nextQuestion').addEventListener('click',()=>{quiz.index++;if(quiz.index>=quiz.list.length)finishQuiz();else renderQuestion();});
+function startQuiz(){quiz={list:shuffle(questionBank).slice(0,10),index:0,correct:0,wrong:0,answered:false};$('#quizStart').style.display='none';$('#quizResult').style.display='none';$('#quizPlay').style.display='block';$('#quizStats').style.display='flex';$('#quizProgress').style.display='block';renderQuestion();Sound.play();}
+function renderQuestion(){quiz.answered=false;const q=quiz.list[quiz.index];$('#qNo').textContent=(quiz.index+1)+'/10';$('#qCorrect').textContent=quiz.correct;$('#qWrong').textContent=quiz.wrong;$('#qScore').textContent=quiz.correct*10;$('#qFill').style.width=(quiz.index/10*100)+'%';$('#questionText').textContent=q.q;$('#explanation').style.display='none';$('#nextQuestion').style.display='none';const opts=shuffle(q.o.map((v,i)=>({v,i})));$('#options').innerHTML=opts.map(o=>`<button class="option" data-index="${o.i}">${String.fromCharCode(65+o.i)}. ${o.v}</button>`).join('');$$('.option').forEach(b=>b.addEventListener('click',()=>{if(quiz.answered)return;quiz.answered=true;const ok=+b.dataset.index===q.a;if(ok)quiz.correct++;else quiz.wrong++;$$('.option').forEach(x=>{x.disabled=true;if(+x.dataset.index===q.a)x.classList.add('correct');});if(!ok)b.classList.add('wrong');$('#qCorrect').textContent=quiz.correct;$('#qWrong').textContent=quiz.wrong;$('#qScore').textContent=quiz.correct*10;$('#explanation').innerHTML=(ok?'✦ <b style="color:#9de5ad">Benar!</b> ':'<b style="color:#ff9a8d">Belum tepat.</b> ')+q.x;$('#explanation').style.display='block';$('#nextQuestion').style.display='inline-flex';$('#nextQuestion').textContent=quiz.index===quiz.list.length-1?'Lihat Hasil ↗':'Soal Berikutnya →';Sound.play(ok?'correct':'wrong');}));}
+function finishQuiz(){const score=quiz.correct*10;$('#quizPlay').style.display='none';$('#quizResult').style.display='block';$('#quizStats').style.display='none';$('#quizProgress').style.display='none';$('#finalScore').textContent=score;$('#finalMessage').textContent=`Jawaban benar: ${quiz.correct} · Jawaban salah: ${quiz.wrong}. `+(score>=90?'Luar biasa! Anda sangat mengenal peralatan dan keselamatan laboratorium.':score>=70?'Bagus! Terus tingkatkan pemahaman Anda.':'Pelajari kembali materi, lalu coba lagi.');Sound.play(score>=70?'correct':'click');}
+/* boot */
+window.addEventListener('load',()=>{setTimeout(()=>$('#loading').classList.add('hide'),900);});
+</script>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Simulasi Present Tense – MatokaLabs</title>
+<style>
+:root{
+  --bg0:#05061a; --bg1:#120b33; --cy:#38e8ff; --mg:#ff54d7; --gd:#ffc857;
+  --lm:#69f28c; --vi:#8f7bff; --rd:#ff5470; --tx:#eef2ff; --dim:#a9b2e0;
+  --glass:rgba(255,255,255,.055); --line:rgba(255,255,255,.14);
+  --disp:'Trebuchet MS','Segoe UI',Verdana,sans-serif;
+  --body:'Segoe UI',Tahoma,'Helvetica Neue',Arial,sans-serif;
+  --mono:Consolas,'Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;scroll-behavior:smooth}
+body{
+  font-family:var(--body);color:var(--tx);min-height:100vh;position:relative;
+  background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(143,123,255,.28), transparent 60%),
+    radial-gradient(900px 520px at -10% 30%, rgba(56,232,255,.16), transparent 55%),
+    radial-gradient(800px 600px at 110% 80%, rgba(255,84,215,.18), transparent 60%),
+    linear-gradient(160deg,var(--bg0) 0%,var(--bg1) 55%,#0a0725 100%);
+}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.35;z-index:0;pointer-events:none;animation:floaty 14s ease-in-out infinite alternate}
+.o1{width:340px;height:340px;background:radial-gradient(circle,#38e8ff,transparent 70%);top:-90px;left:-70px}
+.o2{width:380px;height:380px;background:radial-gradient(circle,#ff54d7,transparent 70%);bottom:-110px;right:-90px;animation-delay:-5s}
+.o3{width:260px;height:260px;background:radial-gradient(circle,#8f7bff,transparent 70%);top:40%;left:60%;animation-delay:-9s}
+@keyframes floaty{from{transform:translateY(-18px) scale(1)}to{transform:translateY(22px) scale(1.08)}}
+.wrap{width:min(1080px,94vw);margin:0 auto;position:relative;z-index:2}
+
+/* ============ LOADER ============ */
+#loader{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(900px 500px at 50% 20%,rgba(56,232,255,.12),transparent 60%),linear-gradient(160deg,#04051a,#140b38 60%,#070520);transition:opacity .7s ease}
+#loader.done{opacity:0;pointer-events:none}
+.l-ring{position:relative;width:150px;height:150px}
+.l-ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent}
+.l-ring i:nth-child(1){border-top-color:var(--cy);border-right-color:var(--cy);animation:spin 1.1s linear infinite;box-shadow:0 0 24px rgba(56,232,255,.5)}
+.l-ring i:nth-child(2){inset:14px;border-bottom-color:var(--mg);border-left-color:var(--mg);animation:spin 1.6s linear reverse infinite;box-shadow:0 0 24px rgba(255,84,215,.4)}
+.l-ring i:nth-child(3){inset:30px;border-top-color:var(--gd);animation:spin 2.2s linear infinite}
+.l-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.7}}
+.l-title{font-family:var(--disp);font-weight:900;font-size:clamp(2.1rem,7.5vw,4.3rem);letter-spacing:.16em;display:flex}
+.l-title span{display:inline-block;color:#fff;opacity:0;transform:translateY(-36px) rotateX(90deg);animation:letterIn .55s cubic-bezier(.2,.9,.3,1.4) forwards;
+  animation-delay:calc(var(--i)*80ms);text-shadow:0 0 14px rgba(56,232,255,.9),0 0 42px rgba(255,84,215,.55)}
+@keyframes letterIn{to{opacity:1;transform:none}}
+.l-sub{color:var(--dim);letter-spacing:.42em;font-size:.72rem;text-transform:uppercase;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.l-bar{width:min(320px,70vw);height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.l-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--mg),var(--gd));animation:load 3.9s ease forwards;box-shadow:0 0 14px var(--cy)}
+@keyframes load{to{width:100%}}
+.scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(56,232,255,.7),transparent);animation:scan 2.4s linear infinite}
+@keyframes scan{from{top:8%}to{top:92%}}
+
+/* ============ TOPBAR ============ */
+#topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(9,8,30,.6);border-bottom:1px solid var(--line)}
+.tb-in{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:900;letter-spacing:.12em;font-size:1.02rem;cursor:pointer;user-select:none}
+.brand .gem{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,var(--cy),var(--mg));box-shadow:0 0 16px rgba(56,232,255,.6);font-size:15px}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.6rem;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.nbtn{border:1px solid var(--line);background:var(--glass);color:var(--tx);padding:8px 14px;border-radius:99px;cursor:pointer;font-size:.82rem;font-weight:600;letter-spacing:.04em;transition:.25s}
+.nbtn:hover{transform:translateY(-2px);border-color:var(--cy);box-shadow:0 0 14px rgba(56,232,255,.35)}
+.nbtn.on{background:linear-gradient(135deg,rgba(56,232,255,.25),rgba(255,84,215,.25));border-color:var(--cy);box-shadow:0 0 16px rgba(56,232,255,.4)}
+#sndBtn,#fsBtn{min-width:42px}
+
+/* ============ PAGES ============ */
+main{position:relative;z-index:2;padding:26px 0 40px}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(10px);padding:20px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--mg),transparent);opacity:.8}
+.h-disp{font-family:var(--disp);font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.grad-cy{background:linear-gradient(90deg,var(--cy),#9ff5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-mg{background:linear-gradient(90deg,var(--mg),var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-lm{background:linear-gradient(90deg,var(--lm),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* HOME */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;margin-bottom:22px}
+.hero h1{font-size:clamp(1.7rem,4.6vw,3rem);line-height:1.12;margin:8px 0 12px;text-shadow:0 0 30px rgba(56,232,255,.25)}
+.hero p{color:var(--dim);max-width:52ch;line-height:1.65}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{font-size:.72rem;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);letter-spacing:.05em}
+.badge b{color:var(--cy)}
+.emblem{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:0 auto}
+.ring{position:absolute;border-radius:50%;border:1px dashed rgba(56,232,255,.4)}
+.r1{inset:0;animation:spin 22s linear infinite}
+.r2{inset:12%;border-color:rgba(255,84,215,.4);animation:spin 16s linear reverse infinite}
+.r3{inset:26%;border-color:rgba(255,200,87,.4);animation:spin 11s linear infinite}
+.core{position:absolute;inset:38%;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:1.5rem;
+  background:radial-gradient(circle at 35% 30%,#3de7ff,#8f7bff 55%,#ff54d7);box-shadow:0 0 46px rgba(56,232,255,.55),0 0 90px rgba(255,84,215,.3);animation:pulse 3s ease-in-out infinite}
+.sat{position:absolute;width:14px;height:14px;border-radius:50%;top:50%;left:50%;margin:-7px}
+.sat.s1{background:var(--cy);box-shadow:0 0 12px var(--cy);animation:orb1 22s linear infinite}
+.sat.s2{background:var(--mg);box-shadow:0 0 12px var(--mg);animation:orb2 16s linear infinite}
+.sat.s3{background:var(--gd);box-shadow:0 0 12px var(--gd);animation:orb3 11s linear infinite}
+@keyframes orb1{from{transform:rotate(0) translateX(calc(min(280px,72vw)/2))}to{transform:rotate(360deg) translateX(calc(min(280px,72vw)/2))}}
+@keyframes orb2{from{transform:rotate(0) translateX(calc(min(280px,72vw)*.38))}to{transform:rotate(-360deg) translateX(calc(min(280px,72vw)*.38))}}
+@keyframes orb3{from{transform:rotate(0) translateX(calc(min(280px,72vw)*.24))}to{transform:rotate(360deg) translateX(calc(min(280px,72vw)*.24))}}
+.menus{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.menu{cursor:pointer;transition:.3s;border-radius:20px;padding:22px 20px;position:relative;overflow:hidden}
+.menu:hover{transform:translateY(-6px) scale(1.015)}
+.menu .mi{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:12px}
+.menu h3{font-family:var(--disp);letter-spacing:.1em;font-size:1.15rem;margin-bottom:6px}
+.menu p{color:var(--dim);font-size:.85rem;line-height:1.55}
+.menu .go{margin-top:14px;display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.14em}
+.m-materi{border-color:rgba(143,123,255,.45)}.m-materi:hover{box-shadow:0 12px 34px rgba(143,123,255,.3)}
+.m-materi .mi{background:linear-gradient(135deg,#8f7bff,#5e46e0);box-shadow:0 0 20px rgba(143,123,255,.6)}
+.m-sim{border-color:rgba(56,232,255,.45)}.m-sim:hover{box-shadow:0 12px 34px rgba(56,232,255,.28)}
+.m-sim .mi{background:linear-gradient(135deg,#38e8ff,#1f9dff);box-shadow:0 0 20px rgba(56,232,255,.6)}
+.m-quiz{border-color:rgba(255,84,215,.45)}.m-quiz:hover{box-shadow:0 12px 34px rgba(255,84,215,.28)}
+.m-quiz .mi{background:linear-gradient(135deg,#ff54d7,#ff8a5c);box-shadow:0 0 20px rgba(255,84,215,.6)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-weight:800;font-family:var(--disp);
+  letter-spacing:.1em;padding:12px 22px;border-radius:14px;font-size:.9rem;color:#06121f;transition:.25s;text-transform:uppercase}
+.btn:active{transform:scale(.96)}
+.btn-cy{background:linear-gradient(135deg,#54f0ff,#1fb6ff);box-shadow:0 6px 20px rgba(56,232,255,.4)}
+.btn-cy:hover{box-shadow:0 8px 30px rgba(56,232,255,.65);transform:translateY(-2px)}
+.btn-mg{background:linear-gradient(135deg,#ff54d7,#ff8a5c);color:#210417;box-shadow:0 6px 20px rgba(255,84,215,.35)}
+.btn-mg:hover{box-shadow:0 8px 30px rgba(255,84,215,.6);transform:translateY(-2px)}
+.btn-gd{background:linear-gradient(135deg,#ffc857,#ff9d3d);box-shadow:0 6px 20px rgba(255,200,87,.35)}
+.btn-gh{background:var(--glass);color:var(--tx);border:1px solid var(--line)}
+.btn-gh:hover{border-color:var(--cy)}
+.btn.sm{padding:9px 15px;font-size:.76rem;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+
+/* MATERI */
+.mt-grid{display:grid;gap:16px}
+.frow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:10px}
+.ftag{font-family:var(--disp);font-weight:900;text-align:center;padding:10px 6px;border-radius:12px;font-size:1.05rem}
+.ftag.pos{background:rgba(105,242,140,.14);color:var(--lm);border:1px solid rgba(105,242,140,.5);box-shadow:0 0 14px rgba(105,242,140,.2)}
+.ftag.neg{background:rgba(255,84,112,.13);color:var(--rd);border:1px solid rgba(255,84,112,.5)}
+.ftag.int{background:rgba(56,232,255,.13);color:var(--cy);border:1px solid rgba(56,232,255,.5)}
+.fform{font-family:var(--mono);font-size:.95rem;color:#dff7ff;line-height:1.6;word-break:break-word}
+.note{border-left:3px solid var(--gd);background:rgba(255,200,87,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-size:.9rem;line-height:1.7;color:#f2e9cf}
+.note b{color:var(--gd)}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pair{font-family:var(--mono);font-size:.82rem;padding:7px 12px;border-radius:10px;background:rgba(56,232,255,.09);border:1px solid rgba(56,232,255,.3)}
+.pair b{color:var(--cy)}
+.ex{display:grid;gap:6px;margin-top:8px}
+.ex div{font-family:var(--mono);font-size:.86rem;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);line-height:1.5}
+.ex i{color:var(--dim);font-style:normal;font-family:var(--body);font-size:.78rem;display:block;margin-top:2px}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:.72rem;font-weight:700;margin:2px}
+.pill.g{background:rgba(105,242,140,.15);color:var(--lm)} .pill.r{background:rgba(255,84,112,.15);color:#ff9fb0} .pill.b{background:rgba(56,232,255,.15);color:var(--cy)} .pill.y{background:rgba(255,200,87,.15);color:var(--gd)}
+
+/* SIMULASI & QUIZ */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mode{cursor:pointer;text-align:center;padding:34px 18px;transition:.3s}
+.mode:hover{transform:translateY(-6px)}
+.mode .big{font-size:52px;margin-bottom:10px;display:inline-block;animation:floaty 4s ease-in-out infinite alternate}
+.mode-a:hover{box-shadow:0 14px 40px rgba(56,232,255,.3);border-color:var(--cy)}
+.mode-b:hover{box-shadow:0 14px 40px rgba(255,84,215,.3);border-color:var(--mg)}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.stat{padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:.8rem;min-width:82px;text-align:center}
+.stat b{display:block;font-size:1.05rem;font-family:var(--disp)}
+.stat.c b{color:var(--cy)}.stat.g b{color:var(--lm)}.stat.r b{color:var(--rd)}.stat.y b{color:var(--gd)}
+.pbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line);flex:1;min-width:140px}
+.pfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--mg),var(--gd));background-size:200% 100%;animation:shimmer 2.2s linear infinite;transition:width .5s ease;box-shadow:0 0 12px rgba(56,232,255,.5)}
+@keyframes shimmer{to{background-position:200% 0}}
+
+/* ===== PEMILIH KALIMAT (dropdown daftar) ===== */
+.pick{border-radius:16px;border:1px solid rgba(143,123,255,.5);background:linear-gradient(135deg,rgba(143,123,255,.16),rgba(56,232,255,.12));box-shadow:0 0 22px rgba(143,123,255,.22);margin-bottom:14px;overflow:hidden}
+.pick-bar{width:100%;display:flex;align-items:center;gap:10px;padding:16px 18px;background:none;border:none;color:var(--tx);cursor:pointer;text-align:left;font-size:clamp(1rem,2.4vw,1.25rem);font-weight:800;line-height:1.5;font-family:var(--body)}
+.pick-bar .chev{margin-left:auto;transition:.3s;color:var(--cy);flex:0 0 auto;font-size:1rem}
+.pick.open .chev{transform:rotate(180deg)}
+.pick-bar .tick{color:var(--lm);flex:0 0 auto}
+.pick-hint{font-size:.68rem;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;padding:0 18px 12px;font-weight:700}
+.pick-panel{display:none;border-top:1px solid var(--line);background:rgba(6,5,24,.6);padding:12px}
+.pick.open .pick-panel{display:block;animation:fadeUp .3s}
+#pickSearch{width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);margin-bottom:10px;font-size:.9rem;font-family:var(--body);outline:none}
+#pickSearch:focus{border-color:var(--cy);box-shadow:0 0 12px rgba(56,232,255,.3)}
+.pick-list{max-height:300px;overflow:auto;display:grid;gap:6px;padding-right:4px}
+.pick-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);cursor:pointer;font-size:.88rem;transition:.2s;line-height:1.45;font-family:var(--body)}
+.pick-item:hover{border-color:var(--cy);transform:translateX(4px);box-shadow:0 0 10px rgba(56,232,255,.2)}
+.pick-item.cur{border-color:var(--cy);background:rgba(56,232,255,.12);box-shadow:0 0 14px rgba(56,232,255,.3)}
+.pick-item.done{border-color:rgba(105,242,140,.5)}
+.pick-item .st{margin-left:auto;font-size:.9rem;flex:0 0 auto}
+.pick-empty{color:var(--dim);text-align:center;padding:18px;font-size:.85rem}
+
+.rowc{border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.3s}
+.rowc.win{border-color:var(--lm);box-shadow:0 0 24px rgba(105,242,140,.35)}
+.rowc.fail{border-color:var(--rd);animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rowh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rowh .fform{font-size:.74rem;color:var(--dim)}
+.slots{display:flex;flex-wrap:wrap;gap:10px}
+.slot{flex:1 1 150px;min-width:138px;background:rgba(0,0,0,.22);border:1px dashed rgba(255,255,255,.16);border-radius:13px;padding:8px;transition:.3s}
+.slot.ok{border-color:var(--lm);background:rgba(105,242,140,.08);box-shadow:0 0 14px rgba(105,242,140,.25)}
+.slot.bad{border-color:var(--rd);background:rgba(255,84,112,.08)}
+.slot .sl{font-size:.6rem;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);padding:9px 13px;border-radius:11px;cursor:pointer;font-size:.86rem;font-weight:600;transition:.2s;min-height:42px;font-family:var(--body)}
+.chip:hover{transform:translateY(-2px);border-color:var(--cy);box-shadow:0 0 12px rgba(56,232,255,.35)}
+.chip.sel{background:linear-gradient(135deg,rgba(56,232,255,.3),rgba(143,123,255,.3));border-color:var(--cy);box-shadow:0 0 16px rgba(56,232,255,.55)}
+.chip.ok{background:rgba(105,242,140,.2)!important;border-color:var(--lm)!important;color:#c9ffdb;box-shadow:0 0 14px rgba(105,242,140,.4);animation:pop .35s}
+.chip.bad{background:rgba(255,84,112,.2)!important;border-color:var(--rd)!important;color:#ffd2da;animation:shake .4s}
+.chip.fixed{cursor:default;background:rgba(255,200,87,.1);border-color:rgba(255,200,87,.5);color:var(--gd)}
+.chip.locked{pointer-events:none}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.fb{border-radius:14px;padding:14px 16px;margin-top:12px;display:none;line-height:1.7;font-size:.9rem;animation:fadeUp .4s}
+.fb.show{display:block}
+.fb.good{background:rgba(105,242,140,.1);border:1px solid rgba(105,242,140,.55);box-shadow:0 0 20px rgba(105,242,140,.25)}
+.fb.badf{background:rgba(255,84,112,.09);border:1px solid rgba(255,84,112,.55)}
+.fb .ans{font-family:var(--mono);font-size:.84rem;color:#dff7ff;display:block;margin-top:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* QUIZ */
+.opt{display:block;width:100%;text-align:left;margin-bottom:9px;padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);cursor:pointer;font-size:.92rem;transition:.2s;line-height:1.5}
+.opt:hover{border-color:var(--cy);transform:translateX(4px)}
+.opt.sel{border-color:var(--cy);background:linear-gradient(135deg,rgba(56,232,255,.22),rgba(143,123,255,.2));box-shadow:0 0 14px rgba(56,232,255,.35)}
+.opt.ok{border-color:var(--lm);background:rgba(105,242,140,.16)}
+.opt.bad{border-color:var(--rd);background:rgba(255,84,112,.14)}
+.opt.locked{pointer-events:none}
+.qtext{font-size:clamp(.98rem,2.4vw,1.18rem);font-weight:700;line-height:1.65;margin-bottom:16px}
+.qtext .hl{font-family:var(--mono);color:var(--cy);background:rgba(56,232,255,.1);padding:2px 8px;border-radius:8px;border:1px solid rgba(56,232,255,.35)}
+.catb{font-size:.66rem;letter-spacing:.2em;padding:5px 12px;border-radius:99px;background:linear-gradient(135deg,rgba(255,84,215,.25),rgba(143,123,255,.25));border:1px solid rgba(255,84,215,.5);color:#ffc9ee;font-weight:800;text-transform:uppercase;display:inline-block;margin-bottom:12px}
+.ansline{display:flex;flex-wrap:wrap;gap:6px;min-height:56px;padding:10px;border-radius:13px;border:2px dashed rgba(56,232,255,.4);background:rgba(56,232,255,.05);margin-bottom:12px;align-items:center}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.tok{font-family:var(--mono)}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.4);font-size:.86rem;line-height:1.65;color:#f6ecd2;display:none}
+.why.show{display:block;animation:fadeUp .35s}
+
+/* MODAL + TOAST */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,4,18,.75);backdrop-filter:blur(8px)}
+.modal.show{display:flex}
+.mcard{width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:20px;background:linear-gradient(165deg,#171040,#0c0827);border:1px solid rgba(143,123,255,.5);box-shadow:0 0 60px rgba(143,123,255,.35);padding:24px;animation:pop .4s}
+.score-big{font-family:var(--disp);font-weight:900;font-size:clamp(3rem,10vw,4.6rem);text-align:center;line-height:1;
+  background:linear-gradient(90deg,var(--cy),var(--mg),var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pb-item{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.03);font-size:.86rem;line-height:1.6}
+.pb-item .q{font-weight:700;margin-bottom:6px}
+.pb-item .uaw.ok{color:var(--lm)}.pb-item .uaw.bad{color:#ff9fb0}
+.pb-item .k{color:var(--cy)} .pb-item .w{color:var(--dim);font-size:.8rem;display:block;margin-top:5px}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px)}
+.toast{padding:12px 18px;border-radius:13px;font-size:.86rem;font-weight:600;backdrop-filter:blur(10px);animation:fadeUp .3s;border:1px solid var(--line);background:rgba(20,16,55,.9);box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center}
+.toast.t-g{border-color:var(--lm);box-shadow:0 0 18px rgba(105,242,140,.3)}
+.toast.t-r{border-color:var(--rd);box-shadow:0 0 18px rgba(255,84,112,.3)}
+.toast.t-c{border-color:var(--cy);box-shadow:0 0 18px rgba(56,232,255,.3)}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:18px 0 22px;text-align:center;color:var(--dim);font-size:.8rem;background:rgba(6,5,22,.5);backdrop-filter:blur(8px)}
+footer b{color:var(--tx)} footer .hrt{color:var(--mg)}
+.back-link{background:none;border:none;color:var(--dim);cursor:pointer;font-size:.82rem;margin-bottom:12px;letter-spacing:.06em}
+.back-link:hover{color:var(--cy)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.menus{grid-template-columns:1fr}.mode-grid{grid-template-columns:1fr}}
+@media(max-width:640px){nav{margin-left:0;width:100%;order:3}.frow{grid-template-columns:1fr}.card{padding:15px}.slot{flex:1 1 100%}.acts .btn{flex:1}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="scan"></div>
+  <div class="l-ring"><i></i><i></i><i></i><div class="l-core">⚛️</div></div>
+  <div class="l-title"><span style="--i:0">M</span><span style="--i:1">A</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">K</span><span style="--i:5">A</span><span style="--i:6">L</span><span style="--i:7">A</span><span style="--i:8">B</span><span style="--i:9">S</span></div>
+  <div class="l-sub">Interactive English Laboratory</div>
+  <div class="l-bar"><i></i></div>
+</div>
+
+<canvas id="fx"></canvas>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- TOPBAR -->
+<header id="topbar"><div class="wrap tb-in">
+  <div class="brand" data-act="go" data-page="home"><div class="gem">◈</div><div>MATOKA<span style="color:var(--cy)">LABS</span><small>English Laboratory</small></div></div>
+  <nav>
+    <button class="nbtn" data-act="go" data-page="home">🏠 Beranda</button>
+    <button class="nbtn" data-act="go" data-page="materi">📘 Materi</button>
+    <button class="nbtn" data-act="go" data-page="simulasi">🧪 Simulasi</button>
+    <button class="nbtn" data-act="go" data-page="quis">🎯 Quis</button>
+    <button class="nbtn" id="sndBtn" data-act="snd" title="Suara">🔊</button>
+    <button class="nbtn" id="fsBtn" data-act="fs" title="Layar penuh">⛶</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+
+<!-- ================= HOME ================= -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="card">
+      <span class="pill b">⚡ SIMPLE PRESENT TENSE</span>
+      <h1 class="h-disp">Portal <span class="grad-cy">Simulasi</span><br><span class="grad-mg">Present Tense</span></h1>
+      <p>Selamat datang di laboratorium Bahasa Inggris futuristik MatokaLabs! Pelajari rumus, susun kalimat seperti ilmuwan, dan taklukkan kuis dengan ribuan kosakata yang diacak tanpa henti. 🚀</p>
+      <div class="badge-row">
+        <span class="badge">🎨 <b id="stAdj">0</b> Adjective</span>
+        <span class="badge">📦 <b id="stNoun">0</b> Noun</span>
+        <span class="badge">⚙️ <b id="stVerb">0</b> Verb (V1·V2·V3)</span>
+        <span class="badge">🧬 <b>200</b> Kalimat Simulasi</span>
+      </div>
+    </div>
+    <div class="emblem"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="core">PT</div><div class="sat s1"></div><div class="sat s2"></div><div class="sat s3"></div></div>
+  </div>
+  <div class="menus">
+    <div class="card menu m-materi" data-act="go" data-page="materi"><div class="mi">📘</div><h3 class="grad-cy">1 · MATERI</h3><p>Rumus kalimat Verbal &amp; Nominal, aturan DO/DOES, IS/AM/ARE, dan akhiran -s/-es dengan contoh lengkap.</p><span class="go" style="color:var(--vi)">MASUK →</span></div>
+    <div class="card menu m-sim" data-act="go" data-page="simulasi"><div class="mi">🧪</div><h3 class="grad-mg">2 · SIMULASI</h3><p>Pilih kalimat sesukamu dari daftar, susun dengan chip kata. Setiap kolom diperiksa satu per satu — hijau = benar, merah = salah!</p><span class="go" style="color:var(--cy)">MASUK →</span></div>
+    <div class="card menu m-quiz" data-act="go" data-page="quis"><div class="mi">🎯</div><h3 class="grad-lm">3 · QUIS</h3><p>10 soal acak per sesi: konsep, rumus, terjemahan, sampai susun kalimat. Main lagi = soal baru!</p><span class="go" style="color:var(--mg)">MASUK →</span></div>
+  </div>
+</section>
+
+<!-- ================= MATERI ================= -->
+<section class="page" id="page-materi"><div class="mt-grid">
+  <div class="card">
+    <span class="pill b">⚡ SIMPLE PRESENT TENSE</span>
+    <h2 class="h-disp" style="margin:8px 0 6px;font-size:1.5rem">Apa itu Present Tense?</h2>
+    <p style="color:var(--dim);line-height:1.7;font-size:.94rem">Simple Present Tense dipakai untuk menyatakan <b style="color:var(--cy)">kebiasaan</b>, <b style="color:var(--mg)">fakta</b>, dan <b style="color:var(--gd)">kebenaran umum</b> yang terjadi saat ini. Ada dua jenis kalimat: <span class="pill g">VERBAL → pakai Kata Kerja</span> dan <span class="pill r">NOMINAL → pakai To Be (is/am/are)</span>.</p>
+    <div class="note">⏰ <b>Keterangan waktu</b> yang sering muncul: <span class="pill y">every day</span><span class="pill y">every morning</span><span class="pill y">always</span><span class="pill y">usually</span><span class="pill y">often</span><span class="pill y">sometimes</span><span class="pill y">never</span></div>
+  </div>
+
+  <div class="card">
+    <span class="pill g">BAGIAN 1</span>
+    <h2 class="h-disp grad-cy" style="margin:8px 0 14px;font-size:1.35rem">Rumus Kalimat Verbal</h2>
+    <div class="frow"><div class="ftag pos">+ POS</div><div class="fform">Subject + Verb 1 (-s/-es) + Object<br><small style="color:var(--dim)">Contoh: She <b style="color:var(--lm)">cooks</b> dinner.</small></div></div>
+    <div class="frow"><div class="ftag neg">− NEG</div><div class="fform">Subject + Do/Does + Not + Verb 1 + Object<br><small style="color:var(--dim)">Contoh: She <b style="color:var(--rd)">does not cook</b> dinner.</small></div></div>
+    <div class="frow"><div class="ftag int">? INT</div><div class="fform">Do/Does + Subject + Verb 1 + Object?<br><small style="color:var(--dim)">Contoh: <b style="color:var(--cy)">Does</b> she <b style="color:var(--cy)">cook</b> dinner?</small></div></div>
+    <div class="note">📌 <b>Pemakaian DO / Verb 1:</b><br>• Gunakan <b>DO</b> + Verb 1 tanpa -s/-es jika subjeknya <b>I, You, We, They</b>.<br>• Gunakan <b>DOES</b> jika subjeknya <b>He, She, It</b>, atau <b>nama orang tunggal</b> (Rina, Budi, the cat…).<br>• Pada kalimat <b>negatif</b> dan <b>tanya</b>, kata kerja <b>kembali ke bentuk dasar</b> karena sudah ada DOES → <i>She does not <u>cook</u></i> (BUKAN cooks).</div>
+    <h4 class="h-disp" style="margin:14px 0 8px;font-size:.95rem;color:var(--gd)">🔧 Aturan Penambahan -s / -es pada Verb 1</h4>
+    <div class="frow"><div class="ftag int" style="font-size:.7rem">ATURAN 1</div><div class="fform">Umumnya → tambah <b>-s</b><div class="pairs"><span class="pair">play → <b>plays</b></span><span class="pair">eat → <b>eats</b></span><span class="pair">read → <b>reads</b></span><span class="pair">drink → <b>drinks</b></span></div></div></div>
+    <div class="frow"><div class="ftag neg" style="font-size:.7rem">ATURAN 2</div><div class="fform">Berakhiran <b>-o, -s, -x, -ch, -sh, -z</b> → tambah <b>-es</b><div class="pairs"><span class="pair">watch → <b>watches</b></span><span class="pair">go → <b>goes</b></span><span class="pair">wash → <b>washes</b></span><span class="pair">fix → <b>fixes</b></span></div></div></div>
+    <div class="frow"><div class="ftag pos" style="font-size:.7rem">ATURAN 3</div><div class="fform">Konsonan + <b>y</b> → y berubah menjadi <b>-ies</b><div class="pairs"><span class="pair">study → <b>studies</b></span><span class="pair">carry → <b>carries</b></span><span class="pair">cry → <b>cries</b></span><span class="pair">fly → <b>flies</b></span></div></div></div>
+    <div class="note">💡 Contoh lengkap (Verbal):<div class="ex">
+      <div>+ She cooks dinner. <i>Dia (♀) memasak makan malam.</i></div>
+      <div>− She does not cook dinner. <i>Dia tidak memasak makan malam.</i></div>
+      <div>? Does she cook dinner? <i>Apakah dia memasak makan malam?</i></div>
+      <div>+ They play football. <i>Mereka bermain sepak bola.</i></div>
+      <div>− They do not play football. <i>Mereka tidak bermain sepak bola.</i></div>
+      <div>? Do they play football? <i>Apakah mereka bermain sepak bola?</i></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <span class="pill r">BAGIAN 2</span>
+    <h2 class="h-disp grad-mg" style="margin:8px 0 14px;font-size:1.35rem">Rumus Kalimat Nominal — Menggunakan To Be</h2>
+    <div class="frow"><div class="ftag pos">+ POS</div><div class="fform">Subject + To Be (Is/Am/Are) + Nominal<br><small style="color:var(--dim)">Contoh: I <b style="color:var(--lm)">am</b> happy.</small></div></div>
+    <div class="frow"><div class="ftag neg">− NEG</div><div class="fform">Subject + To Be (Is/Am/Are) + Not + Nominal<br><small style="color:var(--dim)">Contoh: I <b style="color:var(--rd)">am not</b> happy.</small></div></div>
+    <div class="frow"><div class="ftag int">? INT</div><div class="fform">To Be (Is/Am/Are) + Subject + Nominal?<br><small style="color:var(--dim)">Contoh: <b style="color:var(--cy)">Am</b> I happy?</small></div></div>
+    <div class="note">🎯 <b>Pasangan To Be:</b><br>• <b>AM</b> → hanya untuk <b>I</b>.<br>• <b>IS</b> → untuk <b>He, She, It</b>, dan nama orang tunggal.<br>• <b>ARE</b> → untuk <b>You, We, They</b>.<br><br>Kalimat nominal <b>TIDAK memakai kata kerja utama</b> — predikatnya berupa kata sifat (happy), kata benda (a student), atau keterangan (at home) yang didahului To Be.</div>
+    <div class="pairs" style="margin-bottom:6px"><span class="pair">I → <b>am</b></span><span class="pair">He/She/It → <b>is</b></span><span class="pair">You/We/They → <b>are</b></span></div>
+    <div class="note">💡 Contoh lengkap (Nominal):<div class="ex">
+      <div>+ I am happy. <i>Saya bahagia.</i></div>
+      <div>− I am not happy. <i>Saya tidak bahagia.</i></div>
+      <div>? Am I happy? <i>Apakah saya bahagia?</i></div>
+      <div>+ Rina is a student. <i>Rina seorang siswa.</i></div>
+      <div>− Rina is not a student. <i>Rina bukan seorang siswa.</i></div>
+      <div>? Is Rina a student? <i>Apakah Rina seorang siswa?</i></div>
+    </div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn btn-cy" data-act="go" data-page="simulasi">🧪 COBA SIMULASI</button>
+      <button class="btn btn-mg" data-act="go" data-page="quis">🎯 LANGSUNG QUIS</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= SIMULASI ================= -->
+<section class="page" id="page-simulasi">
+  <div id="sim-menu">
+    <h2 class="h-disp" style="margin-bottom:6px">🧪 Laboratorium <span class="grad-cy">Kalimat</span></h2>
+    <p style="color:var(--dim);margin-bottom:16px;font-size:.92rem">Pilih mode, lalu <b>klik baris kalimat</b> untuk membuka daftar dan memilih kalimat mana saja sesukamu. Susun dengan chip, tekan <b>LIHAT JAWABAN</b>: <span class="pill g">HIJAU benar</span><span class="pill r">MERAH salah</span></p>
+    <div class="mode-grid">
+      <div class="card mode mode-a" data-act="sim-open" data-mode="verbal"><span class="big">🗣️</span><h3 class="h-disp grad-cy">A · KALIMAT VERBAL</h3><p style="color:var(--dim);margin-top:6px">Memakai kata kerja (Verb 1) · aturan -s/-es &amp; do/does</p></div>
+      <div class="card mode mode-b" data-act="sim-open" data-mode="nominal"><span class="big">🧬</span><h3 class="h-disp grad-mg">B · KALIMAT NOMINAL</h3><p style="color:var(--dim);margin-top:6px">Memakai To Be · aturan is/am/are</p></div>
+    </div>
+  </div>
+  <div id="sim-work" style="display:none"></div>
+</section>
+
+<!-- ================= QUIS ================= -->
+<section class="page" id="page-quis">
+  <div id="quiz-menu">
+    <h2 class="h-disp" style="margin-bottom:6px">🎯 Arena <span class="grad-mg">Quis</span></h2>
+    <div class="card" style="max-width:620px">
+      <p style="line-height:1.8;font-size:.92rem;color:var(--dim)">
+        ⚡ <b style="color:var(--tx)">10 soal</b> per sesi, diacak dari bank soal.<br>
+        🧠 Jenis: konsep, rumus, do/does, to be, melengkapi, terjemahan, jenis kalimat, bentuk kalimat, perbaikan, dan susun kalimat.<br>
+        📊 Nilai otomatis + pembahasan lengkap di akhir sesi.<br>
+        🔁 Tekan <b style="color:var(--gd)">MAIN LAGI</b> → soal diacak ulang, tidak akan sama persis!</p>
+      <div style="margin-top:16px"><button class="btn btn-mg" data-act="quiz-start">🚀 MULAI QUIS</button></div>
+    </div>
+  </div>
+  <div id="quiz-work" style="display:none"></div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">
+  <b>MATOKALABS</b> · Interactive English Laboratory<br>
+  Developed by <b>F.M WebStore</b> / <b>MatokaLabs</b> <span class="hrt">♥</span> Simple Present Tense Simulator
+</div></footer>
+
+<div id="toasts"></div>
+<div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
+
+<script>
+/* ================================================================
+   MATOKALABS — SIMULASI PRESENT TENSE (+ tombol layar penuh)
+   ================================================================ */
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+
+/* ================= DATABASE KOSAKATA ================= */
+const ADJ_RAW="happy:bahagia|sad:sedih|angry:marah|tired:lelah|busy:sibuk|ready:siap|beautiful:cantik|handsome:ganteng|cute:lucu|smart:pintar|clever:cerdas|strong:kuat|weak:lemah|fast:cepat|slow:lambat|big:besar|small:kecil|tall:tinggi|short:pendek|long:panjang|young:muda|old:tua|new:baru|clean:bersih|dirty:kotor|hot:panas|cold:dingin|warm:hangat|cool:sejuk|dark:gelap|bright:terang|easy:mudah|difficult:sulit|expensive:mahal|cheap:murah|rich:kaya|poor:miskin|healthy:sehat|sick:sakit|safe:aman|dangerous:berbahaya|important:penting|simple:sederhana|lazy:malas|diligent:rajin|brave:berani|afraid:takut|hungry:lapar|thirsty:haus|full:kenyang|empty:kosong|heavy:berat|light:ringan|soft:lembut|hard:keras|sweet:manis|sour:asam|bitter:pahit|spicy:pedas|delicious:lezat|fresh:segar|ripe:matang|dry:kering|wet:basah|noisy:berisik|quiet:tenang|calm:kalem|friendly:ramah|rude:kasar|polite:sopan|honest:jujur|fair:adil|wise:bijaksana|strict:tegas|funny:kocak|serious:serius|excited:bersemangat|bored:bosan|surprised:terkejut|confused:bingung|worried:khawatir|nervous:gugup|lonely:kesepian|proud:bangga|shy:pemalu|lucky:beruntung|famous:terkenal|careful:hati-hati|careless:ceroboh|patient:sabar|creative:kreatif|loyal:setia|cheerful:ceria|kind:baik hati|generous:dermawan|selfish:egois";
+
+const NOUNS_RAW="book:buku|pen:pulpen|pencil:pensil|eraser:penghapus|ruler:penggaris|bag:tas|desk:meja belajar|chair:kursi|classroom:ruang kelas|board:papan tulis|paper:kertas|notebook:buku catatan|scissors:gunting|glue:lem|marker:spidol|crayon:krayon|calculator:kalkulator|dictionary:kamus|map:peta|globe:globe|library:perpustakaan|laboratory:laboratorium|canteen:kantin|office:kantor|homework:PR|exam:ujian|lesson:pelajaran|subject:mata pelajaran|schedule:jadwal|grade:nilai|report:rapor|certificate:ijazah|chalk:kapur|stapler:stapler|envelope:amplop|stamp:perangko|folder:map|document:dokumen|presentation:presentasi|whiteboard:papan putih|house:rumah|door:pintu|window:jendela|wall:dinding|floor:lantai|roof:atap|room:kamar|kitchen:dapur|bedroom:kamar tidur|bathroom:kamar mandi|garden:kebun|garage:garasi|fence:pagar|mirror:cermin|lamp:lampu|sofa:sofa|bed:tempat tidur|pillow:bantal|blanket:selimut|carpet:karpet|curtain:gorden|shelf:rak|drawer:laci|key:kunci|lock:gembok|clock:jam dinding|fan:kipas angin|television:televisi|radio:radio|camera:kamera|phone:telepon|computer:komputer|keyboard:papan ketik|mouse:mouse|screen:layar|printer:printer|speaker:speaker|remote:remote|switch:sakelar|plug:colokan|cable:kabel|battery:baterai|fridge:kulkas|stove:kompor|oven:oven|spoon:sendok|fork:garpu|knife:pisau|plate:piring|bowl:mangkuk|glass:gelas|cup:cangkir|bottle:botol|pan:wajan|pot:panci|kettle:teko|sink:wastafel|towel:handuk|soap:sabun|broom:sapu|mop:pel|bucket:ember|basket:keranjang|box:kotak|candle:lilin|vase:vas|painting:lukisan|photo:foto|umbrella:payung|rice:nasi|bread:roti|noodle:mi|egg:telur|meat:daging|chicken:ayam|fish:ikan|beef:daging sapi|soup:sup|salad:salad|cake:kue|cookie:kue kering|candy:permen|chocolate:cokelat|sugar:gula|salt:garam|pepper:merica|oil:minyak|butter:mentega|cheese:keju|milk:susu|coffee:kopi|tea:teh|juice:jus|water:air|soda:soda|apple:apel|banana:pisang|orange:jeruk|mango:mangga|grape:anggur|melon:melon|watermelon:semangka|papaya:pepaya|pineapple:nanas|strawberry:stroberi|coconut:kelapa|lemon:lemon|avocado:alpukat|tomato:tomat|potato:kentang|carrot:wortel|onion:bawang merah|garlic:bawang putih|cucumber:mentimun|spinach:bayam|corn:jagung|bean:kacang|peanut:kacang tanah|breakfast:sarapan|lunch:makan siang|dinner:makan malam|snack:camilan|sauce:saus|jam:selai|honey:madu|ice:es|fried rice:nasi goreng|satay:sate|rendang:rendang|porridge:bubur|biscuit:biskuit|pudding:puding|pancake:panekuk|waffle:wafel|cereal:sereal|sandwich:roti lapis|burger:burger|pizza:piza|pasta:pasta|curry:kari|steak:bistik|dessert:makanan penutup|cat:kucing|dog:anjing|bird:burung|horse:kuda|cow:sapi|goat:kambing|sheep:domba|rabbit:kelinci|rat:tikus|lion:singa|tiger:harimau|bear:beruang|wolf:serigala|fox:rubah|deer:rusa|elephant:gajah|giraffe:jerapah|monkey:monyet|gorilla:gorila|zebra:zebra|camel:unta|kangaroo:kanguru|panda:panda|snake:ular|lizard:kadal|frog:katak|turtle:kura-kura|crocodile:buaya|whale:paus|dolphin:lumba-lumba|shark:hiu|octopus:gurita|crab:kepiting|shrimp:udang|ant:semut|bee:lebah|butterfly:kupu-kupu|mosquito:nyamuk|fly:lalat|spider:laba-laba|worm:cacing|eagle:elang|owl:burung hantu|parrot:burung beo|pigeon:merpati|duck:bebek|goose:angsa|turkey:kalkun|hamster:hamster|squirrel:tupai|donkey:keledai|buffalo:kerbau|pig:babi|bat:kelelawar|penguin:penguin|seal:anjing laut|hippo:kuda nil|rhino:badak|hedgehog:landak|peacock:merak|goldfish:ikan mas|beetle:kumbang|snail:siput|jellyfish:ubur-ubur|flamingo:flamingo|head:kepala|hair:rambut|face:wajah|eye:mata|ear:telinga|nose:hidung|mouth:mulut|tooth:gigi|tongue:lidah|lip:bibir|neck:leher|shoulder:bahu|arm:lengan|elbow:siku|hand:tangan|finger:jari|thumb:ibu jari|chest:dada|stomach:perut|back:punggung|waist:pinggang|leg:kaki|knee:lutut|foot:telapak kaki|toe:jari kaki|skin:kulit|bone:tulang|blood:darah|heart:jantung|brain:otak|muscle:otot|nail:kuku|cheek:pipi|forehead:dahi|beard:jenggot|shirt:kemeja|pants:celana|jeans:jins|skirt:rok|dress:gaun|jacket:jaket|coat:mantel|sweater:sweter|vest:rompi|hat:topi|cap:topi pet|sock:kaus kaki|shoe:sepatu|boot:sepatu bot|sandal:sandal|slipper:selop|glove:sarung tangan|scarf:syal|belt:ikat pinggang|tie:dasi|uniform:seragam|suit:setelan|pocket:saku|button:kancing|zipper:resleting|glasses:kacamata|sunglasses:kacamata hitam|watch:jam tangan|ring:cincin|necklace:kalung|bracelet:gelang|earring:anting|wallet:dompet|purse:tas kecil|school:sekolah|hospital:rumah sakit|clinic:klinik|pharmacy:apotek|bank:bank|market:pasar|supermarket:supermarket|mall:mal|shop:toko|store:kedai|restaurant:restoran|cafe:kafe|hotel:hotel|airport:bandara|station:stasiun|terminal:terminal|harbor:pelabuhan|museum:museum|park:taman|zoo:kebun binatang|cinema:bioskop|theater:teater|stadium:stadion|factory:pabrik|warehouse:gudang|prison:penjara|court:pengadilan|palace:istana|castle:kastil|bridge:jembatan|tower:menara|monument:monumen|fountain:air mancur|statue:patung|city:kota|village:desa|town:kota kecil|street:jalan raya|road:jalanan|highway:jalan tol|sidewalk:trotoar|intersection:persimpangan|mosque:masjid|church:gereja|temple:kuil|embassy:kedutaan|post office:kantor pos|police station:kantor polisi|gas station:SPBU|barbershop:pangkas rambut|laundry:binatu|gym:pusat kebugaran|pool:kolam renang|beach:pantai|island:pulau|car:mobil|bus:bus|truck:truk|van:minibus|taxi:taksi|motorcycle:sepeda motor|bicycle:sepeda|train:kereta api|airplane:pesawat|ship:kapal|boat:perahu|ferry:kapal feri|helicopter:helikopter|scooter:skuter|wheel:roda|tire:ban|engine:mesin penggerak|fuel:bahan bakar|ticket:tiket|passenger:penumpang|driver:sopir|pilot:pilot|captain:kapten|traffic:lalu lintas|journey:perjalanan|trip:wisata|luggage:bagasi|suitcase:koper|helmet:helm|seat:tempat duduk|sun:matahari|moon:bulan|star:bintang|sky:langit|cloud:awan|rain:hujan|snow:salju|wind:angin|storm:badai|thunder:guntur|lightning:kilat|rainbow:pelangi|mountain:gunung|hill:bukit|valley:lembah|river:sungai|lake:danau|sea:laut|ocean:samudra|forest:hutan|jungle:rimba|tree:pohon|flower:bunga|grass:rumput|leaf:daun|root:akar|branch:dahan|seed:biji|fruit:buah|stone:batu|rock:batu karang|sand:pasir|soil:tanah|mud:lumpur|fire:api|wave:ombak|waterfall:air terjun|cave:gua|desert:gurun|field:ladang|farm:peternakan|air:udara|weather:cuaca|season:musim|climate:iklim|person:orang|man:pria|woman:wanita|child:anak|boy:anak laki-laki|girl:anak perempuan|baby:bayi|adult:orang dewasa|people:orang-orang|teacher:guru|student:siswa|pupil:murid|doctor:dokter|nurse:perawat|dentist:dokter gigi|police:polisi|soldier:tentara|firefighter:pemadam kebakaran|farmer:petani|fisherman:nelayan|worker:pekerja|singer:penyanyi|dancer:penari|artist:seniman|painter:pelukis|writer:penulis|poet:penyair|journalist:jurnalis|reporter:reporter|photographer:fotografer|chef:koki|cook:juru masak|waiter:pelayan|cashier:kasir|barber:tukang cukur|tailor:penjahit|mechanic:mekanik|electrician:tukang listrik|engineer:insinyur|architect:arsitek|scientist:ilmuwan|programmer:programmer|lawyer:pengacara|judge:hakim|guard:satpam|janitor:penjaga sekolah|manager:manajer|director:direktur|president:presiden|minister:menteri|governor:gubernur|mayor:walikota|king:raja|queen:ratu|prince:pangeran|princess:putri|hero:pahlawan|villain:penjahat|neighbor:tetangga|guest:tamu|customer:pelanggan|audience:penonton|team:tim|player:pemain|coach:pelatih|referee:wasit|leader:pemimpin|assistant:asisten|secretary:sekretaris|librarian:pustakawan|veterinarian:dokter hewan|astronaut:astronot|magician:pesulap|translator:penerjemah|guide:pemandu wisata|babysitter:pengasuh|carpenter:tukang kayu|plumber:tukang pipa|blacksmith:pandai besi|baker:tukang roti|butcher:tukang daging|steward:pramugara|stewardess:pramugari|imam:imam|priest:pendeta|professor:profesor|tutor:guru les|mentor:mentor|volunteer:relawan|employee:karyawan|employer:pemberi kerja|boss:atasan|colleague:rekan kerja|partner:mitra|client:klien|owner:pemilik|founder:pendiri|investor:investor|trader:pedagang|seller:penjual|buyer:pembeli|supplier:pemasok|agent:agen|family:keluarga|father:ayah|mother:ibu|parent:orang tua|son:putra|daughter:putri|brother:saudara laki-laki|sister:saudara perempuan|uncle:paman|aunt:bibi|cousin:sepupu|grandfather:kakek|grandmother:nenek|grandchild:cucu|husband:suami|wife:istri|time:waktu|minute:menit|hour:jam|day:hari|week:minggu|month:bulan (waktu)|year:tahun|decade:dekade|century:abad|moment:momen|age:usia|birthday:ulang tahun|holiday:liburan|festival:festival|tradition:tradisi|culture:budaya|language:bahasa|word:kata|sentence:kalimat|letter:huruf|number:angka|price:harga|cost:biaya|money:uang|coin:koin|cash:uang tunai|salary:gaji|tax:pajak|discount:diskon|profit:keuntungan|loss:kerugian|debt:utang|gift:hadiah|prize:penghargaan|reward:imbalan|trophy:piala|medal:medali|flag:bendera|symbol:simbol|sign:tanda|shape:bentuk|size:ukuran|color:warna|idea:ide|dream:mimpi|hope:harapan|love:cinta|peace:perdamaian|war:perang|problem:masalah|solution:solusi|answer:jawaban|question:pertanyaan|reason:alasan|result:hasil|chance:kesempatan|choice:pilihan|change:perubahan|difference:perbedaan|experience:pengalaman|memory:kenangan|knowledge:pengetahuan|skill:keahlian|talent:bakat|effort:usaha|success:kesuksesan|failure:kegagalan|victory:kemenangan|defeat:kekalahan|goal:tujuan|plan:rencana|project:proyek|task:tugas|duty:kewajiban|rule:aturan|law:hukum|right:hak|freedom:kebebasan|justice:keadilan|truth:kebenaran|lie:kebohongan|secret:rahasia|message:pesan|news:berita|story:cerita|history:sejarah|future:masa depan|past:masa lalu|soccer:sepak bola|basketball:bola basket|volleyball:bola voli|tennis:tenis|badminton:bulu tangkis|swimming:renang|running:lari|cycling:bersepeda|boxing:tinju|chess:catur|game:permainan|match:pertandingan|score:skor|racket:raket|ball:bola|net:jaring|guitar:gitar|piano:piano|violin:biola|drum:drum|flute:suling|trumpet:terompet|song:lagu|music:musik|melody:melodi|movie:film|concert:konser|novel:novel|comic:komik|doll:boneka|toy:mainan|kite:layang-layang|puzzle:teka-teki|hobby:hobi|canvas:kanvas|brush:kuas|art:seni|sport:olahraga|race:balapan|competition:kompetisi|champion:juara|winner:pemenang|supporter:pendukung|hammer:palu|screwdriver:obeng|wrench:kunci inggris|drill:bor|saw:gergaji|axe:kapak|rope:tali|ladder:tangga|needle:jarum|thread:benang|screw:sekrup|bolt:baut|wire:kawat|tool:alat|machine:mesin|robot:robot|internet:internet|website:situs web|email:email|password:kata sandi|app:aplikasi|software:perangkat lunak|hardware:perangkat keras|database:basis data|network:jaringan|server:server|signal:sinyal|wifi:wifi|smartphone:ponsel pintar|tablet:tablet|laptop:laptop|charger:pengisi daya|headset:headset|microphone:mikrofon|headphone:headphone|console:konsol|joystick:joystick|pixel:piksel|emoji:emoji|sticker:stiker|video:video|image:gambar|blog:blog|account:akun|link:tautan|icon:ikon|file:berkas|spreadsheet:lembar kerja|technology:teknologi|science:ilmu|research:riset|experiment:eksperimen|discovery:penemuan|invention:invensi|data:data|information:informasi|system:sistem|program:program|code:kode|algorithm:algoritma|crowd:kerumunan|queue:antrean|line:garis|corner:sudut|edge:tepi|center:pusat|side:sisi|surface:permukaan|top:bagian atas|bottom:bagian bawah|front:bagian depan|direction:arah|distance:jarak|speed:kecepatan|weight:berat|height:tinggi badan|length:panjang|width:lebar|depth:kedalaman|temperature:suhu|degree:derajat|percent:persen|half:setengah|quarter:seperempat|pair:pasangan|group:kelompok|class:kelas|level:level|stage:tahap|step:langkah|way:cara|method:metode|process:proses|event:acara|activity:aktivitas|action:aksi|situation:situasi|condition:kondisi|state:keadaan|opportunity:peluang|habit:kebiasaan|behavior:perilaku|attitude:sikap|feeling:perasaan|emotion:emosi|smile:senyum|laugh:tawa|tear:air mata|voice:suara|sound:bunyi|noise:kebisingan|silence:keheningan|smell:aroma|touch:sentuhan|view:pemandangan|scene:adegan|world:dunia|country:negara|nation:bangsa|government:pemerintah|bakery:toko roti|bookstore:toko buku|aquarium:akuarium|playground:taman bermain|square:alun-alun|alley:gang|tunnel:terowongan|campus:kampus|university:universitas|kindergarten:taman kanak-kanak|dormitory:asrama|apartment:apartemen|building:gedung|skyscraper:pencakar langit|cemetery:pemakaman|lighthouse:mercusuar|dam:bendungan|well:sumur|rice field:sawah|barn:lumbung|greenhouse:rumah kaca|rose:mawar|jasmine:melati|orchid:anggrek|sunflower:bunga matahari|tulip:tulip|daisy:aster|bamboo:bambu|palm:palem|pine:pinus|weed:rumput liar|bush:semak|moss:lumut|mushroom:jamur|fern:pakis|cactus:kaktus|vine:tanaman merambat|harvest:panen|crop:tanaman panen|drought:kekeringan|flood:banjir|earthquake:gempa|tsunami:tsunami|volcano:gunung berapi|cliff:tebing|stream:anak sungai|pond:kolam|swamp:rawa|oasis:oase|glacier:gletser|breeze:angin sepoi|fog:kabut|dew:embun|frost:embun beku|hail:hujan es|heat:panas (suhu)|mattress:kasur|closet:lemari|wardrobe:lemari baju|table:meja|cupboard:lemari dapur|tap:keran|pipe:pipa|hose:selang|detergent:detergen|tissue:tisu|napkin:serbet|cloth:kain|fabric:tekstil|leather:bahan kulit|wool:wol|cotton:kapas|silk:sutra|ribbon:pita|string:tali kecil|chain:rantai|hook:kait|magnet:magnet|balloon:balon|fireworks:kembang api|bell:lonceng|whistle:peluit|crown:mahkota|throne:singgasana|sword:pedang|shield:perisai|arrow:anak panah|bow:busur|rocket:roket|satellite:satelit|planet:planet|earth:bumi|universe:alam semesta|galaxy:galaksi|comet:komet|gravity:gravitasi|energy:energi|power:tenaga|electricity:listrik|light:cahaya|oxygen:oksigen|medicine:obat|pill:pil|vaccine:vaksin|bandage:perban|injection:suntikan|fever:demam|cough:batuk|flu:flu|headache:sakit kepala|allergy:alergi|vitamin:vitamin|protein:protein";
+
+const VERBS_RAW="arise~arose~arisen:muncul|bear~bore~borne:memikul|beat~beat~beaten:memukul|become~became~become:menjadi|begin~began~begun:memulai|bend~bent~bent:membengkokkan|bet~bet~bet:bertaruh|bite~bit~bitten:menggigit|blow~blew~blown:meniup|break~broke~broken:memecahkan|bring~brought~brought:membawa|broadcast~broadcast~broadcast:menyiarkan|build~built~built:membangun|burn~burned~burned:membakar|burst~burst~burst:pecah|buy~bought~bought:membeli|catch~caught~caught:menangkap|choose~chose~chosen:memilih|cling~clung~clung:bergantung|come~came~come:datang|cost~cost~cost:berharga|creep~crept~crept:merayap|cut~cut~cut:memotong|deal~dealt~dealt:menangani|dig~dug~dug:menggali|do~did~done:melakukan|draw~drew~drawn:menggambar|dream~dreamed~dreamed:bermimpi|drink~drank~drunk:minum|drive~drove~driven:mengemudikan|eat~ate~eaten:makan|fall~fell~fallen:jatuh|feed~fed~fed:memberi makan|feel~felt~felt:merasa|fight~fought~fought:berkelahi|find~found~found:menemukan|flee~fled~fled:melarikan diri|fly~flew~flown:terbang|forbid~forbade~forbidden:melarang|forget~forgot~forgotten:melupakan|forgive~forgave~forgiven:memaafkan|freeze~froze~frozen:membeku|get~got~gotten:mendapat|give~gave~given:memberi|go~went~gone:pergi|grow~grew~grown:tumbuh|hang~hung~hung:menggantung|have~had~had:memiliki|hear~heard~heard:mendengar|hide~hid~hidden:bersembunyi|hit~hit~hit:memukul|hold~held~held:memegang|hurt~hurt~hurt:menyakiti|keep~kept~kept:menyimpan|kneel~knelt~knelt:berlutut|know~knew~known:mengetahui|lay~laid~laid:meletakkan|lead~led~led:memimpin|lean~leaned~leaned:bersandar|leap~leaped~leaped:melompat|learn~learned~learned:belajar|leave~left~left:meninggalkan|lend~lent~lent:meminjamkan|let~let~let:membiarkan|lie~lay~lain:berbaring|light~lit~lit:menyalakan|lose~lost~lost:kalah|make~made~made:membuat|mean~meant~meant:berarti|meet~met~met:bertemu|pay~paid~paid:membayar|put~put~put:meletakkan|quit~quit~quit:berhenti|read~read~read:membaca|ride~rode~ridden:mengendarai|ring~rang~rung:berdering|rise~rose~risen:terbit|run~ran~run:berlari|say~said~said:mengatakan|see~saw~seen:melihat|seek~sought~sought:mencari|sell~sold~sold:menjual|send~sent~sent:mengirim|set~set~set:mengatur|shake~shook~shaken:menggoyangkan|shine~shone~shone:bersinar|shoot~shot~shot:menembak|show~showed~shown:menunjukkan|shrink~shrank~shrunk:mengkerut|shut~shut~shut:menutup|sing~sang~sung:menyanyi|sink~sank~sunk:tenggelam|sit~sat~sat:duduk|sleep~slept~slept:tidur|slide~slid~slid:meluncur|smell~smelled~smelled:mencium bau|speak~spoke~spoken:berbicara|spend~spent~spent:menghabiskan|spin~spun~spun:berputar|spit~spat~spat:meludah|split~split~split:membelah|spread~spread~spread:menyebarkan|spring~sprang~sprung:meloncat|stand~stood~stood:berdiri|steal~stole~stolen:mencuri|stick~stuck~stuck:menempel|sting~stung~stung:menyengat|strike~struck~struck:memukul|swear~swore~sworn:bersumpah|sweep~swept~swept:menyapu|swell~swelled~swollen:membengkak|swim~swam~swum:berenang|swing~swung~swung:berayun|take~took~taken:mengambil|teach~taught~taught:mengajar|tear~tore~torn:merobek|tell~told~told:menceritakan|think~thought~thought:berpikir|throw~threw~thrown:melempar|understand~understood~understood:memahami|wake~woke~woken:bangun|wear~wore~worn:memakai|weep~wept~wept:menangis|win~won~won:menang|wind~wound~wound:menggulung|write~wrote~written:menulis|talk:berbicara|chat:ngobrol|discuss:berdiskusi|mention:menyebut|explain:menjelaskan|describe:menggambarkan|define:mendefinisikan|announce:mengumumkan|declare:menyatakan|state:menyatakan|report:melaporkan|inform:memberi tahu|notify:memberitakan|remind:mengingatkan|warn:memperingatkan|advise:menasihati|suggest:menyarankan|recommend:merekomendasikan|propose:mengusulkan|argue:berdebat|debate:berdebat resmi|complain:mengeluh|apologize:minta maaf|praise:memuji|criticize:mengkritik|insult:menghina|whisper:berbisik|shout:berteriak|scream:menjerit|yell:membentak|murmur:bergumam|mumble:menggumam|stutter:menggagap|pronounce:mengucapkan|spell:mengeja|translate:menerjemahkan|interpret:menafsirkan|communicate:berkomunikasi|express:mengungkapkan|greet:menyapa|welcome:menyambut|introduce:memperkenalkan|present:mempresentasikan|interview:mewawancarai|negotiate:bernegosiasi|persuade:membujuk|convince:meyakinkan|encourage:menyemangati|motivate:memotivasi|inspire:menginspirasi|threaten:mengancam|command:memerintah|order:memesan|request:meminta|invite:mengundang|refuse:menolak|reject:menampik|accept:menerima|agree:setuju|disagree:tidak setuju|promise:berjanji|admit:mengakui|confess:mengaku|deny:menyangkal|insist:bersikeras|demand:menuntut|beg:memohon|plead:memelas|pray:berdoa|thank:berterima kasih|congratulate:mengucapkan selamat|celebrate:merayakan|gossip:bergosip|joke:bercanda|laugh:tertawa|smile:tersenyum|cry:menangis|sob:terisak|sigh:menghela napas|groan:mengerang|cheer:bersorak|look:melihat|observe:mengamati|notice:memperhatikan|stare:menatap|glance:melirik|peek:mengintip|glare:melotot|glimpse:melihat sekilas|scan:memindai|examine:memeriksa|inspect:menginspeksi|investigate:menyelidiki|explore:menjelajah|discover:menemukan|search:mencari|detect:mendeteksi|recognize:mengenali|identify:mengidentifikasi|remember:mengingat|recall:mengenang|imagine:membayangkan|realize:menyadari|believe:percaya|suppose:menganggap|assume:berasumsi|guess:menebak|doubt:meragukan|wonder:bertanya-tanya|consider:mempertimbangkan|reflect:merefleksikan|concentrate:berkonsentrasi|focus:fokus|meditate:bermeditasi|plan:merencanakan|decide:memutuskan|prefer:lebih suka|hope:berharap|wish:berharap|want:ingin|need:membutuhkan|desire:menginginkan|expect:mengharapkan|wait:menunggu|anticipate:mengantisipasi|analyze:menganalisis|evaluate:mengevaluasi|assess:menilai|review:meninjau|edit:mengedit|revise:merevisi|correct:mengoreksi|memorize:menghafal|study:belajar|train:melatih|practice:berlatih|rehearse:gladi resik|perform:tampil|act:berakting|pretend:pura-pura|imitate:meniru|copy:menyalin|repeat:mengulang|recite:membacakan|quote:mengutip|summarize:merangkum|conclude:menyimpulkan|predict:memprediksi|estimate:memperkirakan|calculate:menghitung|compute:mengkomputasi|count:menghitung|measure:mengukur|weigh:menimbang|compare:membandingkan|classify:mengklasifikasi|organize:mengorganisasi|arrange:mengatur|sort:menyortir|group:mengelompokkan|list:mendaftar|label:memberi label|mark:menandai|note:mencatat|record:merekam|register:mendaftarkan|walk:berjalan|jog:joging|sprint:lari cepat|jump:melompat|hop:meloncat|skip:melompat-lompat|climb:memanjat|crawl:merangkak|roll:mengguling|turn:memutar|twist:memelintir|stretch:meregangkan|reach:meraih|grab:mengambil|carry:membawa|lift:mengangkat|pull:menarik|push:mendorong|drag:menyeret|drop:menjatuhkan|toss:melempar ringan|pick:memetik|gather:mengumpulkan|collect:mengoleksi|deliver:mengantar|fetch:mengambilkan|move:memindahkan|shift:menggeser|transfer:mentransfer|travel:bepergian|visit:mengunjungi|arrive:tiba|depart:berangkat|enter:masuk|exit:keluar|return:kembali|approach:mendekati|follow:mengikuti|chase:mengejar|hunt:berburu|escape:meloloskan diri|wander:berkeliaran|march:berbaris|parade:berparade|dance:menari|dive:menyelam|float:mengapung|sail:berlayar|row:mendayung|paddle:mendayung|park:memarkir|stop:berhenti|start:memulai|accelerate:mempercepat|brake:mengerem|crash:menabrak|collide:bertabrakan|bounce:memantul|kick:menendang|punch:meninju|slap:menampar|clap:bertepuk tangan|wave:melambai|nod:mengangguk|shrug:mengangkat bahu|hug:memeluk|kiss:mencium|pat:menepuk|rub:menggosok|scratch:menggaruk|pinch:mencubit|squeeze:memeras|press:menekan|knock:mengetuk|tap:mengetuk ringan|step:melangkah|tiptoe:berjinjit|stroll:jalan santai|hike:mendaki santai|trek:treking|cross:menyeberang|pass:melewati|overtake:menyalip|rush:tergesa|hurry:bergegas|delay:menunda|postpone:menjadwalkan ulang|cancel:membatalkan|schedule:menjadwalkan|clean:membersihkan|wash:mencuci|mop:mengepel|dust:mengelap debu|polish:memoles|tidy:merapikan|fold:melipat|iron:menggosok baju|scrub:menggosok|wipe:mengelap|rinse:membilas|dry:mengeringkan|fill:mengisi|empty:mengosongkan|pack:mengepak|unpack:membongkar|store:menyimpan|recycle:mendaur ulang|reuse:menggunakan ulang|repair:memperbaiki|fix:membenarkan|mend:menjahit tambalan|sew:menjahit|knit:merajut|weave:menenun|stitch:menjahit|zip:meritsleting|wrap:membungkus|cover:menutupi|uncover:membuka tutup|open:membuka|close:menutup|lock:mengunci|unlock:membuka kunci|switch:mengaktifkan|plug:mencolokkan|unplug:mencabut|charge:mengisi daya|adjust:menyesuaikan|control:mengendalikan|operate:mengoperasikan|manage:mengelola|handle:menangani|direct:mengarahkan|guide:memandu|supervise:mengawasi|monitor:memantau|check:memeriksa|test:menguji|try:mencoba|attempt:mencoba|experiment:bereksperimen|research:meneliti|survey:menyurvei|apply:menerapkan|employ:mempekerjakan|hire:mempekerjakan|fire:memecat|resign:mengundurkan diri|retire:pensiun|promote:mempromosikan|recruit:merekrut|work:bekerja|create:menciptakan|construct:membangun|assemble:merakit|manufacture:memproduksi massal|produce:menghasilkan|develop:mengembangkan|invent:menemukan alat|innovate:berinovasi|improve:memperbaiki|maintain:merawat|design:mendesain|paint:melukis|sketch:mensketsa|color:mewarnai|decorate:menghias|beautify:mempercantik|simplify:menyederhanakan|complicate:merumitkan|modify:memodifikasi|customize:mengkustom|upgrade:meningkatkan|update:memperbarui|install:memasang|delete:menghapus|save:menyimpan|share:berbagi|reply:membalas|forward:meneruskan|type:mengetik|click:mengklik|scroll:menggulir|swipe:menggeser layar|download:mengunduh|upload:mengunggah|post:mengirim postingan|publish:menerbitkan|print:mencetak|photocopy:mengfotokopi|email:mengirim email|text:mengirim pesan|call:menelepon|phone:menelepon|dial:memutar nomor|answer:menjawab|respond:merespons|react:bereaksi|behave:berkelakuan|achieve:mencapai|accomplish:menyelesaikan|complete:melengkapi|finish:menyelesaikan|end:mengakhiri|continue:melanjutkan|pause:menjeda|resume:melanjutkan lagi|extend:memperpanjang|expand:memperluas|reduce:mengurangi|increase:meningkatkan|raise:mengangkat|lower:menurunkan|add:menambah|subtract:mengurangi angka|multiply:mengalikan|divide:membagi|double:menggandakan|triple:melipattigakan|halve:membagi dua|attach:melampirkan|detach:melepaskan|connect:menghubungkan|disconnect:memutus|join:menggabungkan|separate:memisahkan|combine:mengkombinasikan|unite:menyatukan|merge:menggabungkan|link:menautkan|network:berjejaring|program:memprogram|code:mengoding|hack:meretas|debug:mendebug|backup:mencadangkan|earn:menghasilkan uang|waste:memboroskan|borrow:meminjam|owe:berutang|rent:menyewa|invest:berinvestasi|profit:meraup untung|budget:menganggarkan|shop:berbelanja|purchase:membeli|afford:mampu membeli|discount:mendiskon|refund:mengembalikan dana|exchange:menukar|trade:berdagang|barter:barter|auction:melelang|advertise:mengiklankan|market:memasarkan|supply:memasok|distribute:mendistribusikan|export:mengekspor|import:mengimpor|transport:mengangkut|load:memuat|unload:membongkar muatan|love:mencintai|like:menyukai|dislike:tidak suka|hate:membenci|enjoy:menikmati|appreciate:menghargai|value:menilai tinggi|respect:menghormati|admire:mengagumi|trust:memercayai|support:mendukung|defend:membela|protect:melindungi|guard:menjaga|attack:menyerang|compete:bersaing|challenge:menantang|dare:berani|risk:mengambil risiko|sacrifice:berkorban|help:membantu|assist:membantu|serve:melayani|care:peduli|donate:menyumbang|volunteer:menjadi relawan|cooperate:bekerja sama|collaborate:berkolaborasi|participate:berpartisipasi|attend:menghadiri|host:menjamu|entertain:menghibur|amuse:menghibur|bore:membosankan|annoy:mengganggu|irritate:mengiritasi|frustrate:membuat frustrasi|disappoint:mengecewakan|satisfy:memuaskan|please:menyenangkan|delight:menggembirakan|excite:membuat bersemangat|thrill:membuat tegang|scare:menakuti|frighten:menakutkan|terrify:mengerikan|worry:mengkhawatirkan|stress:menekan pikiran|panic:panik|calm:menenangkan|comfort:menghibur|console:menghibur|sympathize:bersimpati|empathize:berempati|miss:merindukan|envy:iri|honor:menghormati|obey:menaati|disobey:membangkang|rebel:memberontak|protest:memprotes|demonstrate:berdemonstrasi|campaign:berkampanye|vote:memilih dalam pemilu|elect:memilih|nominate:mencalonkan|appoint:mengangkat jabatan|assign:menugaskan|delegate:mendelegasikan|authorize:mengizinkan|permit:mengizinkan|allow:membolehkan|ban:melarang|prohibit:melarang|restrict:membatasi|limit:membatasi|regulate:mengatur|punish:menghukum|reward:menghadiahi|fine:mendenda|arrest:menangkap|imprison:memenjarakan|release:melepaskan|free:membebaskan|rescue:menyelamatkan|play:bermain|score:mencetak skor|surf:berselancar|skateboard:bermain skateboard|ski:bermain ski|skate:bermain sepatu roda|cycle:bersepeda|bike:bersepeda|juggle:menyulap bola|balance:menyeimbangkan|aim:membidik|target:menargetkan|dodge:menghindar|block:memblok|tackle:menghadang|dribble:menggiring|exercise:berolahraga|gamble:berjudi|tour:berkunjung|migrate:bermigrasi|relocate:pindah|settle:menetap|live:tinggal|stay:menginap|reside:berdomisili|occupy:menghuni|inhabit:mendiami|populate:menghuni wilayah|navigate:menavigasi|steer:mengemudikan|board:menaiki|cruise:berpesiar|voyage:berlayar jauh|camp:berkemah|picnic:piknik|photograph:memotret|film:merekam film|capture:menangkap gambar|frame:membingkai|pose:berpose|rain:hujan|snow:bersalju|hail:hujan es|thunder:bergemuruh|glow:berpendar|sparkle:berkilau|glitter:bergemerlap|shimmer:berkilauan|bloom:mekar|blossom:berbunga|sprout:bertunas|wilt:layu|wither:mengerut layu|rot:membusuk|decay:melapuk|decompose:mengurai|evaporate:menguap|condense:mengembun|melt:mencair|explode:meledak|erupt:meletus|flood:membanjiri|flow:mengalir|drip:menetes|leak:bocor|spill:tumpah|overflow:meluap|erode:mengikis|dissolve:melarutkan|absorb:menyerap|reflect:memantulkan|breathe:bernapas|cough:batuk|sneeze:bersin|yawn:menguap|hiccup:cegukan|bleed:berdarah|faint:pingsan|recover:pulih|heal:menyembuhkan|cure:mengobati|treat:merawat|diagnose:mendiagnosis|prescribe:meresepkan|inject:menyuntik|nurse:merawat pasien|age:menua|suffer:menderita|infect:menginfeksi|contaminate:mencemari|vaccinate:memvaksin|appear:muncul|disappear:menghilang|seem:tampak|resemble:menyerupai|sound:terdengar|blush:tersipu|tan:berjemur|fade:memudar|darken:menggelapkan|brighten:mencerahkan|lighten:menerangkan|whiten:memutihkan|twinkle:berkedip|beam:terseri|wink:mengedip|squint:menyipitkan mata|blink:berkedip|frown:mengernyit|scowl:cemberut|grin:menyeringai|smirk:menyeringai sombong|pout:manyun|happen:terjadi|occur:terjadi|exist:ada|matter:berarti|belong:milik|contain:berisi|include:mencakup|exclude:mengecualikan|involve:melibatkan|require:memerlukan|deserve:pantas mendapat|depend:bergantung|rely:mengandalkan|consist:terdiri|represent:mewakili|symbolize:melambangkan|signify:bermakna|indicate:menunjukkan|reveal:mengungkap|expose:memaparkan|conceal:menyembunyikan|display:memajang|exhibit:memamerkan|illustrate:mengilustrasikan|clarify:mengklarifikasi|emphasize:menekankan|highlight:menyoroti|underline:menggarisbawahi|format:memformat|structure:menyusun|shape:membentuk|form:membentuk|mold:mencetak|sculpt:memahat|chisel:memahat batu|drill:mengebor|hammer:memalu|glue:mengelem|tape:merekat plester|staple:menjepret|clip:menjepit|pin:menyemat|screw:memasang sekrup|tighten:mengencangkan|loosen:melonggarkan|fasten:mengikat|unfasten:membuka ikatan|buckle:memasang gesper|snap:mengancing kilat|tug:menarik kuat|fling:melempar kasar|hurl:melempar kuat|launch:meluncurkan|ignite:menyalakan|extinguish:memadamkan|spark:memercik|trigger:memicu|activate:mengaktifkan|deactivate:menonaktifkan|enable:mengaktifkan fitur|disable:menonaktifkan|toggle:menukar|reset:mengatur ulang|restart:memulai ulang|reboot:memuat ulang|refresh:menyegarkan|reload:memuat ulang|grade:menilai|tutor:membimbing|mentor:mentori|lecture:memberi kuliah|instruct:menginstruksikan|educate:mendidik|enlighten:mencerahkan|brief:memberi arahan|quiz:menguji|certify:mensertifikasi|qualify:memenuhi syarat|graduate:lulus|enroll:mendaftarkan|submit:mengumpulkan|cite:mengutip|reference:merujuk|hypothesize:menghipotesis|theorize:berteori|prove:membuktikan|disprove:menyanggah|verify:memverifikasi|confirm:mengonfirmasi|validate:memvalidasi|refute:membantah|marinate:merendam bumbu|season:membumbui|flavor:memberi rasa|garnish:menghias hidangan|whisk:mengocok|whip:mengocok krim|grate:memarut|shred:menyerut|dice:memotong dadu|mince:mencincang|crush:menghancurkan|grind:menggiling|strain:menyaring|filter:memfilter|simmer:merebus pelan|poach:merebus lembut|blanch:merebus singkat|saute:menumis|barbecue:membakar daging|smoke:mengasapi|pickle:mengasinkan|ferment:memfermentasi|preserve:mengawetkan|package:mengemas|portion:membagi porsi|stuff:mengisi|glaze:mengglasir|frost:menghias kue|drizzle:menyiram tipis|sprinkle:menaburkan|scatter:menyerakkan|layer:melapisi|reschedule:mengubah jadwal|book:memesan|reserve:memesan tempat|coordinate:mengkoordinasi|file:mengarsipkan|archive:mengarsipkan|catalog:mengkatalog|index:mengindeks|digitize:mendigitalisasi|encrypt:mengenkripsi|decrypt:mendekripsi|compress:mengompres|extract:mengekstrak|convert:mengonversi|sync:mensinkronkan|restore:memulihkan|troubleshoot:memecahkan masalah|optimize:mengoptimalkan|automate:mengotomasi|simulate:mensimulasikan|integrate:mengintegrasikan|implement:mengimplementasikan|execute:mengeksekusi|deploy:menerapkan|track:melacak|trace:menelusuri|log:mencatat sistem|tease:menggodakan|bully:merundung|mock:mengejek|embarrass:mempermalukan|shame:mempermalukan|flatter:memuji berlebihan|compliment:memuji|offend:menyinggung|upset:membuat kecewa|overwhelm:membuat kewalahan|energize:memberi energi|empower:memberdayakan|influence:mempengaruhi|manipulate:memanipulasi|deceive:menipu|trick:mengelabui|fool:membodohi|cheat:berbuat curang|betray:mengkhianati|commute:pergi-pulang|prepare:menyiapkan|launder:mencuci pakaian|vacuum:menyedot debu|garden:berkebun|water:menyiram|plant:menanam|harvest:memanen|plow:membajak|sow:menabur benih|reap:menuai|trim:merapikan|prune:memangkas|mow:memotong rumput|rake:menggaruk daun|weed:mencabuti rumput|fertilize:memupuk|irrigate:mengairi|graze:menggembala|milk:memerah susu|shear:mencukur bulu|breed:mengembangbiakkan|hatch:menetas|tame:menjinakkan|groom:merawat|abandon:menelantarkan|abolish:menghapuskan|accompany:menemani|accumulate:mengakumulasi|accuse:menuduh|acknowledge:mengakui|acquire:memperoleh|adapt:beradaptasi|address:menyikapi|adopt:mengadopsi|advance:memajukan|advocate:menganjurkan|affect:mempengaruhi|alarm:mengagetkan|alert:memberi peringatan|align:menyejajarkan|allocate:mengalokasikan|alter:mengubah|amaze:mengagumkan|anchor:menambatkan|animate:menganimasi|appeal:memohon banding|applaud:bertepuk tangan|approve:menyetujui|arouse:membangkitkan|assert:menegaskan|associate:mengaitkan|assure:menjamin|attain:mencapai|attract:menarik|audit:mengaudit|award:menganugerahkan|bargain:tawar-menawar|battle:bertempur|benefit:bermanfaat|befriend:bersahabat|bid:menawar|bind:mengikat|bless:memberkati|blind:membuat buta|blindfold:menutup mata|boast:membual|boost:mendorong|bother:mengganggu|bow:membungkuk|boycott:memboikot|brainstorm:curah pendapat|brand:memberi merek|brave:berani menghadapi|bribe:menyuap|broaden:memperlebar|browse:menjelajah|bruise:memar|bump:menubruk|bundle:mengikat berkas|bury:mengubur|buzz:berdengung|bypass:melewati|camouflage:menyamar|caress:mengelus|cascade:mengalir deras|cash:mencairkan|cast:melempar jala|cater:menyajikan|cause:menyebabkan|caution:memperingatkan|cease:berhenti|cement:menyemen|champion:menjuarai|channel:menyalurkan|chant:melantunkan|char:menghanguskan|characterize:mencirikan|chart:mencatat grafik|cherish:menyayangi|chirp:berkicau|choke:tercekik|circle:mengelilingi|circulate:mengedarkan|claim:mengklaim|clash:bentrok|claw:mencakar|cleanse:membersihkan|clog:menyumbat|clone:mengkloning|clutter:mengacaukan|coax:membujuk|coin:menciptakan istilah|coincide:bertepatan|collapse:runtuh|colonize:mengkoloni|commence:memulai|comment:berkomentar|commit:melakukan|compensate:mengkompensasi|compile:mengompilasi|compose:mengarang|compromise:berkompromi|concern:mengkhawatirkan|condition:mengkondisikan|conduct:memimpin|confide:memercayakan|confine:mengurung|conflict:bertentangan|confront:menghadapi|confuse:membingungkan|conquer:menaklukkan|consent:mengizinkan|conserve:melestarikan|constitute:membentuk|consult:berkonsultasi|consume:mengonsumsi|contact:menghubungi|contemplate:merenungkan|contest:mengikuti kontes|contract:berkontrak|contradict:menentang|contrast:mengontraskan|contribute:berkontribusi|convey:menyampaikan|convict:memvonis|corner:menyudutkan|correspond:berkorespondensi|corrupt:mengkorupsi|counsel:menyuluh|counter:mengimbangi|couple:memasangkan|court:memikat|crack:meretakkan|crave:mengidamkan|credit:mengreditkan|cringe:bergidik|critique:mengkritisi|crop:memangkas foto|crouch:berjongkok|crown:memahkotai|crumble:meremukkan|cuddle:memanjakan|cultivate:membudidayakan|curl:mengeriting|curve:melengkung|cushion:meredam|dam:membendung|damage:merusak|dampen:membasahi|dash:menerjang|date:berkencan|dawn:menyingsing|dazzle:mengagumkan|debut:tampil perdana|decrease:menurun|dedicate:mendedikasikan|deduce:menyimpulkan|defeat:mengalahkan|defer:menangguhkan|deflate:mengempeskan|degrade:menurunkan mutu|demolish:merobohkan|denote:menandakan|deposit:menyetor|depress:membuat sedih|derive:memperoleh|descend:menurun|designate:menunjuk|detach:melepas|detain:menahan|deter:menghalangi|deteriorate:memburuk|detest:sangat membenci|detract:mengurangi nilai|devastate:menghancurkan|deviate:menyimpang|devise:merancang|devote:mendedikasikan|dictate:mendikte|differ:berbeda|differentiate:membedakan|diffuse:menyebarkan|digress:menyimpang topik|dilate:melebar|dilute:mengencerkan|dim:meredupkan|diminish:berkurang|dine:makan malam|dip:mencelup|disappoint:membuat kecewa|disapprove:tidak menyetujui|discard:membuang|discipline:mendisiplinkan|disclose:mengungkapkan|discourage:menciutkan nyali|discriminate:mendiskriminasi|dismiss:membubarkan|displace:menggantikan|dispose:membuang|dispute:memperdebatkan|disrupt:mengganggu|distance:menjauhkan|distinguish:membedakan|distort:membelokkan|distract:mengalihkan|disturb:mengganggu|diversify:mendiversifikasi|divert:mengalihkan|divorce:bercerai|dock:bersandar|dominate:mendominasi|doodle:mencoret-coret|doom:menakdirkan buruk|dote:mengagumi|douse:mengguyur|downgrade:menurunkan|downsize:merampingkan|draft:merancang|drain:mengeringkan|dramatize:mendramatisasi|drape:menyampirkan|drench:membasahi|dress:berpakaian|drift:melayang|drown:tenggelam|drug:membius|drum:menabuh drum|dub:mengisi suara|duck:menunduk|dump:membuang|duplicate:menduplikasi|dye:mewarnai|ease:meringankan|echo:menggema|eclipse:mengalahkan|elevate:mengangkat|eliminate:menghilangkan|elope:kawin lari|elude:menghindari|embark:memulai perjalanan|embed:menanamkan|embellish:menghiasi|embrace:memeluk|emerge:muncul|emigrate:beremigrasi|emit:memancarkan|employ:mempekerjakan|enclose:melampirkan|encode:mengodekan|encompass:mencakup|encounter:menemui|endure:menanggung|enforce:menegakkan|engage:melibatkan|enhance:meningkatkan|enlarge:memperbesar|enrich:memperkaya|ensure:memastikan|entitle:memberi judul|entrust:memercayakan|enumerate:merinci|equal:menyamai|equip:melengkapi|erase:menghapus|erect:mendirikan|escalate:menghebat|escort:mengawal|establish:mendirikan|etch:mengukir|evict:mengusir|evoke:membangkitkan|evolve:berevolusi|exaggerate:melebih-lebihkan|exalt:memuji-muji|excavate:menggali|exceed:melebihi|excel:unggul|exclaim:berseru|excuse:memaafkan|exemplify:meneladankan|exempt:membebaskan|exert:mengerahkan|exhaust:menghabiskan tenaga|exhort:mengimbau|exile:mengasingkan|expect:mengharapkan|expedite:mempercepat|expel:mengusir|experience:mengalami|expire:kedaluwarsa|exploit:mengeksploitasi|expose:mengekspos|extend:memperluas|extrapolate:mengextrapolasi|fabricate:membuat|face:menghadapi|facilitate:memfasilitasi|fail:gagal|fake:memalsukan|falsify:memalsukan|familiarize:membiasakan|fancy:menyukai|fare:bernasib|farm:bertani|fascinate:memikat|father:mengayahi|fathom:memahami|fatigue:melelahkan|fatten:menggemukkan|fault:menyalahkan|favor:mendukung|fear:menakuti|feast:berpesta|feature:mengunggulkan|fence:memagari|fictionalize:mengfiksikan|field:menjawab|figure:menghitung|finalize:memfinalisasi|finance:mendanai|fingerprint:mengambil sidik jari|firm:menguatkan|fish:memancing|fit:memasang|flag:menandai|flame:menyala|flank:mengapit|flap:mengepak|flash:berkedip|flatten:meratakan|flaw:mencacati|flick:menjentik|flip:membalik|flourish:berkembang|flower:berbunga|fluctuate:berfluktuasi|fluff:mengembangkan|flush:membilas|flute:bersiul|flutter:mengepakkan|fondle:mengelus|forage:mencari makan|force:memaksa|forecast:meramalkan|foresee:meramalkan|forestall:mencegah|forge:menempa|fork:mencabangkan|formalize:meformalkan|formulate:merumuskan|forsake:meninggalkan|fortify:memperkuat|fossilize:memfosil|foster:memelihara|found:mendirikan|franchise:mewaralabakan|frequent:sering mengunjungi|freshen:menyegarkan|fret:mengkhawatirkan|fuel:mengisi bahan bakar|fulfill:memenuhi|function:berfungsi|fund:mendanai|funnel:menyalurkan|furnish:melengkapi|fuse:menggabungkan|gain:mendapatkan|gallop:berlari cepat|gasp:tersengal|gauge:mengukur|gaze:menatap|generalize:menggeneralisasi|generate:menghasilkan|genuflect:berlutut|germinate:berkecambah|gesture:memberi isyarat|giggle:terkekeh|glide:meluncur|glorify:memuliakan|gloss:mengkilapkan|gnaw:mengerat|goad:menghasut|govern:memerintah|grace:menghiasi|grant:mengabulkan|graph:menggrafikkan|grasp:menggenggam|gratify:memuaskan|gravel:menaburkan kerikil|grease:melumasi|grill:membakar|grip:mencengkeram|grit:mengertakkan|grope:meraba|ground:mendaratkan|growl:menggeram|guarantee:menjamin|gulp:meneguk|gurgle:bergumam|gush:menyembur|hoard:menimbun|hoist:mengerek|hole:melubangi|hollow:mengosongkan|home:kembali|hone:mengasah|hook:mengait|hoot:membunyikan klakson|horse:menunggang kuda|hose:menyemprot|hound:memburu|hover:melayang|hum:bersenandung|humanize:memanusiakan|humble:merendahkan|humiliate:mempermalukan|humor:melucu|hybridize:menghibridisasi|hydrate:menghidrasi|hypnotize:menghipnotis|ice:mendinginkan|idealize:mengidealkan|idolize:memuja|ignore:mengabaikan|illuminate:menerangi|immerse:merendam|immigrate:berimigrasi|immobilize:mengimobilisasi|immunize:mengimunisasi|impact:berdampak|impair:merusak|impart:memberikan|impede:menghambat|implant:menanamkan|imply:menyiratkan|impose:memaksakan|impress:mengagumkan|improvise:berimprovisasi|inaugurate:meresmikan|incite:memprovokasi|incline:condong|incorporate:menggabungkan|incubate:mengerami|incur:menanggung|individualize:mengindividualisasi|induce:menginduksi|indulge:memanjakan|infer:menyimpulkan|infiltrate:menyusup|inflate:mengembungkan|infringe:melanggar|infuse:menginfuskan|ingest:menelan|inhale:menghirup|inherit:mewarisi|inhibit:menghambat|initial:memberi paraf|initiate:memulai|injure:melukai|inoculate:memvaksinasi|input:memasukkan|inquire:menanyakan|inscribe:mengukir|insert:menyisipkan|instigate:menghasut|institute:mendirikan|insulate:mengisolasi|insure:mengasuransikan|intend:berniat|intensify:mengintensifkan|interact:berinteraksi|intercept:mencegat|interest:menarik minat|interfere:mengganggu|interlock:mengait|interpolate:menginterpolasi|interrupt:menginterupsi|intersect:memotong|intertwine:menjalin|intervene:mengintervensi|intimidate:mengintimidasi|intrude:mengganggu|invade:menginvasi|invalidate:membatalkan|inventory:inventarisasi|invoice:menagih|invoke:memanggil|isolate:mengisolasi|issue:menerbitkan|itch:gatal|itemize:merinci|iterate:mengulang|jab:mencocok|jail:memenjarakan|jam:menjejalkan|jeer:mencemooh|jerk:menyentak|jest:bergurau|jet:memancar|journalize:mencatat jurnal|journey:melakukan perjalanan|judge:menilai|juice:memeras jus|jumble:mencampuradukkan|junk:membuang|justify:membenarkan|kidnap:menculik|kid:bercanda|kill:membunuh|kindle:menyalakan|knead:menguleni|knife:menusuk|knot:mengikat|labor:bekerja|lace:mengikat tali|lack:kekurangan|lament:meratapi|land:mendaratkan|landscape:menata taman|languish:merana|lap:mengitari|last:bertahan|latch:mengunci|lavish:membanjiri|legalize:melegalkan|lengthen:memanjangkan|lessen:mengurangi|level:meratakan|levitate:melayang|license:melisensikan|lick:menjilat|lighten:menerangi|limp:pincang|line:melapisi|linger:berlama-lama|liquefy:mencairkan|liquidate:menghapuskan|listen:mendengarkan|litigate:mengajukan perkara|litter:mengotori|loaf:bemalasan|loan:meminjamkan|loathe:sangat membenci|lob:melempar pelan|localize:melokalkan|locate:menemukan lokasi|loll:bemalasan|long:merindukan|loom:membayang|loop:melilitkan|lounge:bersantai|lubricate:melumasi|lull:menenangkan|lumber:berjalan berat|lump:menggumpalkan|lure:memikat|lurk:mengintai|machine:memesin|madden:membuat gila|magnify:membesarkan|mail:mengirim surat|maim:mencacati|mandate:memandatkan|maneuver:memanuver|mangle:mencabik-cabik|manifest:menunjukkan|man:mengawaki|mar:merusak|marshal:mengatur|martyr:memartyrkan|marvel:takjub|mash:menghancurkan|mask:menutupi|massage:memijat|mass:mengumpulkan|master:menguasai|match:mencocokkan|mate:mengawinkan|materialize:terwujud|mature:matang|maul:mencabik|maximize:memaksimalkan|meander:berkelok|mechanize:mekanisasi|meddle:mencampuri|mediate:menengahi|mellow:melunak|menace:mengancam|mesh:menjalin|mess:mengacaukan|message:mengirim pesan|mine:menambang|minimize:meminimalkan|minister:melayani|mint:mencetak uang|mirror:mencerminkan|misjudge:salah menilai|mistake:salah mengira|mobilize:memobilisasi|model:memodelkan|modernize:memodernisasi|moisten:membasahi|mollify:menenangkan|monetize:memonetisasi|mourn:berkabung|mouth:menggerakkan bibir|multiply:mengalikan|mummify:mengawetkan|munch:mengunyah|murder:membunuh|muscle:menerobos|muse:merenung|mushroom:tumbuh pesat|muster:mengumpulkan|mutate:bermutasi|mutilate:mengutilasi|mutter:bergumam|muzzle:membungkam|nab:menangkap|nag:mengomel|nail:memaku|name:memberi nama|nap:tidur siang|narrate:menceritakan|narrow:menyempit|nationalize:menasionalisasi|near:medekati|necessitate:mengharuskan|needle:mengejek|neglect:mengabaikan|neigh:meringkik|nest:bersarang|net:menjaring|neutralize:menetralkan|nibble:menggigit kecil|nick:menggores|nip:mencubit|normalize:menormalkan|notify:memberitahu|nourish:memberi nutrisi|nudge:menyenggol|nullify:membatalkan|numb:mematikan rasa|number:memberi nomor|nurture:memelihara|object:mengajukan keberatan|obliterate:menghapuskan|obsess:mengobsesikan|obstruct:menghalangi|obtain:memperoleh|officiate:memimpin upacara|offset:mengimbangi|oil:melumasi|omit:menghilangkan|oppose:menentang|oppress:menindas|opt:memilih|orbit:mengorbit|orchestrate:mengorkestrasi|ordain:mentahbiskan|orient:mengorientasikan|originate:bermula|ornament:menghiasi|oust:mengusir|outgrow:tumbuh melebihi|outline:menggarisbesarkan|outperform:mengungguli|output:menghasilkan|outshine:bersinar melebihi|outsource:alih daya|overcome:mengatasi|overdo:berlebihan|overeat:makan berlebihan|overhear:mendengar tanpa sengaja|overlap:tumpang tindih|overlook:mengabaikan|overpower:mengalahkan|override:mengabaikan|oversee:mengawasi|overspend:memboroskan|overthrow:menggulingkan|overturn:membalikkan|own:memiliki|oxygenate:mengoksigenasi|pace:melangkah|pacify:menenangkan|pad:mengisi|page:memanggil|pain:menyakiti|pair:memasangkan|pal:berteman|pamper:memanjakan|pan:mengkritik|parachute:terjun payung|parallel:mensejajarkan|paralyze:melumpuhkan|paraphrase:memparafrasekan|parcel:membagi|pardon:memaafkan|parody:memparodikan|parrot:meniru|parse:menguraikan|part:berpisah|partition:membagi|party:berpesta|paste:menempel|patch:menambal|patent:mematenkan|patrol:berpatroli|patronize:merendahkan|pattern:membuat pola|pave:mengaspaw|paw:mengais|pawn:menggadaikan|peak:mencapai puncak|pearl:mengambil mutiara|peck:mematuk|pedal:mengayuh|peel:mengupas|peep:mengintip|peer:menatap|peg:mematok|pellet:membuat pelet|pen:menulis|penalize:menghukum|pencil:menulis pensil|penetrate:menembus|perceive:mempersepsikan|perch:bertengger|perfect:menyempurnakan|perfume:memberi parfum|perish:binasa|perk:bersemangat|perpetuate:melestarikan|perplex:membingungkan|persecute:menganiaya|persevere:tekun|persist:bertahan|personalize:mempersonalisasi|pertain:berkaitan|perturb:mengganggu|peruse:membaca cermat|pervade:menyelusupi|pester:mengganggu|pet:mengelus|petition:mengajukan petisi|phase:menahap|philosophize:berfilsafat|phrase:memfrasekan|picket:berpiket|picture:membayangkan|pierce:menembus|pigeonhole:mengkategorikan|pile:menumpuk|pilot:menerbangkan|pine:merindukan|pinpoint:menentukan|pioneer:memelopori|pipe:memipakan|pit:membuang biji|pitch:melempar|pity:mengasihani|pivot:berporos|place:menempatkan|plagiarize:memplagiasi|plague:mengganggu|plane:menyerut|plaster:menempel plester|plead:mengajukan|pleat:membuat lipatan|pledge:menjanjikan|plot:merencanakan|pluck:memetik|plump:menggemukkan|plunge:menukik|ply:menekuni|pocket:mengantongi|point:menunjuk|poise:menyeimbangkan|poison:meracuni|poke:menyodok|polarize:mempolarisasi|pollute:mencemari|ponder:merenungkan|pontificate:berkhotbah|pool:mengumpulkan|pop:meletup|popularize:mempopulerkan|port:membawa|portray:menggambarkan|position:memosisikan|possess:memiliki|postulate:mengasumsikan|pot:menanam pot|pounce:menyerang|pound:memukul|pour:menuangkan|powder:menaburkan bubuk|power:menggerakkan|preach:berkhotbah|precede:mendahului|precipitate:mengendapkan|preclude:mencegah|predate:mendahului|predispose:mempredisposisikan|predominate:mendominasi|preface:mendahului|prefix:memberi awalan|preheat:memanaskan|prejudge:memprakira|preoccupy:menyibukkan|prescribe:meresepkan|preside:memimpin|pressure:menekan|presume:mengasumsikan|presuppose:mengandaikan|prevail:menang|prevent:mencegah|preview:pratinjau|price:menetapkan harga|prick:mencucuk|pride:membanggakan|prime:mempersiapkan|prioritize:memprioritaskan|probe:menyelidiki|proceed:melanjutkan|process:memproses|proclaim:mengumumkan|procrastinate:menunda-nunda|procure:mengadakan|prod:mendorong|profess:mengakui|profile:membuat profil|progress:berkembang|project:memproyeksikan|proliferate:berkembang biak|prolong:memperpanjang|prompt:memprontokan|promulgate:mengumumkan|proof:mengoreksi|prop:mengganjal|propagate:menyebarkan|propel:mendorong|prophesy:bernubuat|proportion:menyesuaikan|prosecute:menuntut|prospect:mencari|prosper:berkembang|protract:memperpanjang|protrude:menonjol|provide:menyediakan|provoke:memprovokasi|pry:mengorek|publicize:mempublikasikan|puke:muntah|pulse:berdenyut|pulverize:menghancurkan|pummel:memukuli|pump:memompa|punctuate:memberi tanda baca|punt:menendang|puree:menghaluskan|purify:memurnikan|purpose:memaksudkan|purr:mendengkur|purse:mengerucutkan|pursue:mengejar|putrefy:membusuk|puzzle:membingungkan";
+
+/* ================= PARSING & UTIL ================= */
+const DB=(()=>{
+  const parseAdj=()=>ADJ_RAW.split('|').map(p=>{const a=p.split(':');return{word:a[0],meaning:a[1]||''};});
+  const parseNoun=()=>{const o=[],seen={};NOUNS_RAW.split('|').forEach(p=>{const i=p.indexOf(':');if(i<0)return;const w=p.slice(0,i),m=p.slice(i+1);if(w&&!seen[w]){seen[w]=1;o.push({word:w,meaning:m||''});}});return o;};
+  const DOUBLE=new Set(['prefer','refer','admit','occur','control','regret','permit','submit','commit','transfer','concur','deter','defer','excel','expel','rebel','repel','propel','dispel','compel','patrol','channel','worship','kidnap','travel','label','cancel','quarrel','marvel','signal','equal','initial','total','pedal','pencil','model','fuel','counsel','shovel','panel','pummel']);
+  const regPast=v=>{ if(v.endsWith('e'))return v+'d';
+    if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ied';
+    if(DOUBLE.has(v))return v+v[v.length-1]+'ed';
+    if(v.length<=4&&/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v))return v+v[v.length-1]+'ed';
+    return v+'ed';};
+  const parseVerb=()=>{const o=[],seen={};VERBS_RAW.split('|').forEach(p=>{const i=p.indexOf(':');if(i<0)return;const w=p.slice(0,i),m=p.slice(i+1);const parts=w.split('~');const v1=parts[0];if(!v1||seen[v1])return;seen[v1]=1;
+    o.push(parts.length===3?{v1,v2:parts[1],v3:parts[2],meaning:m||''}:{v1,v2:regPast(v1),v3:regPast(v1),meaning:m||''});});return o;};
+  return{adjectives:parseAdj(),nouns:parseNoun(),verbs:parseVerb()};
+})();
+
+function addS(v){
+  if(/\s/.test(v)){const p=v.split(' ');p[0]=addS(p[0]);return p.join(' ');}
+  if(v==='have')return'has'; if(v==='do')return'does';
+  if(/(o|s|x|z|ch|sh)$/.test(v))return v+'es';
+  if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ies'; return v+'s';}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const uniq=a=>[...new Set(a)];
+const norm=s=>String(s).toLowerCase().trim();
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function pickOthers(pool,correct,n){const c=pool.filter(x=>norm(x)!==norm(correct));return shuffle(c).slice(0,n);}
+
+/* ================= SUBJECTS ================= */
+const SUBJ={
+ I:{en:'I',be:'am',aux:'do',t:'i'}, You:{en:'You',be:'are',aux:'do',t:'y'},
+ We:{en:'We',be:'are',aux:'do',t:'p'}, They:{en:'They',be:'are',aux:'do',t:'p'},
+ He:{en:'He',be:'is',aux:'does',t:'3'}, She:{en:'She',be:'is',aux:'does',t:'3'},
+ mother:{en:'My mother',be:'is',aux:'does',t:'3'}, father:{en:'My father',be:'is',aux:'does',t:'3'},
+ Rina:{en:'Rina',be:'is',aux:'does',t:'3'}, Budi:{en:'Budi',be:'is',aux:'does',t:'3'},
+ Andi:{en:'Andi',be:'is',aux:'does',t:'3'}, Sari:{en:'Sari',be:'is',aux:'does',t:'3'},
+ Dewi:{en:'Dewi',be:'is',aux:'does',t:'3'}, Roni:{en:'Roni',be:'is',aux:'does',t:'3'},
+ teacher:{en:'The teacher',be:'is',aux:'does',t:'3'}, student:{en:'The student',be:'is',aux:'does',t:'3'},
+ cat:{en:'The cat',be:'is',aux:'does',t:'3'}, dog:{en:'The dog',be:'is',aux:'does',t:'3'},
+ baby:{en:'The baby',be:'is',aux:'does',t:'3'}, children:{en:'The children',be:'are',aux:'do',t:'p'},
+ farmers:{en:'The farmers',be:'are',aux:'do',t:'p'}, sister:{en:'My sister',be:'is',aux:'does',t:'3'},
+ brother:{en:'My brother',be:'is',aux:'does',t:'3'}, grandma:{en:'My grandma',be:'is',aux:'does',t:'3'},
+ grandpa:{en:'My grandpa',be:'is',aux:'does',t:'3'}, uncle:{en:'My uncle',be:'is',aux:'does',t:'3'},
+ aunt:{en:'My aunt',be:'is',aux:'does',t:'3'}, doctor:{en:'The doctor',be:'is',aux:'does',t:'3'},
+ nurse:{en:'The nurse',be:'is',aux:'does',t:'3'}, chef:{en:'The chef',be:'is',aux:'does',t:'3'},
+ driver:{en:'The driver',be:'is',aux:'does',t:'3'}, farmer:{en:'The farmer',be:'is',aux:'does',t:'3'},
+ shopkeeper:{en:'The shopkeeper',be:'is',aux:'does',t:'3'}, principal:{en:'The principal',be:'is',aux:'does',t:'3'},
+ coach:{en:'The coach',be:'is',aux:'does',t:'3'}, neighbor:{en:'My neighbor',be:'is',aux:'does',t:'3'},
+ cousin:{en:'My cousin',be:'is',aux:'does',t:'3'}, RB:{en:'Rina and Budi',be:'are',aux:'do',t:'p'},
+ book:{en:'The book',be:'is',aux:'does',t:'3'}, room:{en:'The room',be:'is',aux:'does',t:'3'},
+ soup:{en:'The soup',be:'is',aux:'does',t:'3'}, road:{en:'The road',be:'is',aux:'does',t:'3'},
+ house:{en:'The house',be:'is',aux:'does',t:'3'}, weather:{en:'The weather',be:'is',aux:'does',t:'3'},
+ exam:{en:'The exam',be:'is',aux:'does',t:'3'}, price:{en:'The price',be:'is',aux:'does',t:'3'},
+ box:{en:'The box',be:'is',aux:'does',t:'3'}, movie:{en:'The movie',be:'is',aux:'does',t:'3'},
+ story:{en:'The story',be:'is',aux:'does',t:'3'}, question:{en:'The question',be:'is',aux:'does',t:'3'},
+ answer:{en:'The answer',be:'is',aux:'does',t:'3'}, city:{en:'The city',be:'is',aux:'does',t:'3'},
+ village:{en:'The village',be:'is',aux:'does',t:'3'}, mountain:{en:'The mountain',be:'is',aux:'does',t:'3'},
+ food:{en:'The food',be:'is',aux:'does',t:'3'}, garden2:{en:'The garden',be:'is',aux:'does',t:'3'},
+ water:{en:'The water',be:'is',aux:'does',t:'3'}
+};
+const SUBJ_POOL=uniq(Object.values(SUBJ).map(s=>s.en));
+
+/* ================= 100 KALIMAT VERBAL ================= */
+const VERBAL=[
+["Dia (♀) memasak makan malam.","She","cook","dinner"],
+["Dia (♂) makan nasi.","He","eat","rice"],
+["Saya minum susu.","I","drink","milk"],
+["Mereka bermain sepak bola.","They","play","football"],
+["Kami belajar bahasa Inggris.","We","study","English"],
+["Kamu membaca sebuah novel.","You","read","a novel"],
+["Rina membersihkan kamarnya.","Rina","clean","her room"],
+["Budi mencuci mobil.","Budi","wash","the car"],
+["Ibu saya membeli sayuran.","mother","buy","vegetables"],
+["Ayah saya membaca koran.","father","read","the newspaper"],
+["Guru itu mengajar matematika.","teacher","teach","mathematics"],
+["Siswa itu mengerjakan PR.","student","do","the homework"],
+["Kucing itu menangkap tikus.","cat","catch","a mouse"],
+["Anjing itu menggigit tulang.","dog","bite","the bone"],
+["Anak-anak menonton televisi.","children","watch","television"],
+["Para petani menanam padi.","farmers","plant","paddy"],
+["Adik perempuan saya menyanyikan sebuah lagu.","sister","sing","a song"],
+["Kakak laki-laki saya mengendarai sepeda motor.","brother","ride","a motorcycle"],
+["Nenek saya membuat kue.","grandma","make","a cake"],
+["Kakek saya memancing di danau.","grandpa","fish","in the lake"],
+["Dewi menyiram tanaman.","Dewi","water","the plants"],
+["Roni memperbaiki sepeda.","Roni","fix","the bicycle"],
+["Paman saya mengecat pagar.","uncle","paint","the fence"],
+["Bibi saya menyetrika baju.","aunt","iron","the clothes"],
+["Bayi itu memeluk boneka.","baby","hug","the doll"],
+["Dokter memeriksa pasien.","doctor","examine","the patient"],
+["Perawat membantu dokter.","nurse","assist","the doctor"],
+["Koki itu menggoreng nasi.","chef","fry","rice"],
+["Sopir mengemudikan bus.","driver","drive","the bus"],
+["Saya menulis sebuah surat.","I","write","a letter"],
+["Kamu berbicara bahasa Indonesia.","You","speak","Indonesian"],
+["Mereka menunggu bus.","They","wait for","the bus"],
+["Kami mengunjungi nenek.","We","visit","grandma"],
+["Dia (♀) membuka jendela.","She","open","the window"],
+["Dia (♂) menutup pintu.","He","close","the door"],
+["Rina mendengarkan musik.","Rina","listen to","music"],
+["Budi menendang bola.","Budi","kick","the ball"],
+["Andi melempar batu.","Andi","throw","the stone"],
+["Sari menggambar pemandangan.","Sari","draw","a landscape"],
+["Mereka merapikan taman.","They","tidy","the garden"],
+["Saya menyukai cokelat.","I","like","chocolate"],
+["Kamu mencintai liburan itu.","You","love","the holiday"],
+["Kami membutuhkan air.","We","need","water"],
+["Mereka menjual buah-buahan.","They","sell","fruits"],
+["Penjual itu menghitung uang.","shopkeeper","count","the money"],
+["Saya mendengar berita itu.","I","hear","the news"],
+["Dia (♀) melihat pelangi.","She","see","the rainbow"],
+["Kami merayakan kemenangan.","We","celebrate","the victory"],
+["Kepala sekolah memberikan pidato.","principal","give","a speech"],
+["Siswa itu menjawab pertanyaan.","student","answer","the question"],
+["Saya mengirim sebuah email.","I","send","an email"],
+["Dia (♂) menerima hadiah.","He","receive","a gift"],
+["Rina meminjam sebuah buku.","Rina","borrow","a book"],
+["Budi mengembalikan kamus.","Budi","return","the dictionary"],
+["Mereka mengelap meja.","They","wipe","the table"],
+["Kami menyiapkan sarapan.","We","prepare","breakfast"],
+["Ibu saya menjahit gaun.","mother","sew","a dress"],
+["Ayah saya memotong rumput.","father","cut","the grass"],
+["Bayi saya menyusun mainan.","baby","arrange","the toys"],
+["Sepupu saya berlatih gitar.","cousin","practice","the guitar"],
+["Petani itu memetik mangga.","farmer","pick","the mangoes"],
+["Tetangga saya memelihara kelinci.","neighbor","keep","a rabbit"],
+["Saya mengunci gerbang.","I","lock","the gate"],
+["Mereka mendaki gunung.","They","climb","the mountain"],
+["Kami berenang di kolam.","We","swim","in the pool"],
+["Dia (♂) berlari di taman.","He","run","in the park"],
+["Dia (♀) berjalan ke pasar.","She","walk","to the market"],
+["Anak-anak menerbangkan layang-layang.","children","fly","a kite"],
+["Rina dan Budi memesan piza.","RB","order","pizza"],
+["Saya menyapu lantai.","I","sweep","the floor"],
+["Kami membilas piring.","We","rinse","the dishes"],
+["Dia (♂) menggosok giginya.","He","brush","his teeth"],
+["Dia (♀) menggantung jaket.","She","hang","the jacket"],
+["Mereka membahas rencana.","They","discuss","the plan"],
+["Kami berlatih bola basket.","We","practice","basketball"],
+["Saya menabung uang.","I","save","money"],
+["Dia (♂) membayar tagihan.","He","pay","the bill"],
+["Rina mencetak dokumen.","Rina","print","the document"],
+["Budi menghapus berkas itu.","Budi","delete","the file"],
+["Pelatih itu melatih para pemain.","coach","train","the players"],
+["Kami mendukung tim kami.","We","support","our team"],
+["Saya memotret bunga-bunga.","I","photograph","the flowers"],
+["Mereka mengumpulkan sampah.","They","collect","the trash"],
+["Kami menanam pohon.","We","plant","trees"],
+["Dia (♀) merawat hamster.","She","take care of","the hamster"],
+["Dia (♂) memberi makan ikan.","He","feed","the fish"],
+["Saya menerjemahkan artikel.","I","translate","the article"],
+["Kamu memahami pelajaran itu.","You","understand","the lesson"],
+["Kami mengingat jadwal.","We","remember","the schedule"],
+["Mereka menikmati kopi.","They","enjoy","coffee"],
+["Saya memilih hadiah itu.","I","choose","a present"],
+["Dia (♀) menyapa tetangga.","She","greet","the neighbors"],
+["Kami mengundang teman-teman.","We","invite","friends"],
+["Mereka menyelesaikan proyek.","They","finish","the project"],
+["Kamu membawa payung.","You","bring","an umbrella"],
+["Saya membantu ibu.","I","help","mother"],
+["Dia (♂) menemukan dompet.","He","find","a wallet"],
+["Rina mengunggah sebuah video.","Rina","upload","a video"],
+["Kami menjaga pantai.","We","protect","the beach"],
+["Kami menonton film.","We","watch","a movie"]];
+
+/* ================= 100 KALIMAT NOMINAL ================= */
+const NOMINAL=[
+["Saya bahagia.","I","happy"],["Saya seorang siswa.","I","a student"],["Dia (♀) cantik.","She","beautiful"],
+["Dia (♂) pintar.","He","smart"],["Mereka sibuk.","They","busy"],["Kami siap.","We","ready"],
+["Rina ramah.","Rina","friendly"],["Budi kuat.","Budi","strong"],["Ibu saya sabar.","mother","patient"],
+["Ayah saya pekerja keras.","father","hardworking"],["Kucing itu lucu.","cat","cute"],["Anjing itu setia.","dog","loyal"],
+["Guru itu bijaksana.","teacher","wise"],["Anak-anak gembira.","children","cheerful"],["Petani itu rajin.","farmer","diligent"],
+["Dokter itu terkenal.","doctor","famous"],["Perawat itu baik hati.","nurse","kind"],["Koki itu kreatif.","chef","creative"],
+["Sopir itu hati-hati.","driver","careful"],["Bayi itu lapar.","baby","hungry"],["Saya haus.","I","thirsty"],
+["Kamu berani.","You","brave"],["Kami lelah.","We","tired"],["Mereka marah.","They","angry"],
+["Dia (♀) sedih.","She","sad"],["Dia (♂) gugup.","He","nervous"],["Rina tenang.","Rina","calm"],
+["Budi malas.","Budi","lazy"],["Andi jujur.","Andi","honest"],["Sari sopan.","Sari","polite"],
+["Dewi pemalu.","Dewi","shy"],["Roni beruntung.","Roni","lucky"],["Kucing itu haus.","cat","thirsty"],
+["Anjing itu besar.","dog","big"],["Rumah itu besar.","house","big"],["Kamar ini bersih.","room","clean"],
+["Jalanan kotor.","road","dirty"],["Sup itu panas.","soup","hot"],["Cuaca hari ini panas.","weather","hot"],
+["Air itu dingin.","water","cold"],["Ujian itu sulit.","exam","difficult"],["Harganya mahal.","price","expensive"],
+["Buku itu ringan.","book","light"],["Film itu seru.","movie","exciting"],["Cerita itu lucu.","story","funny"],
+["Pertanyaan itu mudah.","question","easy"],["Jawabannya benar.","answer","right"],["Kota itu ramai.","city","noisy"],
+["Desa itu tenang.","village","quiet"],["Gunung itu tinggi.","mountain","tall"],["Buku itu tebal.","book","thick"],
+["Kotak itu kosong.","box","empty"],["Saya lapar.","I","hungry"],["Kami bangga.","We","proud"],
+["Mereka senang.","They","excited"],["Kamu gugup.","You","nervous"],["Dia (♀) baik hati.","She","kind"],
+["Dia (♂) berani.","He","brave"],["Nenek saya tua.","grandma","old"],["Kakek saya bijaksana.","grandpa","wise"],
+["Paman saya tinggi.","uncle","tall"],["Bibi saya cantik.","aunt","beautiful"],["Sepupu saya lucu.","cousin","cute"],
+["Guru saya ramah.","teacher","friendly"],["Siswa itu rajin.","student","diligent"],["Anak-anak lapar.","children","hungry"],
+["Para petani kuat.","farmers","strong"],["Kakak perempuan saya cerdas.","sister","clever"],["Kakak laki-laki saya tampan.","brother","handsome"],
+["Dokter itu sibuk.","doctor","busy"],["Perawat itu ramah.","nurse","friendly"],["Koki itu sibuk.","chef","busy"],
+["Sopir itu lelah.","driver","tired"],["Penjual itu dermawan.","shopkeeper","generous"],["Kepala sekolah tegas.","principal","strict"],
+["Pelatih itu serius.","coach","serious"],["Tetangga saya ramah.","neighbor","friendly"],["Rina dan Budi bahagia.","RB","happy"],
+["Makanan itu lezat.","food","delicious"],["Kebun itu indah.","garden2","beautiful"],["Saya sakit.","I","sick"],
+["Dia (♂) sehat.","He","healthy"],["Kami aman.","We","safe"],["Mereka bosan.","They","bored"],
+["Kamu penting.","You","important"],["Dia (♀) bersemangat.","She","excited"],["Saya kesepian.","I","lonely"],
+["Dia (♂) khawatir.","He","worried"],["Kami terkejut.","We","surprised"],["Mereka bingung.","They","confused"],
+["Rina gugup hari ini.","Rina","nervous"],["Budi sangat senang.","Budi","excited"],["Bayi itu manis.","baby","sweet"],
+["Film itu membosankan.","movie","boring"],["Kamu seorang guru.","You","a teacher"],["Saya seorang pelajar.","I","a student"],
+["Dia (♀) seorang perawat.","She","a nurse"],["Dia (♂) seorang dokter.","He","a doctor"],["Mereka pemain sepak bola.","They","football players"],
+["Kami pemenang.","We","winners"],["Dia (♀) di rumah.","She","at home"],["Mereka di sekolah.","They","at school"]];
+
+const OBJ_POOL=uniq(VERBAL.map(s=>s[3]));
+const NOM_POOL=uniq(NOMINAL.map(s=>s[2]));
+const VERB_POOL=uniq(VERBAL.map(s=>s[2])).filter(v=>!/^(wait for|listen to|take care of)$/.test(v));
+
+/* ================= PEMBANGUN KALIMAT ================= */
+const S=k=>SUBJ[k];
+const vPlus=s=>`${S(s[1]).en} ${S(s[1]).t==='3'?addS(s[2]):s[2]} ${s[3]}.`;
+const vMin=s=>`${S(s[1]).en} ${S(s[1]).aux} not ${s[2]} ${s[3]}.`;
+const vAsk=s=>`${cap(S(s[1]).aux)} ${S(s[1]).en} ${s[2]} ${s[3]}?`;
+const nPlus=s=>`${S(s[1]).en} ${S(s[1]).be} ${s[2]}.`;
+const nMin=s=>`${S(s[1]).en} ${S(s[1]).be} not ${s[2]}.`;
+const nAsk=s=>`${cap(S(s[1]).be)} ${S(s[1]).en} ${s[2]}?`;
+
+/* ================= SOUND ================= */
+let AC=null,muted=false;
+function beep(f,d=0.12,type='sine',g=0.12){ if(muted)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.value=g;
+ o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
+const sndOK=()=>{beep(660,.1);setTimeout(()=>beep(880,.14),90);};
+const sndBad=()=>beep(180,.28,'sawtooth',0.09);
+const sndClick=()=>beep(520,.05,'triangle',0.07);
+
+/* ================= FULLSCREEN ================= */
+function toggleFS(){
+  const d=document;
+  try{
+    const on=d.fullscreenElement||d.webkitFullscreenElement;
+    if(!on){
+      const el=d.documentElement;
+      if(el.requestFullscreen)el.requestFullscreen();
+      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+      else{toast('Layar penuh tidak didukung di perangkat ini 📱','t-r');return;}
+    }else{
+      if(d.exitFullscreen)d.exitFullscreen();
+      else if(d.webkitExitFullscreen)d.webkitExitFullscreen();
+    }
+  }catch(e){toast('Layar penuh tidak didukung di perangkat ini 📱','t-r');}
+}
+function updFS(){
+  const on=document.fullscreenElement||document.webkitFullscreenElement;
+  const b=$('#fsBtn');if(!b)return;
+  b.textContent=on?'✕':'⛶';
+  b.title=on?'Keluar layar penuh':'Layar penuh';
+}
+document.addEventListener('fullscreenchange',updFS);
+document.addEventListener('webkitfullscreenchange',updFS);
+
+/* ================= TOAST & NAV ================= */
+function toast(msg,t=''){const box=$('#toasts');const el=document.createElement('div');el.className='toast '+t;el.textContent=msg;
+ box.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(()=>el.remove(),420);},2600);}
+function go(page){$$('.page').forEach(p=>p.classList.remove('active'));$('#page-'+page).classList.add('active');
+ $$('.nbtn[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ================================================================
+   SIMULASI — TANPA SKOR / STATISTIK
+================================================================ */
+const SIM={mode:null,cur:{verbal:0,nominal:0},open:true,
+  done:{verbal:new Set(),nominal:new Set()},tried:{verbal:new Set(),nominal:new Set()},celebrated:{verbal:false,nominal:false},
+  sel:{},locked:false,scored:false,rows:null};
+
+const dataOf=m=>m==='verbal'?VERBAL:NOMINAL;
+
+function chipPool(correct,distractors){return shuffle([correct,...distractors.filter(d=>norm(d)!==norm(correct))].slice(0,6));}
+
+function buildVerbalQ(s){
+ const sub=S(s[1]),third=sub.t==='3',conj=third?addS(s[2]):s[2];
+ const subjD=pickOthers(SUBJ_POOL,sub.en,3), objD=pickOthers(OBJ_POOL,s[3],3);
+ const verbD=uniq([third?s[2]:addS(s[2]),...pickOthers(VERB_POOL,s[2],2)]);
+ const verbBaseD=uniq([conj,...pickOthers(VERB_POOL,s[2],2)]);
+ const auxD=[sub.aux==='do'?'does':'do'];
+ return [
+  {tag:'+',cls:'pos',form:'Subject + Verb 1 (-s/-es) + Object',slots:[
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'Verb',exp:conj,chips:chipPool(conj,verbD)},
+    {lab:'Object',exp:s[3],chips:chipPool(s[3],objD)}]},
+  {tag:'−',cls:'neg',form:'Subject + Do/Does + Not + Verb 1 + Object',slots:[
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'Do / Does',exp:sub.aux,chips:shuffle([sub.aux,...auxD])},
+    {lab:'Not',exp:null,fixed:'not'},
+    {lab:'Verb 1',exp:s[2],chips:chipPool(s[2],verbBaseD)},
+    {lab:'Object',exp:s[3],chips:chipPool(s[3],objD)}]},
+  {tag:'?',cls:'int',form:'Do/Does + Subject + Verb 1 + Object + ?',slots:[
+    {lab:'Do / Does',exp:cap(sub.aux),chips:shuffle([cap(sub.aux),cap(auxD[0])])},
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'Verb 1',exp:s[2],chips:chipPool(s[2],verbBaseD)},
+    {lab:'Object',exp:s[3],chips:chipPool(s[3],objD)},
+    {lab:'?',exp:null,fixed:'?'}]}
+ ];}
+
+function buildNominalQ(s){
+ const sub=S(s[1]);
+ const subjD=pickOthers(SUBJ_POOL,sub.en,3), nomD=pickOthers(NOM_POOL,s[2],3);
+ const beAll=shuffle(['am','is','are']);
+ return [
+  {tag:'+',cls:'pos',form:'Subject + To Be (is/am/are) + Nominal',slots:[
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'To Be',exp:sub.be,chips:beAll},
+    {lab:'Nominal',exp:s[2],chips:chipPool(s[2],nomD)}]},
+  {tag:'−',cls:'neg',form:'Subject + To Be + Not + Nominal',slots:[
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'To Be',exp:sub.be,chips:beAll},
+    {lab:'Not',exp:null,fixed:'not'},
+    {lab:'Nominal',exp:s[2],chips:chipPool(s[2],nomD)}]},
+  {tag:'?',cls:'int',form:'To Be + Subject + Nominal + ?',slots:[
+    {lab:'To Be',exp:cap(sub.be),chips:shuffle(['Am','Is','Are'])},
+    {lab:'Subject',exp:sub.en,chips:chipPool(sub.en,subjD)},
+    {lab:'Nominal',exp:s[2],chips:chipPool(s[2],nomD)},
+    {lab:'?',exp:null,fixed:'?'}]}
+ ];}
+
+function renderSim(){
+ const m=SIM.mode,data=dataOf(m),i=SIM.cur[m];
+ const q=m==='verbal'?buildVerbalQ(data[i]):buildNominalQ(data[i]);
+ SIM.rows=q;SIM.sel={};SIM.locked=false;SIM.scored=false;
+ let h=`<button class="back-link" data-act="sim-back">◀ Pilih Mode Lain</button>
+
+ <!-- BARIS KALIMAT INDONESIA — KLIK UNTUK MEMBUKA DAFTAR -->
+ <div class="pick ${SIM.open?'open':''}" id="pickBox">
+   <button class="pick-bar" data-act="sim-toggle">
+     <span>🇮🇩 ${data[i][0]}</span>
+     ${SIM.done[m].has(i)?'<span class="tick">✓</span>':''}
+     <span class="chev">▼</span>
+   </button>
+   <div class="pick-hint">Klik baris di atas untuk membuka daftar kalimat &amp; memilih sesukamu</div>
+   <div class="pick-panel">
+     <input id="pickSearch" type="text" placeholder="🔎 Ketik untuk mencari kalimat... (misal: makan, guru, bahagia)" autocomplete="off">
+     <div class="pick-list" id="pickList">
+       ${data.map((s,idx)=>{
+         const cls=['pick-item'];
+         if(idx===i)cls.push('cur');
+         if(SIM.done[m].has(idx))cls.push('done');
+         const st=SIM.done[m].has(idx)?'✅':(SIM.tried[m].has(idx)?'🟡':'');
+         return `<button class="${cls.join(' ')}" data-act="sim-pick" data-i="${idx}" data-txt="${s[0].toLowerCase()}"><span>${s[0]}</span><span class="st">${st}</span></button>`;
+       }).join('')}
+     </div>
+   </div>
+ </div>`;
+ q.forEach((r,ri)=>{
+   h+=`<div class="rowc" id="row-${ri}"><div class="rowh"><span class="ftag ${r.cls}" style="padding:6px 12px;font-size:.85rem">${r.tag}</span><span class="fform">${r.form}</span></div><div class="slots">`;
+   r.slots.forEach((sl,si)=>{
+     h+=`<div class="slot" data-r="${ri}" data-s="${si}"><div class="sl">${sl.lab||'&nbsp;'}</div><div class="chips">`;
+     if(sl.fixed!==undefined){h+=`<button class="chip fixed">${sl.fixed}</button>`;}
+     else{sl.chips.forEach(c=>{h+=`<button class="chip" data-chip="${ri}-${si}" data-v="${c}">${c}</button>`;});}
+     h+=`</div></div>`;
+   });
+   h+=`</div></div>`;
+ });
+ h+=`<div class="fb" id="simFb"></div>
+ <div class="acts">
+   <button class="btn btn-cy" data-act="sim-check">🔍 LIHAT JAWABAN</button>
+   <button class="btn btn-gh" data-act="sim-reset">↺ RESET</button>
+   <button class="btn btn-gd" data-act="sim-rand">🎲 KALIMAT ACAK</button>
+   <button class="btn btn-gh sm" data-act="sim-restart" style="margin-left:auto">⟲ Ulang Progres</button>
+ </div>`;
+ $('#sim-work').innerHTML=h;
+}
+
+function simCheck(){
+ if(SIM.scored){toast('Kalimat ini sudah dinilai. Pilih kalimat lain atau reset. 🎯','t-c');return;}
+ const m=SIM.mode,i=SIM.cur[m],rows=SIM.rows;
+ let missing=false,allOK=true;
+ rows.forEach((r,ri)=>{let rowOK=true;
+   r.slots.forEach((sl,si)=>{ if(!sl.exp)return;
+     const key=ri+'-'+si,picked=SIM.sel[key];
+     const slotEl=$(`.slot[data-r="${ri}"][data-s="${si}"]`);
+     if(picked===undefined){missing=true;return;}
+     const ok=norm(picked)===norm(sl.exp);
+     slotEl.classList.add(ok?'ok':'bad');if(!ok){rowOK=false;allOK=false;}
+     slotEl.querySelectorAll('.chip').forEach(ch=>{ch.classList.add('locked');
+       if(ch.dataset.v===picked)ch.classList.add(ok?'ok':'bad');
+       if(!ok&&ch.dataset.v===sl.exp)ch.style.outline='2px solid var(--lm)';});
+   });
+   $(`#row-${ri}`).classList.add(rowOK?'win':'fail');
+ });
+ if(missing){toast('Lengkapi semua kolom pilihan dulu! 🧩','t-r');sndBad();
+   $$('.slot').forEach(s=>s.classList.remove('ok','bad'));return;}
+ SIM.scored=true;SIM.locked=true;SIM.tried[m].add(i);
+ if(allOK){SIM.done[m].add(i);sndOK();}
+ else{sndBad();}
+ const fb=$('#simFb');
+ const full=rows.map(r=>r.slots.map(sl=>sl.fixed!==undefined?sl.fixed:sl.exp).join(' ')).join('<br>').replace(/\s\?/g,'?');
+ if(allOK){fb.className='fb show good';fb.innerHTML=`<b>✓ SEMPURNA!</b> Semua kolom benar. Kalimat ditandai ✅ di daftar — pilih kalimat berikutnya sesukamu! 🌟`;}
+ else{fb.className='fb show badf';fb.innerHTML=`<b>✗ Masih ada kolom yang salah.</b> Jawaban yang benar:<span class="ans">${full}</span><br>Kamu bisa menekan <b>↺ RESET</b> dan mencoba lagi, atau memilih kalimat lain dari daftar.`;}
+ fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(SIM.done[m].size===dataOf(m).length&&!SIM.celebrated[m]){
+   SIM.celebrated[m]=true;
+   showModal(`<h2 class="h-disp" style="text-align:center;margin-bottom:10px">🏆 SEMUA KALIMAT SELESAI!</h2>
+   <div class="score-big">🎉</div>
+   <p style="text-align:center;color:var(--dim);margin:10px 0 16px">Kamu berhasil menyelesaikan seluruh ${dataOf(m).length} kalimat mode ${m==='verbal'?'Verbal 🗣️':'Nominal 🧬'}!<br>Latihan hebat — coba mode lainnya atau lanjut ke QUIS!</p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+   <button class="btn btn-cy" data-act="sim-restart2">🔄 ULANGI DARI AWAL</button>
+   <button class="btn btn-gh" data-act="modal-close">LANJUTKAN</button></div>`);
+ }
+}
+
+/* Pencarian daftar kalimat */
+document.addEventListener('input',e=>{
+ if(e.target&&e.target.id==='pickSearch'){
+   const q=norm(e.target.value);
+   $$('#pickList .pick-item').forEach(it=>{
+     it.style.display=it.dataset.txt.includes(q)?'':'none';
+   });
+   const any=[...$$('#pickList .pick-item')].some(it=>it.style.display!=='none');
+   let em=$('#pickEmpty');
+   if(!any&&!em){const d=document.createElement('div');d.id='pickEmpty';d.className='pick-empty';d.textContent='Tidak ada kalimat yang cocok. Coba kata lain. 🔍';$('#pickList').appendChild(d);}
+   if(any&&em)em.remove();
+ }
+});
+
+/* ================================================================
+   QUIS
+================================================================ */
+const QUIZ={qs:[],idx:0,benar:0,salah:0,picked:null,locked:false,arrange:null};
+const kunciOf=q=>(q.ans!==undefined&&q.ans!==null)?q.ans:q.o[q.a];
+
+const CONCEPT=[
+ {q:"Simple Present Tense digunakan untuk menyatakan...",o:["Kebiasaan, fakta, dan kebenaran umum","Kejadian yang sedang berlangsung sekarang","Kejadian di masa lalu","Rencana di masa depan"],a:0,w:"Simple Present menyatakan habitual action (kebiasaan) dan general truth (fakta/kebenaran umum)."},
+ {q:"Ciri kata kerja pada kalimat positif Simple Present untuk subjek He/She/It adalah...",o:["Verb 1 ditambah -s/-es","Verb 2","Verb 3","Verb-ing"],a:0,w:"Subjek orang ketiga tunggal (He/She/It) memakai Verb 1 + -s/-es. Contoh: She cookS dinner."},
+ {q:"Kata bantu yang dipakai pada kalimat negatif verbal untuk subjek I/You/We/They adalah...",o:["does","do","is","are"],a:1,w:"I/You/We/They menggunakan DO + not. Contoh: They do not play football."},
+ {q:"Kalimat nominal adalah kalimat yang predikatnya menggunakan...",o:["Kata kerja utama","To Be (is/am/are)","Verb 2","Have/Has"],a:1,w:"Kalimat nominal memakai To Be + nominal (kata sifat/benda/keterangan), tanpa kata kerja utama."},
+ {q:"\"She does not cook dinner.\" — mengapa 'cook' tidak memakai -s?",o:["Karena sudah ada DOES, kata kerja kembali ke bentuk dasar","Karena subjeknya jamak","Karena kalimat negatif selalu pakai Verb 2","Karena cook tidak boleh diberi -s"],a:0,w:"Pada kalimat negatif/tanya dengan DOES, kata kerja kembali ke bentuk dasar (V1 tanpa -s)."},
+ {q:"Keterangan waktu yang cocok untuk Simple Present adalah...",o:["every day","yesterday","tomorrow","right now"],a:0,w:"Every day, always, usually, often, sometimes, never adalah keterangan waktu Simple Present."}];
+const FORMULA=[
+ {q:"Rumus kalimat POSITIF verbal yang benar adalah...",o:["Subject + Verb 1 (-s/-es) + Object","Subject + To Be + Nominal","Subject + Verb 2 + Object","Subject + have + Verb 3"],a:0,w:"Kalimat positif verbal = Subject + Verb 1 (± -s/-es) + Object."},
+ {q:"Rumus kalimat NEGATIF verbal yang benar adalah...",o:["Subject + Do/Does + Not + Verb 1 + Object","Subject + Verb 1 + Not + Object","Subject + To Be + Not + Verb 1","Do/Does + Subject + Verb 2"],a:0,w:"Negatif verbal = Subject + do/does + not + Verb 1 dasar + Object."},
+ {q:"Rumus kalimat TANYA nominal yang benar adalah...",o:["To Be (is/am/are) + Subject + Nominal?","Do + Subject + To Be?","Subject + To Be + Nominal?","Does + Subject + Nominal?"],a:0,w:"Kalimat tanya nominal diawali To Be, lalu Subject, lalu Nominal."},
+ {q:"Rumus kalimat POSITIF nominal yang benar adalah...",o:["Subject + To Be (is/am/are) + Nominal","Subject + Verb 1 + Nominal","Subject + Do + Nominal","To Be + Verb 1 + Object"],a:0,w:"Positif nominal = Subject + is/am/are + Nominal (kata sifat/benda/keterangan)."},
+ {q:"Rumus kalimat TANYA verbal yang benar adalah...",o:["Do/Does + Subject + Verb 1 + Object?","Subject + Do + Verb 1?","Verb 1 + Subject + Object?","Do/Does + Verb 1 + Subject?"],a:0,w:"Kalimat tanya verbal diawali do/does, lalu subject, lalu Verb 1 dasar."}];
+
+function usedGuard(used,arr,prefix){for(let t=0;t<80;t++){const i=Math.floor(Math.random()*arr.length);if(!used.has(prefix+i))return i;}return Math.floor(Math.random()*arr.length);}
+
+function pickDbVerb(){
+  let v=rnd(DB.verbs),guard=0;
+  while((v.v1.length>9||/\s/.test(v.v1)||/^(wait|listen)$/.test(v.v1))&&guard++<60){v=rnd(DB.verbs);}
+  return v;
+}
+
+function buildQuiz(){
+ const used=new Set(),qs=[];
+ const gv=()=>{const i=usedGuard(used,VERBAL,'v');used.add('v'+i);return VERBAL[i];};
+ const gn=()=>{const i=usedGuard(used,NOMINAL,'n');used.add('n'+i);return NOMINAL[i];};
+
+ const c=rnd(CONCEPT);qs.push({cat:'KONSEP',mode:'mc',q:c.q,o:[...c.o],a:c.a,why:c.w});
+ const f=rnd(FORMULA);qs.push({cat:'RUMUS',mode:'mc',q:f.q,o:[...f.o],a:f.a,why:f.w});
+ {const s=gv(),sub=S(s[1]),ask=Math.random()<.5;
+  const txt=ask?`___ ${sub.en} ${s[2]} ${s[3]}?`:`${sub.en} ___ not ${s[2]} ${s[3]}.`;
+  qs.push({cat:'DO / DOES',mode:'mc',q:`Lengkapi dengan DO atau DOES:<br><span class="hl">${txt}</span>`,
+   o:shuffle(['do','does','is','are']),a:null,ans:sub.aux,
+   why:`Subjek "${sub.en}" ${sub.t==='3'?'adalah orang ketiga tunggal → memakai <b>DOES</b>':'termasuk I/You/We/They → memakai <b>DO</b>'}. Jawaban: <b>${sub.aux.toUpperCase()}</b>.`});}
+ {const s=gn(),sub=S(s[1]);
+  qs.push({cat:'IS / AM / ARE',mode:'mc',q:`Lengkapi dengan To Be yang benar:<br><span class="hl">${sub.en} ___ ${s[2]}.</span>`,
+   o:shuffle(['am','is','are','be']),a:null,ans:sub.be,
+   why:`${sub.en} → To Be <b>${sub.be.toUpperCase()}</b> (${sub.t==='i'?'AM hanya untuk I':sub.t==='3'?'IS untuk He/She/It/nama tunggal':'ARE untuk You/We/They'}).`});}
+ {const sub3=['He','She','My mother','The teacher','Budi','Rina','The cat'],subp=['I','You','We','They','The children','The farmers'];
+  const third=Math.random()<.5,subj=third?rnd(sub3):rnd(subp),tail=rnd(['every day','every morning','every week','every night']);
+  if(Math.random()<.55){
+    const v=pickDbVerb();
+    const correct=third?addS(v.v1):v.v1;
+    const ing=v.v1.endsWith('e')?v.v1.slice(0,-1)+'ing':v.v1+'ing';
+    let ws=uniq([v.v1,v.v2,ing].filter(x=>norm(x)!==norm(correct)));
+    let guard=0;
+    while(ws.length<3&&guard++<60){const o=pickDbVerb();if(norm(o.v1)!==norm(correct)&&!ws.includes(o.v1))ws.push(o.v1);}
+    qs.push({cat:'MELENGKAPI',mode:'mc',q:`Pilih bentuk kata kerja yang benar:<br><span class="hl">${subj} ___ (${v.v1}) ${tail}.</span>`,
+     o:shuffle([correct,...ws.slice(0,3)]),a:null,ans:correct,
+     why:`${subj} ${third?'adalah orang ketiga tunggal → Verb 1 + -s/-es menjadi':'termasuk I/You/We/They → Verb 1 tanpa -s, yaitu'} <b>${correct}</b>. Arti: ${v.meaning}.`});
+  }else{
+    const v=pickDbVerb();
+    const wrongs=uniq(shuffle(DB.verbs.filter(x=>x.v2!==v.v2)).slice(0,3).map(x=>x.v2));
+    qs.push({cat:'MELENGKAPI',mode:'mc',q:`Bentuk <b>Verb 2</b> dari kata <span class="hl">${v.v1}</span> (${v.meaning}) adalah...`,
+     o:shuffle([v.v2,...wrongs]),a:null,ans:v.v2,
+     why:`${v.v1} → V2: <b>${v.v2}</b> → V3: <b>${v.v3}</b> (${v.meaning}).`});
+  }}
+ {const verbalQ=Math.random()<.6,s=verbalQ?gv():gn();
+  let correct,d1,d2,d3;
+  if(verbalQ){const sub=S(s[1]),third=sub.t==='3',cv=third?addS(s[2]):s[2];
+    correct=vPlus(s);d1=`${sub.en} ${third?s[2]:addS(s[2])} ${s[3]}.`;
+    d2=`${sub.en} ${sub.be} ${cv} ${s[3]}.`;
+    const ov=rnd(OBJ_POOL.filter(o=>o!==s[3]));d3=`${sub.en} ${cv} ${ov}.`;}
+  else{const sub=S(s[1]);correct=nPlus(s);
+    d1=`${sub.en} ${rnd(['am','is','are'].filter(b=>b!==sub.be))} ${s[2]}.`;
+    d2=nMin(s);const on=rnd(NOM_POOL.filter(n=>n!==s[2]));d3=`${sub.en} ${sub.be} ${on}.`;}
+  qs.push({cat:'TERJEMAHAN',mode:'mc',q:`Terjemahan yang benar dari:<br><span class="hl">“${s[0]}”</span>`,
+   o:shuffle([correct,d1,d2,d3]),a:null,ans:correct,
+   why:`Jawaban benar: <b>${correct}</b> — perhatikan kesesuaian subjek dengan ${verbalQ?'akhiran -s/-es pada kata kerja':'To Be (is/am/are)'}.`});}
+ {const verbalQ=Math.random()<.5,s=verbalQ?gv():gn();
+  const sent=verbalQ?rnd([vPlus(s),vMin(s)]):rnd([nPlus(s),nMin(s)]);
+  qs.push({cat:'JENIS KALIMAT',mode:'mc',q:`Termasuk kalimat apakah ini?<br><span class="hl">${sent}</span>`,
+   o:['Kalimat Verbal','Kalimat Nominal'],a:null,ans:verbalQ?'Kalimat Verbal':'Kalimat Nominal',
+   why:verbalQ?'Kalimat ini memakai kata kerja utama (Verb) → <b>VERBAL</b>.':'Kalimat ini memakai To Be + nominal tanpa kata kerja utama → <b>NOMINAL</b>.'});}
+ {const verbalQ=Math.random()<.6,s=verbalQ?gv():gn();
+  const p=Math.floor(Math.random()*3);
+  const sent=verbalQ?[vPlus(s),vMin(s),vAsk(s)][p]:[nPlus(s),nMin(s),nAsk(s)][p];
+  const ansN=['Kalimat Positif (+)','Kalimat Negatif (−)','Kalimat Tanya (?)'][p];
+  qs.push({cat:'BENTUK KALIMAT',mode:'mc',q:`Bentuk apakah kalimat ini?<br><span class="hl">${sent}</span>`,
+   o:['Kalimat Positif (+)','Kalimat Negatif (−)','Kalimat Tanya (?)'],a:null,ans:ansN,
+   why:p===0?'Tidak ada kata "not" dan tidak diawali kata bantu → kalimat <b>Positif (+)</b>.':p===1?'Mengandung <b>not</b> setelah do/does/to be → kalimat <b>Negatif (−)</b>.':'Diawali do/does/to be sebelum subjek → kalimat <b>Tanya (?)</b>.'});}
+ {const cands=VERBAL.filter(s=>S(s[1]).t==='3');const s=rnd(cands);
+  const sub=S(s[1]),cv=addS(s[2]),good=`${sub.en} ${cv} ${s[3]}.`;
+  const bad1=`${sub.en} ${s[2]} ${s[3]}.`,bad2=`${sub.en} ${sub.be} ${cv} ${s[3]}.`,bad3=`${sub.en} does ${cv} ${s[3]}.`;
+  qs.push({cat:'PERBAIKAN',mode:'mc',q:`Kalimat ini SALAH:<br><span class="hl">${bad1}</span><br>Pilih perbaikan yang benar:`,
+   o:shuffle([good,bad2,bad3,`${sub.en} ${sub.be} not ${s[2]} ${s[3]}.`]),a:null,ans:good,
+   why:`Subjek "${sub.en}" orang ketiga tunggal → kata kerja harus <b>${cv}</b> (${s[2]} → ${cv}).`});}
+ {const verbalQ=Math.random()<.6,s=verbalQ?gv():gn();
+  const sent=verbalQ?vPlus(s):nPlus(s);
+  qs.push({cat:'SUSUN KALIMAT',mode:'arrange',q:`Susun kata-kata ini menjadi terjemahan yang benar dari:<br><span class="hl">“${s[0]}”</span>`,
+   ans:sent,why:`Susunan benar: <b>${sent}</b> (${verbalQ?'Subject + Verb 1 + Object':'Subject + To Be + Nominal'}).`});}
+ shuffle(qs);return qs;
+}
+
+function renderQuiz(){
+ const q=QUIZ.qs[QUIZ.idx];QUIZ.picked=null;QUIZ.locked=false;QUIZ.arrange=null;
+ let h=`<div class="hud">
+   <div class="stat c"><b>Soal ${QUIZ.idx+1}/10</b>QUIS</div>
+   <div class="pbar"><div class="pfill" style="width:${(QUIZ.idx+1)*10}%"></div></div>
+   <div class="stat g"><b id="qB">${QUIZ.benar}</b>Benar</div>
+   <div class="stat r"><b id="qS">${QUIZ.salah}</b>Salah</div></div>
+ <div class="card"><span class="catb">${q.cat}</span><div class="qtext">${q.q}</div>`;
+ if(q.mode==='mc'){h+=`<div id="opts">${q.o.map((o,i)=>`<button class="opt" data-act="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;}
+ else{
+   let toks=shuffle(q.ans.split(' '));let guard=0;
+   while(toks.join(' ')===q.ans&&guard++<10){toks=shuffle(toks);}
+   QUIZ.arrange={pool:toks,picked:[]};
+   h+=`<div class="ansline" id="ansLine"><span style="color:var(--dim);font-size:.8rem">Ketuk kata di bawah untuk menyusun kalimat...</span></div>
+   <div class="bank" id="bank">${toks.map((t,i)=>`<button class="chip tok" data-act="tk" data-i="${i}" data-w="${t}">${t}</button>`).join('')}</div>`;
+ }
+ h+=`</div><div class="acts">
+   <button class="btn btn-cy" data-act="quiz-check" id="qCheck">✅ PERIKSA</button>
+   <button class="btn btn-mg" data-act="quiz-next" id="qNext" style="display:none">LANJUT ▶</button></div>
+ <div class="why" id="qWhy"></div>`;
+ $('#quiz-work').innerHTML=h;
+}
+
+function quizCheck(){
+ const q=QUIZ.qs[QUIZ.idx];if(QUIZ.locked)return;
+ let userAns=null,ok=false;const kunci=kunciOf(q);
+ if(q.mode==='mc'){
+   if(QUIZ.picked===null){toast('Pilih salah satu jawaban dulu! 👆','t-r');sndBad();return;}
+   userAns=q.o[QUIZ.picked];ok=norm(userAns)===norm(kunci);
+   $$('.opt').forEach((o,i)=>{o.classList.add('locked');
+     const val=q.o[i];
+     if(norm(val)===norm(kunci))o.classList.add('ok');
+     else if(i===QUIZ.picked)o.classList.add('bad');});
+ }else{
+   const pickedWords=QUIZ.arrange.picked.filter(w=>w!==undefined);
+   if(!pickedWords.length){toast('Susun kalimatnya dulu! 🧩','t-r');sndBad();return;}
+   userAns=pickedWords.join(' ');ok=norm(userAns.replace(/\s+/g,' '))===norm(q.ans.replace(/\s+/g,' '));
+ }
+ QUIZ.locked=true;
+ if(ok){QUIZ.benar++;sndOK();}else{QUIZ.salah++;sndBad();}
+ $('#qB').textContent=QUIZ.benar;$('#qS').textContent=QUIZ.salah;
+ const why=$('#qWhy');why.className='why show';
+ why.innerHTML=(ok?'✅ <b>Benar!</b> ':'❌ <b>Salah.</b> Jawaban benar: <b>'+kunci+'</b> ')+'<br>'+q.why;
+ $('#qCheck').style.display='none';$('#qNext').style.display='inline-flex';
+ q.userAns=userAns;q.ok=ok;
+}
+
+function quizNext(){ if(QUIZ.idx>=9){showResult();return;} QUIZ.idx++;renderQuiz(); }
+
+function showResult(){
+ const b=QUIZ.benar,nilai=b*10;
+ const grade=nilai>=90?'🏆 LUAR BIASA! Kamu Master Present Tense!':nilai>=70?'🌟 HEBAT! Pemahamanmu sangat baik!':nilai>=50?'💪 BAGUS! Sedikit lagi menuju sempurna!':'📖 Jangan menyerah! Baca MATERI lalu coba lagi!';
+ let pb='';QUIZ.qs.forEach((q,i)=>{
+   pb+=`<div class="pb-item"><b>${i+1}.</b> <span class="catb" style="font-size:.58rem">${q.cat}</span><div class="q">${q.q.replace(/<br>/g,' ')}</div>
+   <div class="uaw ${q.ok?'ok':'bad'}">Jawabanmu: ${q.ok?'✓':'✗'} ${q.userAns??'—'}</div>
+   <div class="k">Kunci: ${kunciOf(q)}</div><span class="w">💡 ${q.why}</span></div>`;});
+ showModal(`<h2 class="h-disp" style="text-align:center">🎓 HASIL QUIS</h2>
+  <div class="score-big">${nilai}</div>
+  <p style="text-align:center;margin:8px 0 4px;color:var(--dim)">Persentase: <b style="color:var(--cy)">${nilai}%</b> · Benar: <b style="color:var(--lm)">${b}</b> · Salah: <b style="color:var(--rd)">${10-b}</b></p>
+  <p style="text-align:center;font-weight:700;margin-bottom:14px">${grade}</p>
+  <h4 class="h-disp" style="font-size:.9rem;margin-bottom:10px;color:var(--gd)">📖 PEMBAHASAN</h4>
+  <div style="max-height:38vh;overflow:auto;padding-right:4px">${pb}</div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+  <button class="btn btn-mg" data-act="quiz-again">🔁 MAIN LAGI</button>
+  <button class="btn btn-gh" data-act="quiz-close">TUTUP</button></div>`);
+}
+
+/* ================= MODAL ================= */
+function showModal(html){$('#mcard').innerHTML=html;$('#modal').classList.add('show');}
+function hideModal(){$('#modal').classList.remove('show');}
+
+/* ================= EVENT DELEGATION ================= */
+document.addEventListener('click',e=>{
+ const chip=e.target.closest('.chip');
+ if(chip&&!chip.classList.contains('fixed')&&!chip.classList.contains('locked')&&chip.dataset.chip){
+   const key=chip.dataset.chip;
+   chip.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+   chip.classList.add('sel');SIM.sel[key]=chip.dataset.v;sndClick();return;
+ }
+ const act=e.target.closest('[data-act]');if(!act)return;
+ const a=act.dataset.act;
+ switch(a){
+  case 'go':go(act.dataset.page);break;
+  case 'snd':muted=!muted;$('#sndBtn').textContent=muted?'🔇':'🔊';toast(muted?'Suara dimatikan':'Suara dinyalakan','t-c');break;
+  case 'fs':toggleFS();break;
+  case 'sim-open':SIM.mode=act.dataset.mode;SIM.open=true;$('#sim-menu').style.display='none';$('#sim-work').style.display='block';renderSim();toast('Klik baris kalimat lalu pilih sesukamu dari daftar! 📜','t-c');break;
+  case 'sim-back':$('#sim-work').style.display='none';$('#sim-menu').style.display='block';break;
+  case 'sim-toggle':SIM.open=!SIM.open;$('#pickBox').classList.toggle('open',SIM.open);sndClick();break;
+  case 'sim-pick':{const i=+act.dataset.i;SIM.cur[SIM.mode]=i;SIM.open=false;renderSim();toast('Kalimat dipilih! Susun sekarang. 🧩','t-g');break;}
+  case 'sim-rand':{const m=SIM.mode,data=dataOf(m);
+    let pool=[];for(let k=0;k<data.length;k++){if(!SIM.done[m].has(k))pool.push(k);}
+    if(!pool.length)pool=[...Array(data.length).keys()];
+    SIM.cur[m]=rnd(pool);SIM.open=false;renderSim();toast('Kalimat acak dipilih! 🎲','t-c');break;}
+  case 'sim-check':simCheck();break;
+  case 'sim-reset':renderSim();toast('Pilihan kalimat ini direset ↺','t-c');break;
+  case 'sim-restart':SIM.done[SIM.mode]=new Set();SIM.tried[SIM.mode]=new Set();SIM.celebrated[SIM.mode]=false;SIM.open=true;renderSim();toast('Progres tanda ✅ direset ⟲','t-c');break;
+  case 'sim-restart2':hideModal();SIM.done[SIM.mode]=new Set();SIM.tried[SIM.mode]=new Set();SIM.celebrated[SIM.mode]=false;SIM.open=true;renderSim();break;
+  case 'quiz-start':QUIZ.qs=buildQuiz();QUIZ.idx=0;QUIZ.benar=0;QUIZ.salah=0;$('#quiz-menu').style.display='none';$('#quiz-work').style.display='block';renderQuiz();toast('Quis dimulai! 10 soal acak 🎯','t-g');break;
+  case 'opt':if(!QUIZ.locked){QUIZ.picked=+act.dataset.i;sndClick();$$('.opt').forEach(o=>o.classList.remove('sel'));act.classList.add('sel');}break;
+  case 'tk':{const arr=QUIZ.arrange;if(!arr||QUIZ.locked)break;const i=+act.dataset.i;
+    if(arr.pool[i]===null)break;arr.picked.push(arr.pool[i]);arr.pool[i]=null;act.style.visibility='hidden';
+    const line=$('#ansLine');if(line.querySelector('span'))line.innerHTML='';
+    const b=document.createElement('button');b.className='chip tok sel';b.dataset.rm=arr.picked.length-1;b.textContent=arr.picked[arr.picked.length-1];
+    b.dataset.act='rm';line.appendChild(b);sndClick();break;}
+  case 'rm':{const arr=QUIZ.arrange;if(!arr||QUIZ.locked)break;const i=+act.dataset.rm;if(arr.picked[i]===undefined)break;
+    const w=arr.picked[i];arr.picked[i]=undefined;act.remove();
+    const bank=$('#bank');for(const c of bank.querySelectorAll('.chip')){if(c.dataset.w===w&&c.style.visibility==='hidden'){c.style.visibility='visible';break;}}
+    if(!arr.picked.filter(Boolean).length)$('#ansLine').innerHTML='<span style="color:var(--dim);font-size:.8rem">Ketuk kata di bawah untuk menyusun kalimat...</span>';break;}
+  case 'quiz-check':quizCheck();break;
+  case 'quiz-next':quizNext();break;
+  case 'quiz-again':hideModal();QUIZ.qs=buildQuiz();QUIZ.idx=0;QUIZ.benar=0;QUIZ.salah=0;renderQuiz();toast('Soal diacak ulang! Semangat! 🔁','t-g');break;
+  case 'quiz-close':hideModal();$('#quiz-work').style.display='none';$('#quiz-menu').style.display='block';break;
+  case 'modal-close':hideModal();break;
+ }
+});
+
+/* ================= PARTICLES ================= */
+try{
+(function(){const cv=$('#fx'),cx=cv.getContext('2d');let W,H,P=[];
+ const cols=['56,232,255','255,84,215','255,200,87','143,123,255','105,242,140'];
+ function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+ rs();addEventListener('resize',rs);
+ for(let i=0;i<75;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,s:Math.random()*.35+.08,a:Math.random()*.6+.2,c:rnd(cols),tw:Math.random()*Math.PI*2});
+ (function loop(){cx.clearRect(0,0,W,H);
+  P.forEach(p=>{p.y-=p.s;p.tw+=.03;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}
+   const al=p.a*(0.6+0.4*Math.sin(p.tw));
+   cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle=`rgba(${p.c},${al})`;
+   cx.shadowColor=`rgba(${p.c},.9)`;cx.shadowBlur=8;cx.fill();cx.shadowBlur=0;});
+  requestAnimationFrame(loop);})();
+})();
+}catch(e){}
+
+/* ================= INIT ================= */
+$('#stAdj').textContent=DB.adjectives.length.toLocaleString('id');
+$('#stNoun').textContent=DB.nouns.length.toLocaleString('id');
+$('#stVerb').textContent=DB.verbs.length.toLocaleString('id');
+updFS();
+</script>
+
+<!-- Loader failsafe: pasti hilang setelah ±4 detik -->
+<script>
+setTimeout(function(){
+  var l=document.getElementById('loader');
+  if(l){l.classList.add('done');setTimeout(function(){if(l&&l.parentNode)l.parentNode.removeChild(l);},900);}
+},4000);
+</script>
+</body>
+</html>

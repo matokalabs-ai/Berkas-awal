@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Intermolecular Forces Lab — MatokaLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#150d06;--panel:#221408;--gold:#d4af37;--gold2:#e8c96a;--gold3:#f6e2a0;--bronze:#a9793a;--tx:#f3e7c9;--tx2:#c8ae7d;
+--pos:#6fc3ff;--neg:#ff7a66;--ok:#8fe08a;--bad:#ff6b5e;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 700px at 70% -10%,#2a1a0a 0%,var(--bg) 55%),var(--bg);color:var(--tx);
+font-family:'Spectral',serif;overflow-x:hidden;min-height:100vh}
+h1,h2,h3,h4,.cinz{font-family:'Cinzel',serif;letter-spacing:.06em}
+::selection{background:var(--gold);color:#1b1006}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#1a0f06}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--bronze),#6b4a1f);border-radius:6px;border:2px solid #1a0f06}
+#bgc{position:fixed;inset:0;z-index:0;pointer-events:none}
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;z-index:200;background:radial-gradient(900px 600px at 50% 35%,#2b1a09,#120a04 70%);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s}
+#loader.off{opacity:0;pointer-events:none}
+#ldc{width:250px;height:250px}
+#loader h1{font-size:clamp(26px,5vw,44px);font-weight:900;letter-spacing:.3em;text-align:center;
+background:linear-gradient(180deg,var(--gold3),var(--gold) 55%,var(--bronze));-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 0 18px rgba(212,175,55,.35))}
+#loader p{font-size:11px;letter-spacing:.5em;color:var(--tx2);text-transform:uppercase}
+.ldbar{width:min(340px,72vw);height:10px;border:1px solid var(--gold);border-radius:8px;padding:2px;background:#1a0f06;box-shadow:0 0 14px rgba(212,175,55,.25) inset}
+.ldbar i{display:block;height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,var(--bronze),var(--gold),var(--gold3));transition:width .3s;box-shadow:0 0 10px var(--gold)}
+#ldpct{font-family:'Cinzel';color:var(--gold2);font-size:15px}
+#ldmsg{color:var(--tx2);font-size:12px;font-style:italic;min-height:16px}
+/* ---------- HEADER ---------- */
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+padding:10px clamp(10px,3vw,26px);background:linear-gradient(180deg,rgba(34,20,8,.97),rgba(21,13,6,.93));
+border-bottom:1px solid rgba(212,175,55,.4);backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.brand{display:flex;flex-direction:column;line-height:1.05}
+.brand b{font-family:'Cinzel';font-size:clamp(15px,2.4vw,21px);letter-spacing:.22em;color:var(--gold2);text-shadow:0 0 14px rgba(212,175,55,.4)}
+.brand small{font-size:9px;letter-spacing:.4em;color:var(--tx2);text-transform:uppercase}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.nbtn{font-family:'Cinzel';font-size:12px;letter-spacing:.12em;color:var(--tx2);background:transparent;border:1px solid transparent;
+padding:8px 13px;cursor:pointer;border-radius:6px;transition:.25s;position:relative}
+.nbtn:hover{color:var(--gold3);border-color:rgba(212,175,55,.4)}
+.nbtn.active{color:#241503;background:linear-gradient(180deg,var(--gold3),var(--gold));box-shadow:0 0 16px rgba(212,175,55,.45);font-weight:700}
+.iconbtn{width:38px;height:38px;border-radius:8px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.08);
+color:var(--gold2);font-size:17px;cursor:pointer;transition:.25s}
+.iconbtn:hover{background:rgba(212,175,55,.22);box-shadow:0 0 12px rgba(212,175,55,.4)}
+/* ---------- LAYOUT ---------- */
+main{position:relative;z-index:1;max-width:1460px;margin:0 auto;padding:clamp(10px,2vw,22px);padding-bottom:60px}
+.sec{display:none;animation:secIn .5s ease}
+.sec.active{display:block}
+@keyframes secIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sec-head{text-align:center;margin:14px 0 20px}
+.sec-head h2{font-size:clamp(19px,3.2vw,30px);font-weight:700;color:var(--gold2);text-shadow:0 0 18px rgba(212,175,55,.3)}
+.sec-head p{color:var(--tx2);font-size:13.5px;max-width:760px;margin:8px auto 0;font-style:italic}
+.rule{height:1px;width:min(420px,70%);margin:10px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.panel{position:relative;background:linear-gradient(160deg,#2a1a0b,var(--panel) 60%,#1c1006);border:1px solid rgba(212,175,55,.38);
+border-radius:12px;padding:16px;box-shadow:inset 0 0 34px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.45)}
+.cor{position:absolute;width:15px;height:15px;border-color:var(--gold);border-style:solid;opacity:.85;pointer-events:none}
+.cor.tl{top:-1px;left:-1px;border-width:2px 0 0 2px;border-radius:10px 0 0 0}
+.cor.tr{top:-1px;right:-1px;border-width:2px 2px 0 0;border-radius:0 10px 0 0}
+.cor.bl{bottom:-1px;left:-1px;border-width:0 0 2px 2px;border-radius:0 0 0 10px}
+.cor.br{bottom:-1px;right:-1px;border-width:0 2px 2px 0;border-radius:0 0 10px 0}
+.panel h3{color:var(--gold2);font-size:14px;letter-spacing:.14em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h3::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.5),transparent)}
+.btn{font-family:'Cinzel';font-size:12.5px;letter-spacing:.1em;color:#241503;font-weight:700;cursor:pointer;
+background:linear-gradient(180deg,var(--gold3),var(--gold) 55%,var(--bronze));border:1px solid var(--gold);
+border-radius:8px;padding:9px 16px;transition:.22s;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.btn:hover{filter:brightness(1.12);box-shadow:0 0 16px rgba(212,175,55,.55);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(212,175,55,.08);color:var(--gold2);font-weight:500}
+.btn.ghost:hover{background:rgba(212,175,55,.2)}
+.btn.on{background:linear-gradient(180deg,#fff0c0,var(--gold3));box-shadow:0 0 18px rgba(246,226,160,.6)}
+.btn.sm{padding:6px 10px;font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.tab{font-family:'Cinzel';font-size:11.5px;letter-spacing:.08em;color:var(--tx2);background:rgba(212,175,55,.06);
+border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:8px 12px;cursor:pointer;transition:.22s}
+.tab:hover{color:var(--gold3);border-color:var(--gold)}
+.tab.active{color:#241503;background:linear-gradient(180deg,var(--gold3),var(--gold));font-weight:700;box-shadow:0 0 14px rgba(212,175,55,.5)}
+.sl{display:block;font-size:12.5px;color:var(--tx2);margin:9px 0}
+.sl b{color:var(--gold2);float:right;font-family:'Cinzel';font-size:12px}
+.sl input{width:100%;margin-top:5px;accent-color:var(--gold);height:20px;cursor:pointer}
+.ck{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--tx2);margin:6px 0;cursor:pointer}
+.ck input{accent-color:var(--gold);width:15px;height:15px;cursor:pointer}
+select,input[type=text]{background:#1a0f06;color:var(--tx);border:1px solid rgba(212,175,55,.45);border-radius:7px;
+padding:8px 10px;font-family:'Spectral';font-size:13px;outline:none;width:100%}
+select:focus,input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,55,.3)}
+.note{font-size:12px;color:var(--tx2);background:rgba(212,175,55,.06);border-left:3px solid var(--gold);
+border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0;line-height:1.55}
+.note b{color:var(--gold2)}
+.badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid;letter-spacing:.05em;font-family:'Cinzel'}
+.badge.pol{color:#1b1006;background:var(--gold2);border-color:var(--gold2)}
+.badge.npol{color:var(--tx2);border-color:var(--tx2)}
+.chip{display:inline-block;font-size:10px;padding:1px 7px;border-radius:12px;margin:1px 2px 0 0;
+background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.4);color:var(--gold2)}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0}
+table.tbl th{font-family:'Cinzel';font-size:11px;letter-spacing:.08em;color:#1b1006;background:linear-gradient(180deg,var(--gold3),var(--gold));padding:7px 8px;text-align:left}
+table.tbl td{padding:6px 8px;border-bottom:1px solid rgba(212,175,55,.18);color:var(--tx)}
+table.tbl tr:nth-child(even) td{background:rgba(212,175,55,.045)}
+.bar{height:10px;border-radius:6px;background:#170d05;border:1px solid rgba(212,175,55,.35);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bronze),var(--gold),var(--gold3));transition:width .4s}
+.canvas3d{position:relative;min-height:380px;border-radius:12px;overflow:hidden;
+background:radial-gradient(600px 340px at 50% 30%,#33200d 0%,#180e05 70%);border:1px solid rgba(212,175,55,.38);
+box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+.canvas3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+.canvas3d canvas:active{cursor:grabbing}
+.no3d{display:flex;align-items:center;justify-content:center;height:100%;min-height:300px;color:var(--tx2);
+font-size:13px;text-align:center;padding:20px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--tx2);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dotc{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 6px rgba(0,0,0,.5) inset}
+/* ---------- HOME ---------- */
+.hero{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(212,175,55,.4);
+background:radial-gradient(800px 420px at 50% 20%,#33200d,#170d05 75%);min-height:430px;box-shadow:inset 0 0 80px rgba(0,0,0,.6)}
+#hero3d{position:absolute;inset:0}
+.heroTx{position:relative;z-index:2;text-align:center;padding:34px 16px 6px;pointer-events:none}
+.heroTx h1{font-size:clamp(22px,4.6vw,42px);font-weight:900;letter-spacing:.14em;
+background:linear-gradient(180deg,var(--gold3),var(--gold) 60%,var(--bronze));-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 0 22px rgba(212,175,55,.4))}
+.heroTx .tag{max-width:680px;margin:12px auto 0;color:var(--tx2);font-style:italic;font-size:clamp(12px,1.7vw,15px);line-height:1.6}
+.heroHint{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:rgba(200,174,125,.75);font-size:11px;z-index:2;letter-spacing:.1em}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.icard{cursor:pointer;text-align:center;padding:22px 16px;transition:.3s}
+.icard:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 24px rgba(212,175,55,.25);border-color:var(--gold)}
+.icard .ic{font-size:34px;margin-bottom:8px;filter:drop-shadow(0 0 10px rgba(212,175,55,.5))}
+.icard h4{color:var(--gold2);font-size:14px;letter-spacing:.12em;margin-bottom:6px}
+.icard p{font-size:12.5px;color:var(--tx2);line-height:1.55}
+.forcesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.fcard{padding:16px}
+.fcard h4{color:var(--gold2);font-size:13.5px;letter-spacing:.1em;margin:8px 0 6px}
+.fcard p{font-size:12.5px;color:var(--tx2);line-height:1.6}
+.fcard svg{width:100%;height:110px;border-radius:8px;background:rgba(0,0,0,.25)}
+/* ---------- MATERI ---------- */
+.matGrid{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.matNav{position:sticky;top:76px;display:flex;flex-direction:column;gap:6px}
+.matNav button{text-align:left;font-family:'Cinzel';font-size:11.5px;letter-spacing:.06em;color:var(--tx2);
+background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;cursor:pointer;transition:.2s}
+.matNav button:hover{color:var(--gold3);border-color:var(--gold)}
+.matNav button.active{color:#241503;background:linear-gradient(180deg,var(--gold3),var(--gold));font-weight:700}
+.matBody section{margin-bottom:22px;scroll-margin-top:90px}
+.matBody h3{font-size:16px;color:var(--gold2);margin-bottom:10px;letter-spacing:.1em}
+.matBody h4{font-size:13.5px;color:var(--gold3);margin:14px 0 6px}
+.matBody p{font-size:13.5px;line-height:1.75;color:var(--tx);margin-bottom:8px}
+.matBody ul,.matBody ol{margin:6px 0 10px 20px;font-size:13.5px;line-height:1.7;color:var(--tx)}
+.matBody li{margin-bottom:4px}
+.matBody li::marker{color:var(--gold)}
+.diaBox{background:rgba(0,0,0,.28);border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:10px;margin:10px 0}
+.diaBox figcaption{font-size:11px;color:var(--tx2);font-style:italic;text-align:center;margin-top:6px}
+.diaBox svg{width:100%;display:block}
+/* ---------- SIM ---------- */
+.wsgrid{display:grid;grid-template-columns:288px minmax(0,1fr) 306px;gap:14px;align-items:start}
+.liblist{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow-y:auto;padding-right:4px}
+.mcard{border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:9px 11px;background:rgba(212,175,55,.04);cursor:default;transition:.2s}
+.mcard:hover{border-color:var(--gold);background:rgba(212,175,55,.09)}
+.mcard .fml{font-family:'Cinzel';font-size:16px;color:var(--gold3)}
+.mcard .nm{font-size:12px;color:var(--tx2)}
+.mcard .meta{font-size:11px;color:var(--tx2);margin-top:3px;line-height:1.5}
+.mcard .acts{display:flex;gap:6px;margin-top:6px}
+.anaRow{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed rgba(212,175,55,.2)}
+.anaRow b{color:var(--gold2)}
+.okx{color:var(--ok)} .nox{color:#8a6f4d}
+.simgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.statusTxt{font-size:12.5px;color:var(--gold2);min-height:34px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:8px;padding:7px 10px;margin-top:8px}
+.ebarWrap{display:flex;align-items:center;gap:6px;margin:8px 0}
+.ebar{flex:1;height:14px;border-radius:8px;background:linear-gradient(90deg,rgba(212,175,55,.35),#241503 50%,rgba(255,107,94,.35));border:1px solid rgba(212,175,55,.35);position:relative}
+.ebar .cur{position:absolute;top:-3px;width:4px;height:20px;background:var(--gold3);border-radius:2px;box-shadow:0 0 8px var(--gold);transition:left .2s}
+.phaseBadge{display:inline-block;font-family:'Cinzel';font-size:13px;letter-spacing:.14em;padding:5px 14px;border-radius:8px;border:1px solid var(--gold);color:#1b1006;background:linear-gradient(180deg,var(--gold3),var(--gold))}
+.thermo{position:relative;height:210px;width:26px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(180deg,#ff8c5e,#e8c96a 45%,#6fc3ff);margin:0 auto}
+.thermo .lvl{position:absolute;bottom:0;left:0;right:0;background:rgba(21,13,6,.72);border-radius:14px 14px 0 0}
+.chart text{fill:#c8ae7d;font-size:11px;font-family:'Spectral'}
+.chart .cv{fill:#f6e2a0;font-size:10.5px;text-anchor:middle}
+.chart .ct{fill:#f3e7c9;text-anchor:middle;font-size:12px}
+.chart .ax{stroke:rgba(212,175,55,.3)}
+.chart .gz{stroke:rgba(212,175,55,.6)}
+/* ---------- QUIZ ---------- */
+.qwrap{max-width:820px;margin:0 auto}
+.qtop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--tx2)}
+.qtop .bar{flex:1;min-width:140px}
+.qcard{padding:20px}
+.qtxt{font-size:15.5px;line-height:1.65;margin-bottom:14px}
+.qsvg{display:flex;justify-content:center;margin:10px 0}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;font-family:'Spectral';font-size:14px;color:var(--tx);background:rgba(212,175,55,.05);
+border:1px solid rgba(212,175,55,.35);border-radius:9px;padding:11px 14px;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--gold);background:rgba(212,175,55,.13)}
+.opt.right{border-color:var(--ok);background:rgba(143,224,138,.14);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,94,.13);color:var(--bad)}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:12px;border-left:3px solid var(--gold);background:rgba(212,175,55,.07);border-radius:0 8px 8px 0;font-size:13px;line-height:1.65;display:none}
+.expl.show{display:block;animation:secIn .4s}
+.resScore{font-family:'Cinzel';font-size:56px;color:var(--gold3);text-shadow:0 0 26px rgba(212,175,55,.5)}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.chcard{cursor:pointer;transition:.25s;text-align:center}
+.chcard:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.25)}
+.chcard .n{font-family:'Cinzel';font-size:24px;color:var(--gold);opacity:.85}
+.chcard h4{color:var(--gold2);font-size:13px;margin:6px 0 5px;letter-spacing:.08em}
+.chcard p{font-size:12px;color:var(--tx2);line-height:1.5}
+footer{position:relative;z-index:1;text-align:center;padding:20px 12px 26px;border-top:1px solid rgba(212,175,55,.3);
+color:var(--tx2);font-size:12px;letter-spacing:.14em;background:linear-gradient(180deg,transparent,rgba(34,20,8,.85))}
+footer b{color:var(--gold2);font-family:'Cinzel'}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:150;background:linear-gradient(180deg,#2e1c0b,#221408);
+border:1px solid var(--gold);color:var(--gold3);padding:10px 20px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.4s;box-shadow:0 8px 26px rgba(0,0,0,.6)}
+#toast.show{opacity:1}
+.subtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+@media (max-width:1120px){.wsgrid{grid-template-columns:250px minmax(0,1fr)}.wsgrid .anap{grid-column:1/-1}}
+@media (max-width:900px){
+ .matGrid{grid-template-columns:1fr}.matNav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+ .matNav button{white-space:nowrap}
+ .simgrid{grid-template-columns:1fr}
+ .wsgrid{grid-template-columns:1fr}
+ .canvas3d{min-height:320px}
+ nav{order:3;width:100%;justify-content:center}
+}
+@media (max-width:560px){.canvas3d{min-height:280px}.btn{padding:8px 11px;font-size:11.5px}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+
+<!-- LOADING -->
+<div id="loader">
+ <canvas id="ldc" width="260" height="260"></canvas>
+ <h1>MATOKALABS</h1>
+ <p>Media Pembelajaran Interaktif</p>
+ <div class="ldbar"><i id="ldfill"></i></div>
+ <span id="ldpct">0%</span>
+ <small id="ldmsg">Memuat Laboratorium Kimia Virtual…</small>
+</div>
+
+<header>
+ <div class="brand"><b>⚗ MATOKALABS</b><small>Virtual Chemistry Laboratory</small></div>
+ <nav>
+  <button class="nbtn active" data-sec="home">🏠 BERANDA</button>
+  <button class="nbtn" data-sec="materi">📚 MATERI</button>
+  <button class="nbtn" data-sec="sim">⚗ SIMULASI</button>
+  <button class="nbtn" data-sec="quiz">🧠 KUIS</button>
+ </nav>
+ <button class="iconbtn" id="btnSnd" title="Sound ON/OFF">🔊</button>
+ <button class="iconbtn" id="btnFs" title="Layar Penuh">⛶</button>
+</header>
+
+<main>
+<!-- ============ BERANDA ============ -->
+<section id="sec-home" class="sec active">
+ <div class="hero">
+  <div id="hero3d"></div>
+  <div class="heroTx">
+   <h1>INTERMOLECULAR FORCES LAB</h1>
+   <p class="tag">“Explore molecular attractions, discover intermolecular forces, and understand the hidden interactions that shape the physical properties of matter.”</p>
+  </div>
+  <div class="heroHint">✦ seret untuk memutar · gulir / cubit untuk zoom ✦</div>
+ </div>
+ <div class="legend" style="justify-content:center;margin-top:10px">
+  <span><i class="dotc" style="background:#f5f5f5"></i>H</span>
+  <span><i class="dotc" style="background:#555"></i>C</span>
+  <span><i class="dotc" style="background:#3b63f5"></i>N</span>
+  <span><i class="dotc" style="background:#e83b2f"></i>O</span>
+  <span><i class="dotc" style="background:#2fd63f"></i>Cl / F</span>
+  <span><i class="dotc" style="background:#f2d23c"></i>S</span>
+  <span><i class="dotc" style="background:#ff8c1a"></i>P</span>
+  <span>· iline emas putus-putus = gaya antarmolekul (ilustrasi konseptual)</span>
+ </div>
+ <div class="cards3">
+  <div class="icard panel" data-go="materi"><div class="ic">📚</div><h4>MATERI PEMBELAJARAN</h4><p>Gaya London, dipol–dipol, ikatan hidrogen, hingga pengaruhnya terhadap sifat fisik zat.</p></div>
+  <div class="icard panel" data-go="sim"><div class="ic">⚗</div><h4>LABORATORIUM SIMULASI</h4><p>Manipulasi molekul 3D, atur jarak & orientasi, amati interaksi antarmolekul secara langsung.</p></div>
+  <div class="icard panel" data-go="quiz"><div class="ic">🧠</div><h4>KUIS INTERAKTIF</h4><p>10 soal acak berpembahasan + Challenge Mode dengan 6 misi eksperimen interaktif.</p></div>
+ </div>
+ <div class="sec-head" style="margin-top:30px"><h2>TIGA GAYA ANTARMOLEKUL</h2><div class="rule"></div></div>
+ <div class="forcesGrid">
+  <div class="fcard panel" id="fcLondon"></div>
+  <div class="fcard panel" id="fcDipole"></div>
+  <div class="fcard panel" id="fcHbond"></div>
+ </div>
+</section>
+
+<!-- ============ MATERI ============ -->
+<section id="sec-materi" class="sec">
+ <div class="sec-head"><h2>MATERI PEMBELAJARAN</h2><div class="rule"></div>
+ <p>Gaya antarmolekul: interaksi lemah antarmolekul yang menentukan wujud dan sifat fisik zat.</p></div>
+ <div class="matGrid">
+  <div class="matNav" id="matNav">
+   <button data-m="mA" class="active">A · Pengantar Gaya Antarmolekul</button>
+   <button data-m="mB">B · Gaya London</button>
+   <button data-m="mC">C · Gaya Dipol–Dipol</button>
+   <button data-m="mD">D · Ikatan Hidrogen</button>
+   <button data-m="mE">E · Perbandingan Gaya</button>
+   <button data-m="mF">F · Pengaruh terhadap Sifat Fisik</button>
+  </div>
+  <div class="matBody">
+   <section id="mA" class="panel">
+    <h3>A · PENGANTAR GAYA ANTARMOLEKUL</h3>
+    <p><b>Gaya antarmolekul</b> adalah gaya tarik-menarik (atau tolakan) yang bekerja <i>di antara</i> molekul-molekul atau atom-atom gas mulia. Gaya ini jauh lebih lemah (umumnya 1–50 kJ/mol) daripada ikatan kovalen di dalam molekul (150–1000 kJ/mol), tetapi justru menentukan apakah suatu zat berwujud gas, cair, atau padat pada suhu kamar, serta berapa suhu didih dan lelehnya.</p>
+    <h4>Intramolekul vs Antarmolekul</h4>
+    <table class="tbl"><tr><th>Aspek</th><th>Ikatan Intramolekul</th><th>Gaya Antarmolekul</th></tr>
+     <tr><td>Lokasi</td><td>Di dalam molekul (antar atom)</td><td>Antar molekul yang bertetangga</td></tr>
+     <tr><td>Contoh</td><td>O–H kovalen dalam H₂O</td><td>O–H···O antar molekul H₂O</td></tr>
+     <tr><td>Kekuatan</td><td>Kuat (±460 kJ/mol untuk O–H)</td><td>Lemah (±5–40 kJ/mol)</td></tr>
+     <tr><td>Peran</td><td>Menentukan identitas kimia zat</td><td>Menentukan sifat fisik (didih, leleh, viskositas…)</td></tr></table>
+    <figure class="diaBox" id="diaA"></figure>
+    <h4>Hubungan dengan Sifat Fisik</h4>
+    <p>Semakin kuat gaya antarmolekul, semakin besar energi yang diperlukan untuk memisahkan molekul-molekulnya. Akibatnya: <b>titik didih dan titik leleh meningkat</b>, <b>tekanan uap menurun</b>, dan umumnya <b>viskositas meningkat</b>. Inilah “benang merah” seluruh bab ini.</p>
+   </section>
+
+   <section id="mB" class="panel">
+    <h3>B · GAYA LONDON (DISPERSI)</h3>
+    <p>Gaya London muncul dari <b>fluktuasi distribusi elektron</b>. Pada suatu saat yang sangat singkat, elektron dalam suatu atom/molekul dapat terkumpul lebih banyak di satu sisi → terbentuk <b>dipol sesaat</b> (instantaneous dipole). Dipol sesaat ini <b>menginduksi</b> dipol pada partikel tetangga → terjadilah tarikan lemah yang disebut <b>dipol sesaat – dipol terinduksi</b>.</p>
+    <figure class="diaBox" id="diaB1"></figure>
+    <h4>Polarisabilitas</h4>
+    <p><b>Polarisabilitas</b> = kemudahan awan elektron terdistorsi. Awan elektron yang besar dan longgar (atom besar, elektron banyak) mudah terdistorsi → gaya London lebih kuat.</p>
+    <h4>Faktor 1 — Jumlah elektron</h4>
+    <figure class="diaBox" id="diaB2"></figure>
+    <h4>Faktor 2 — Ukuran & bentuk molekul</h4>
+    <p>Molekul berbentuk <b>memanjang</b> memiliki bidang kontak lebih luas daripada yang kompak, sehingga gaya London lebih kuat. Contoh: n-pentana (C₅H₁₂, rantai lurus) mendidih pada <b>36,1 °C</b>, sedangkan neopentana (rumus sama, bentuk kompak) hanya <b>9,5 °C</b>.</p>
+    <div class="note">⚠ <b>Penting:</b> gaya London bekerja pada <b>SEMUA</b> atom dan molekul — termasuk molekul polar seperti HCl dan H₂O. Pada molekul polar, keberadaannya sering “tertutup” oleh gaya yang lebih kuat (dipol–dipol / ikatan hidrogen).</div>
+   </section>
+
+   <section id="mC" class="panel">
+    <h3>C · GAYA DIPOL–DIPOLE</h3>
+    <p><b>Molekul polar</b> memiliki <b>dipol permanen</b>: perbedaan keelektronegatifan + bentuk tidak simetris membuat satu sisi bermuatan parsial <b>δ+</b> dan sisi lain <b>δ−</b> secara tetap. Molekul-molekul polar cenderung mengatur diri sehingga <b>δ+ berhadapan dengan δ−</b> → timbul tarikan dipol–dipol.</p>
+    <figure class="diaBox" id="diaC1"></figure>
+    <h4>Pengaruh Orientasi & Jarak</h4>
+    <ul>
+     <li>Orientasi <b>head-to-tail</b> (δ+–δ−) = paling menguntungkan (energi terendah).</li>
+     <li>Muatan sejenis berhadapan = tolakan, tidak menguntungkan.</li>
+     <li>Pada cairan, tumbukan termal terus mengganggu orientasi; yang tersisa adalah orientasi rata-rata yang tetap bersifat menarik.</li>
+     <li>Kekuatan menurun cepat terhadap jarak (∝ 1/r³ untuk pasangan tetap; ∝ 1/r⁶ secara rata-rata termal).</li>
+    </ul>
+    <table class="tbl"><tr><th>Molekul</th><th>Bentuk</th><th>μ (Debye)</th></tr>
+     <tr><td>HCl</td><td>Linear</td><td>1,08</td></tr><tr><td>SO₂</td><td>Bengkok</td><td>1,63</td></tr>
+     <tr><td>CH₃Cl</td><td>Tetrahedral tak simetris</td><td>1,87</td></tr><tr><td>H₂O</td><td>Bengkok</td><td>1,85</td></tr></table>
+   </section>
+
+   <section id="mD" class="panel">
+    <h3>D · IKATAN HIDROGEN</h3>
+    <p><b>Ikatan hidrogen</b> adalah interaksi khusus yang jauh lebih kuat daripada dipol–dipol biasa (sekitar 10–40 kJ/mol), terjadi ketika <b>H yang terikat kovalen pada N, O, atau F</b> (atom <b>donor</b>) berinteraksi dengan <b>pasangan elektron bebas</b> milik atom N/O/F pada molekul lain (atom <b>akseptor</b>). Notasi: <b>D–H···A</b>.</p>
+    <ul>
+     <li><b>Syarat donor:</b> H harus terikat pada N, O, atau F — hanya atom-atom ini yang cukup elektronegatif membuat H sangat δ+.</li>
+     <li><b>Syarat akseptor:</b> atom N/O/F dengan pasangan elektron bebas. Arah interaksi optimum mendekati segaris D–H···A.</li>
+     <li>H pada C–H (mis. CH₄) umumnya <b>bukan</b> donor ikatan hidrogen.</li>
+    </ul>
+    <figure class="diaBox" id="diaD1"></figure>
+    <p>Satu molekul <b>air</b> memiliki 2 H donor dan 2 pasangan elektron bebas akseptor → mampu membentuk hingga <b>4 ikatan hidrogen</b> (2 sebagai donor, 2 sebagai akseptor). Jaringan inilah penyebab titik didih air anomalously tinggi. Pada <b>NH₃</b> dan <b>HF</b> ikatan hidrogen juga terbentuk (NH₃: 3 donor + 1 akseptor; HF membentuk rantai).</p>
+   </section>
+
+   <section id="mE" class="panel">
+    <h3>E · PERBANDINGAN TIGA GAYA</h3>
+    <table class="tbl">
+     <tr><th>Aspek</th><th>Gaya London</th><th>Dipol–Dipol</th><th>Ikatan Hidrogen</th></tr>
+     <tr><td>Mekanisme</td><td>Dipol sesaat → dipol terinduksi</td><td>Dipol permanen saling mengarah (δ+···δ−)</td><td>H–(N/O/F) berinteraksi dengan PEB milik N/O/F</td></tr>
+     <tr><td>Bekerja pada</td><td>Semua atom & molekul</td><td>Molekul polar</td><td>Molekul dengan H–N/O–H/F–H + akseptor PEB</td></tr>
+     <tr><td>Kekuatan khas</td><td>≈ 0,5–5 kJ/mol (bisa lebih besar utk molekul raksasa)</td><td>≈ 5–10 kJ/mol</td><td>≈ 10–40 kJ/mol</td></tr>
+     <tr><td>Faktor penentu</td><td>Jumlah elektron, polarisabilitas, bentuk, jarak</td><td>Besarnya μ, orientasi, jarak</td><td>Elektronegativitas, arah D–H···A, jumlah donor/akseptor</td></tr>
+     <tr><td>Contoh</td><td>CH₄, N₂, I₂, Ar</td><td>HCl, SO₂, CH₃Cl</td><td>H₂O, NH₃, HF, CH₃OH</td></tr>
+    </table>
+    <div class="note">⚠ <b>Keterbatasan perbandingan:</b> tidak ada urutan kekuatan universal untuk semua molekul. Ketiganya dapat bekerja <b>bersamaan</b>, dan gaya London selalu hadir. Molekul nonpolar besar (mis. I₂, padat pada suhu ruang) dapat memiliki total gaya antarmolekul lebih kuat daripada molekul polar kecil. Ukuran, polarisabilitas, bentuk, orientasi, dan lingkungan harus selalu dipertimbangkan.</div>
+   </section>
+
+   <section id="mF" class="panel">
+    <h3>F · PENGARUH TERHADAP SIFAT FISIK</h3>
+    <h4>Titik Didih</h4>
+    <p>Mendidih = molekul lepas dari fase cair menjadi gas. Diperlukan energi untuk <b>mengatasi</b> gaya antarmolekul. Maka, semakin kuat gayanya → titik didih semakin tinggi (dengan catatan: titik leleh juga dipengaruhi pengemasan kristal, lihat modul Fase).</p>
+    <figure class="diaBox" id="diaF1"></figure>
+    <h4>Anomali Air</h4>
+    <p>Perhatikan H₂O (Mr = 18) vs H₂S (Mr = 34). Berdasarkan tren massa, H₂O seharusnya berwujud gas dengan titik didih sekitar −80 °C. Kenyataannya air mendidih pada <b>100 °C</b> — melonjak ≈ 180 derajat! Penyebabnya: <b>jaringan ikatan hidrogen</b> tiga dimensi yang kokoh. Tren normal golongan 16 (H₂S → H₂Se → H₂Te) baru terlihat pada senyawa di bawahnya.</p>
+    <figure class="diaBox" id="diaF2"></figure>
+    <h4>Sifat Fisik Lain</h4>
+    <ul>
+     <li><b>Tekanan uap:</b> gaya kuat → molekul sukar lepas → tekanan uap rendah.</li>
+     <li><b>Volatilitas (kemudahan menguap):</b> berbanding terbalik dengan kekuatan gaya (etanol kurang volatil dibanding dietil eter pada Mr serupa, karena etanol berikatan hidrogen).</li>
+     <li><b>Viskositas:</b> gaya kuat + molekul panjang → cairan kental (gliserol sangat kental karena 3 gugus –OH).</li>
+    </ul>
+   </section>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SIMULASI ============ -->
+<section id="sec-sim" class="sec">
+ <div class="sec-head"><h2>LABORATORIUM SIMULASI 3D</h2><div class="rule"></div>
+ <p>Seret untuk memutar · roda mouse / cubit untuk zoom · klik kanan / dua jari untuk menggeser. Semua visual 3D adalah <b>model edukatif</b>, bukan perhitungan kuantum.</p></div>
+ <div id="threeWarn"></div>
+ <div class="tabs" id="simTabs">
+  <button class="tab active" data-sim="ws">🧪 Workspace 3D</button>
+  <button class="tab" data-sim="london">🌫 Gaya London</button>
+  <button class="tab" data-sim="dipole">🧲 Dipol–Dipol</button>
+  <button class="tab" data-sim="hbond">💧 Ikatan Hidrogen</button>
+  <button class="tab" data-sim="compare">⚖ Compare All</button>
+  <button class="tab" data-sim="temp">🌡 Temperatur</button>
+  <button class="tab" data-sim="phase">🔥 Fase: Didih & Leleh</button>
+  <button class="tab" data-sim="graph">📈 Grafik Energi</button>
+ </div>
+
+ <!-- WORKSPACE -->
+ <div id="sim-ws" class="simpanel">
+  <div class="wsgrid">
+   <aside class="panel">
+    <h3>🧬 MOLECULE LIBRARY</h3>
+    <input type="text" id="libSearch" placeholder="🔍 cari molekul…">
+    <select id="libFilter" style="margin-top:8px"><option value="all">Semua</option><option value="pol">Polar saja</option><option value="npol">Nonpolar saja</option></select>
+    <div class="liblist" id="libList" style="margin-top:10px"></div>
+   </aside>
+   <div>
+    <div class="panel" style="padding:10px 14px;margin-bottom:10px">
+     <div class="row">
+      <label style="font-size:12px;color:var(--tx2)">Slot A <select id="selA" style="width:150px"></select></label>
+      <label style="font-size:12px;color:var(--tx2)">Slot B <select id="selB" style="width:150px"></select></label>
+      <button class="btn sm ghost" id="wsSwap">⇄ Tukar</button>
+      <button class="btn sm ghost" id="wsRotA">⟳ Putar A 30°</button>
+      <button class="btn sm ghost" id="wsRotB">⟳ Putar B 30°</button>
+     </div>
+    </div>
+    <div id="ws3d" class="canvas3d"></div>
+    <div class="panel" style="margin-top:10px;padding:12px 14px">
+     <label class="sl">Jarak antarmolekul <b id="wsDistV">4,5 Å</b><input type="range" id="wsDist" min="2.5" max="9" step="0.1" value="4.5"></label>
+     <div class="row">
+      <label class="ck"><input type="checkbox" id="wsChg" checked> Muatan parsial δ</label>
+      <label class="ck"><input type="checkbox" id="wsDip" checked> Vektor dipol μ</label>
+      <label class="ck"><input type="checkbox" id="wsCloud"> Awan elektron</label>
+      <label class="ck"><input type="checkbox" id="wsLine" checked> Garis interaksi</label>
+      <label class="ck"><input type="checkbox" id="wsLbl"> Label atom</label>
+      <label class="ck"><input type="checkbox" id="wsAuto"> Auto-rotate kamera</label>
+     </div>
+     <div class="row" style="margin-top:6px">
+      <button class="btn sm" id="wsResetCam">🎥 Reset Kamera</button>
+      <button class="btn sm ghost" id="wsFull">⛶ Fullscreen Workspace</button>
+      <label style="font-size:12px;color:var(--tx2)">Kualitas
+       <select id="quality" style="width:120px"><option value="0.8">Rendah</option><option value="1.3" selected>Sedang</option><option value="1.9">Tinggi</option></select></label>
+     </div>
+    </div>
+   </div>
+   <aside class="panel anap">
+    <h3>🔬 INTERACTION ANALYZER</h3>
+    <div id="anaOut"></div>
+   </aside>
+  </div>
+ </div>
+
+ <!-- LONDON -->
+ <div id="sim-london" class="simpanel" style="display:none">
+  <div class="simgrid">
+   <aside class="panel">
+    <h3>🌫 KONTROL GAYA LONDON</h3>
+    <label class="sl">Molekul contoh<select id="ldType"><option value="CH4">CH₄ — Metana</option><option value="N2">N₂ — Nitrogen</option><option value="CO2">CO₂ — Karbon dioksida</option></select></label>
+    <label class="sl">Jumlah molekul <b id="ldNV">3</b><input type="range" id="ldN" min="2" max="5" step="1" value="3"></label>
+    <label class="sl">Jarak antarmolekul <b id="ldDV">4,2 Å</b><input type="range" id="ldD" min="3" max="8" step="0.1" value="4.2"></label>
+    <label class="sl">Ukuran awan elektron <b id="ldCV">1,0×</b><input type="range" id="ldC" min="0.6" max="1.6" step="0.05" value="1"></label>
+    <label class="sl">Kecepatan animasi <b id="ldSV">1,0×</b><input type="range" id="ldS" min="0.2" max="3" step="0.1" value="1"></label>
+    <div class="row">
+     <button class="btn sm on" id="ldPlay">⏸ Pause</button>
+     <button class="btn sm ghost" id="ldReset">↻ Reset</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="ldShowCloud" checked> Tampilkan awan elektron</label>
+    <label class="ck"><input type="checkbox" id="ldShowDip" checked> Tampilkan dipol sesaat δ</label>
+    <label class="ck"><input type="checkbox" id="ldAuto" checked> Auto-rotate kamera</label>
+    <div class="statusTxt" id="ldStatus">Mengamati fluktuasi awan elektron…</div>
+    <h3 style="margin-top:14px">📊 POLARISABILITAS (α, Å³)</h3>
+    <table class="tbl"><tr><th>Partikel</th><th>e⁻</th><th>α</th><th>T.didih</th></tr>
+     <tr><td>He</td><td>2</td><td>0,21</td><td>−268,9 °C</td></tr>
+     <tr><td>CH₄</td><td>10</td><td>2,6</td><td>−161,5 °C</td></tr>
+     <tr><td>Ar</td><td>18</td><td>1,6</td><td>−185,8 °C</td></tr>
+     <tr><td>C₃H₈</td><td>26</td><td>6,3</td><td>−42,1 °C</td></tr>
+     <tr><td>I₂</td><td>106</td><td>≈15</td><td>184,3 °C</td></tr></table>
+    <div class="note">Perhatikan CH₄ (10 e⁻) mendidih lebih tinggi daripada Ar (18 e⁻): <b>bentuk molekul</b> juga berpengaruh. Gaya London ada pada <b>semua</b> partikel — termasuk molekul polar.</div>
+   </aside>
+   <div>
+    <div id="ld3d" class="canvas3d" style="min-height:430px"></div>
+    <div class="note">Model edukatif: awan elektron divisualkan bergeser periodik → <b>dipol sesaat</b> (δ+ / δ−) → <b>menginduksi</b> dipol pada tetangga secara berantai → garis emas putus-putus = interaksi London yang ikut berdenyut.</div>
+   </div>
+  </div>
+ </div>
+
+ <!-- DIPOLE -->
+ <div id="sim-dipole" class="simpanel" style="display:none">
+  <div class="simgrid">
+   <aside class="panel">
+    <h3>🧲 EKSPERIMEN DIPOLE–DIPOLE</h3>
+    <label class="sl">Molekul polar<select id="dpType"><option value="HCl">HCl — hidrogen klorida</option><option value="SO2">SO₂ — belerang dioksida</option></select></label>
+    <h4 class="cinz" style="font-size:12px;color:var(--gold3);margin:8px 0 6px">SKENARIO EKSPERIMEN</h4>
+    <div class="row">
+     <button class="btn sm" data-dps="A">A · Orientasi Menarik</button>
+     <button class="btn sm" data-dps="B">B · Orientasi Merugikan</button>
+     <button class="btn sm" data-dps="C">C · Ubah Jarak</button>
+     <button class="btn sm" data-dps="D">D · Gerak Termal</button>
+    </div>
+    <label class="sl">Orientasi molekul B (θ) <b id="dpThV">0°</b><input type="range" id="dpTh" min="0" max="360" step="1" value="0"></label>
+    <label class="sl">Jarak pusat A–B <b id="dpDV">4,5 Å</b><input type="range" id="dpD" min="3" max="8" step="0.1" value="4.5"></label>
+    <label class="sl">Intensitas gerak termal <b id="dpTsV">1,0×</b><input type="range" id="dpTs" min="0.2" max="3" step="0.1" value="1"></label>
+    <div class="row"><button class="btn sm" id="dpPlay">⏯ Play/Pause</button><button class="btn sm ghost" id="dpReset">↻ Reset</button></div>
+    <label class="ck"><input type="checkbox" id="dpChg" checked> Muatan parsial δ</label>
+    <label class="ck"><input type="checkbox" id="dpVec" checked> Vektor dipol</label>
+    <h3 style="margin-top:12px">⚡ ENERGI INTERAKSI (KONSEPTUAL)</h3>
+    <div class="ebarWrap"><span style="font-size:11px;color:var(--gold2)">tarik</span><div class="ebar"><div class="cur" id="dpCur" style="left:25%"></div></div><span style="font-size:11px;color:var(--bad)">tolak</span></div>
+    <div class="statusTxt" id="dpStatus">Atur orientasi molekul B…</div>
+    <div class="note">U ∝ −2cos θ / r³ (konfigurasi segaris). Negatif = menarik (emas), positif = tolakan (merah). Ini <b>model konseptual</b>, bukan hasil pengukuran.</div>
+   </aside>
+   <div>
+    <div id="dp3d" class="canvas3d" style="min-height:430px"></div>
+    <div class="note"><b>A</b>: δ+ A berhadapan δ− B → tarikan maksimum. <b>B</b>: muatan sejenis berhadapan → tolakan. <b>C</b>: amati interaksi melemah saat jarak menjauh. <b>D</b>: gerak termal acak mengubah-ubah orientasi — hanya orientasi menguntungkan yang memberi tarikan berarti.</div>
+   </div>
+  </div>
+ </div>
+
+ <!-- HBOND -->
+ <div id="sim-hbond" class="simpanel" style="display:none">
+  <div class="simgrid">
+   <aside class="panel">
+    <h3>💧 LABORATORIUM IKATAN HIDROGEN</h3>
+    <label class="sl">Molekul<select id="hbType"><option value="H2O">H₂O — Air (model utama)</option><option value="NH3">NH₃ — Amonia</option><option value="HF">HF — Hidrogen fluorida</option></select></label>
+    <div class="row" style="margin-bottom:8px">
+     <button class="btn sm on" id="hbPair">🔬 Mode Pasangan</button>
+     <button class="btn sm ghost" id="hbNet">🕸 Mode Jaringan</button>
+    </div>
+    <div id="hbPairCtl">
+     <label class="sl">Peran molekul B<select id="hbRole"><option value="donor">B sebagai DONOR (B–H···A)</option><option value="acc">B sebagai AKSEPTOR (A–H···B)</option></select></label>
+     <label class="sl">Jarak A–B <b id="hbDV">2,9 Å</b><input type="range" id="hbD" min="2.2" max="5" step="0.05" value="2.9"></label>
+     <label class="sl">Rotasi B <b id="hbRV">0°</b><input type="range" id="hbR" min="-70" max="70" step="1" value="0"></label>
+    </div>
+    <div class="row">
+     <button class="btn sm ghost" id="hbReset">↻ Reset</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="hbLP" checked> Pasangan elektron bebas</label>
+    <label class="ck"><input type="checkbox" id="hbLine" checked> Garis ikatan hidrogen</label>
+    <div class="statusTxt" id="hbStatus">Atur jarak & rotasi…</div>
+    <div id="hbCount" class="statusTxt" style="display:none"></div>
+    <div class="note"><b>Donor</b> = molekul yang menyumbangkan H–(N/O/F). <b>Akseptor</b> = atom N/O/F yang menyumbangkan pasangan elektron bebas. Geometri optimum mendekati segaris D–H···A. Tidak semua interaksi yang melibatkan H adalah ikatan hidrogen!</div>
+   </aside>
+   <div>
+    <div id="hb3d" class="canvas3d" style="min-height:430px"></div>
+    <div class="note">Air dapat menjadi <b>2 donor + 2 akseptor</b> → maksimal 4 ikatan hidrogen per molekul (lihat Mode Jaringan). Garis emas putus-putus hanya muncul bila geometri donor-H···akseptor memenuhi syarat jarak & sudut.</div>
+   </div>
+  </div>
+ </div>
+
+ <!-- COMPARE -->
+ <div id="sim-compare" class="simpanel" style="display:none">
+  <div class="row" style="justify-content:center;margin-bottom:12px">
+   <button class="btn sm on" data-cmp="all">⚖ Semua Gaya</button>
+   <button class="btn sm ghost" data-cmp="lon">🌫 London</button>
+   <button class="btn sm ghost" data-cmp="dip">🧲 Dipol–Dipol</button>
+   <button class="btn sm ghost" data-cmp="hb">💧 Ikatan Hidrogen</button>
+  </div>
+  <div id="cmp3d" class="canvas3d" style="min-height:400px"></div>
+  <div class="forcesGrid" style="margin-top:12px">
+   <div class="fcard panel"><h4>🌫 LONDON DISPERSION</h4><p><b>Mekanisme:</b> dipol sesaat → dipol terinduksi.<br><b>Karakter:</b> ada di semua partikel; bergantung jumlah elektron, polarisabilitas, bentuk; berdenyut mengikuti fluktuasi elektron.<br><b>Contoh:</b> CH₄, N₂, I₂, Ar.</p></div>
+   <div class="fcard panel"><h4>🧲 DIPOLE–DIPOLE</h4><p><b>Mekanisme:</b> dipol permanen δ+···δ− saling mengarah.<br><b>Karakter:</b> hanya molekul polar; bergantung besar μ, orientasi, dan jarak (melemah ∝ 1/r³).<br><b>Contoh:</b> HCl, SO₂, CH₃Cl.</p></div>
+   <div class="fcard panel"><h4>💧 HYDROGEN BONDING</h4><p><b>Mekanisme:</b> H–(N/O/F) berinteraksi dengan PEB milik N/O/F tetangga.<br><b>Karakter:</b> terarah (mendekati segaris), membentuk jaringan; umumnya terkuat di antara ketiganya untuk molekul seukuran.<br><b>Contoh:</b> H₂O, NH₃, HF, CH₃OH.</p></div>
+  </div>
+  <div class="note">⚠ Ketiganya dapat bekerja <b>bersamaan</b>: gaya London selalu ada; dipol–dipol dan ikatan hidrogen muncul bila syaratnya terpenuhi. Jangan menetapkan urutan kekuatan universal — molekul nonpolar besar (mis. I₂) dapat melampaui molekul polar kecil karena polarisabilitasnya raksasa.</div>
+ </div>
+
+ <!-- TEMPERATURE -->
+ <div id="sim-temp" class="simpanel" style="display:none">
+  <div class="simgrid">
+   <aside class="panel">
+    <h3>🌡 TEMPERATUR & GERAK MOLEKUL</h3>
+    <label class="sl">Molekul<select id="tpType"><option value="H2O">H₂O (leleh 0 °C · didih 100 °C)</option><option value="NH3">NH₃ (−77,7 °C · −33,3 °C)</option><option value="H2S">H₂S (−85,5 °C · −60,3 °C)</option><option value="CH4">CH₄ (−182,5 °C · −161,5 °C)</option></select></label>
+    <label class="sl">Temperatur <b id="tpTV">25 °C</b><input type="range" id="tpT" min="-200" max="200" step="1" value="25"></label>
+    <div class="row" style="justify-content:space-between;font-size:13px">
+     <span style="color:var(--tx2)">T = <b id="tpK" style="color:var(--gold2)">298 K</b></span>
+     <span class="phaseBadge" id="tpPhase">CAIR</span>
+    </div>
+    <label class="sl" style="margin-top:10px">Energi kinetik rata-rata (relatif)<span class="bar" style="margin-top:5px"><i id="tpKE" style="width:55%"></i></span></label>
+    <div class="row"><button class="btn sm on" id="tpPlay">⏸ Pause</button><button class="btn sm ghost" id="tpReset">↻ Reset</button></div>
+    <label class="sl">Kecepatan animasi <b id="tpSV">1,0×</b><input type="range" id="tpS" min="0.2" max="3" step="0.1" value="1"></label>
+    <div class="note">Menaikkan suhu meningkatkan <b>energi kinetik rata-rata</b> molekul — gerak makin cepat, orientasi makin acak, interaksi lebih mudah terganggu. Jenis gaya antarmolekulnya sendiri <b>tidak berubah</b>. Suhu di sini adalah <b>parameter model edukatif</b> (bukan dinamika molekul kuantitatif penuh).</div>
+   </aside>
+   <div><div id="tp3d" class="canvas3d" style="min-height:430px"></div></div>
+  </div>
+ </div>
+
+ <!-- PHASE -->
+ <div id="sim-phase" class="simpanel" style="display:none">
+  <div class="subtabs">
+   <button class="btn sm on" id="phBoilTab">♨ BOILING POINT LAB</button>
+   <button class="btn sm ghost" id="phMeltTab">🧊 MELTING POINT LAB</button>
+  </div>
+  <div class="simgrid" style="grid-template-columns:minmax(0,1fr) 330px">
+   <div class="panel" style="padding:10px">
+    <div class="row" style="margin-bottom:8px">
+     <label style="font-size:12px;color:var(--tx2)">Zat
+      <select id="phMol" style="width:210px"><option value="H2O">H₂O — Air</option><option value="NH3">NH₃ — Amonia</option><option value="HF">HF — Hidrogen fluorida</option><option value="H2S">H₂S — Hidrogen sulfida</option><option value="HCl">HCl — Hidrogen klorida</option><option value="CH4">CH₄ — Metana</option></select></label>
+     <button class="btn sm on" id="phHeat">🔥 PANASKAN</button>
+     <button class="btn sm ghost" id="phReset">↻ Reset</button>
+     <label style="font-size:12px;color:var(--tx2)">Kecepatan<input type="range" id="phSpd" min="0.5" max="3" step="0.5" value="1" style="width:90px;vertical-align:middle"></label>
+    </div>
+    <canvas id="phCv" width="640" height="400" style="width:100%;border-radius:10px;background:#170d05;border:1px solid rgba(212,175,55,.3)"></canvas>
+    <div class="row" style="margin-top:8px;font-size:13px">
+     <span style="color:var(--tx2)">Suhu: <b id="phT" style="color:var(--gold2)">25,0 °C</b></span>
+     <span class="phaseBadge" id="phState">CAIR</span>
+     <span style="color:var(--tx2);font-size:12px" id="phExtra"></span>
+    </div>
+    <div class="note" id="phNote"></div>
+   </div>
+   <div>
+    <div class="panel" style="margin-bottom:12px">
+     <h3>📈 GRAFIK SUHU–WAKTU</h3>
+     <canvas id="phGraph" width="300" height="190" style="width:100%;background:#170d05;border-radius:8px;border:1px solid rgba(212,175,55,.25)"></canvas>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+     <h3>📊 DATA TITIK DIDIH & LELEH</h3>
+     <table class="tbl"><tr><th>Zat</th><th>Mr</th><th>T. Didih</th><th>T. Leleh</th><th>Gaya dominan</th></tr>
+      <tr><td>CH₄</td><td>16,0</td><td>−161,5 °C</td><td>−182,5 °C</td><td>London</td></tr>
+      <tr><td>HCl</td><td>36,5</td><td>−85,1 °C</td><td>−114,2 °C</td><td>Dipol–dipol</td></tr>
+      <tr><td>H₂S</td><td>34,1</td><td>−60,3 °C</td><td>−85,5 °C</td><td>Dipol–dipol</td></tr>
+      <tr><td>NH₃</td><td>17,0</td><td>−33,3 °C</td><td>−77,7 °C</td><td>Ikatan H</td></tr>
+      <tr><td>HF</td><td>20,0</td><td>19,5 °C</td><td>−83,6 °C</td><td>Ikatan H</td></tr>
+      <tr><td>H₂O</td><td>18,0</td><td><b style="color:var(--gold3)">100,0 °C</b></td><td>0,0 °C</td><td>Ikatan H</td></tr></table>
+     <p style="font-size:10.5px;color:var(--tx2)">Sumber data: CRC Handbook of Chemistry & Physics (nilai 1 atm).</p>
+     <div class="note">Gaya antarmolekul lebih kuat → energi penguapan lebih besar → titik didih umum lebih tinggi. Namun <b>titik leleh juga bergantung pada struktur & pengemasan kristal</b>, sehingga tidak selalu mengikuti urutan kekuatan gaya.</div>
+    </div>
+    <div class="panel"><h3>📊 PERBANDINGAN TITIK DIDIH</h3><div id="phChart"></div>
+     <p style="font-size:11px;color:var(--tx2);margin-top:6px">✨ Fenomena menarik: H₂O (Mr 18) mendidih ≈ 160° lebih tinggi daripada H₂S (Mr 34) berkat jaringan ikatan hidrogen.</p></div>
+   </div>
+  </div>
+ </div>
+
+ <!-- GRAPH -->
+ <div id="sim-graph" class="simpanel" style="display:none">
+  <div class="simgrid" style="grid-template-columns:280px minmax(0,1fr)">
+   <aside class="panel">
+    <h3>📈 ENERGI POTENSIAL vs JARAK</h3>
+    <label class="ck"><input type="checkbox" id="gLondon" checked> <span style="color:#c8ae7d">■</span> Gaya London</label>
+    <label class="ck"><input type="checkbox" id="gDipol" checked> <span style="color:#e8c96a">■</span> Dipol–dipol</label>
+    <label class="ck"><input type="checkbox" id="gHb" checked> <span style="color:#f6e2a0">■</span> Ikatan hidrogen</label>
+    <label class="sl">Polarisabilitas (skala London) <b id="gPolV">1,0×</b><input type="range" id="gPol" min="0.5" max="2" step="0.1" value="1"></label>
+    <div class="note" id="gInfo">Arahkan kursor / sentuh grafik untuk membaca nilai r dan energi potensial.</div>
+    <div class="note">⚠ <b>Grafik konseptual</b> berbasis potensial Lennard-Jones U(r)=4ε[(σ/r)¹²−(σ/r)⁶] sebagai ilustrasi edukatif — <b>bukan data eksperimen</b>. Kiri lembah: tolakan kuat (awan elektron tumpang tindih); dasar lembah: jarak optimum; kanan: interaksi memudar menuju nol.</div>
+   </aside>
+   <div class="panel" style="padding:10px"><canvas id="gCv" width="860" height="440" style="width:100%;border-radius:8px;background:#170d05"></canvas></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ KUIS ============ -->
+<section id="sec-quiz" class="sec">
+ <div class="sec-head"><h2>KUIS & CHALLENGE MODE</h2><div class="rule"></div></div>
+ <div class="tabs">
+  <button class="tab active" id="tabQuiz">🧠 Kuis Reguler (10 Soal Acak)</button>
+  <button class="tab" id="tabCh">🏆 Challenge Mode</button>
+ </div>
+ <div id="quizArea" class="qwrap"></div>
+ <div id="chArea" style="display:none"></div>
+</section>
+</main>
+
+<div id="toast"></div>
+<footer>✦ <b>Developed by MatokaLabs</b> · Virtual Chemistry Laboratory ✦<br><small style="letter-spacing:.05em">Intermolecular Forces Lab — model edukatif untuk pembelajaran kimia SMA</small></footer>
+
+<script>
+"use strict";
+/* ============================================================ UTIL */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(x,d=1)=>Number(x).toFixed(d).replace('.',',');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+let toastTm=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('show'),2600);}
+/* sound */
+let AC=null,soundOn=true;
+function tone(f,d=.08,type='sine',g=.045,dl=0){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;const t0=AC.currentTime+dl;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(AC.destination);o.start(t0);o.stop(t0+d+.03);}catch(e){}}
+const sClick=()=>tone(760,.05,'triangle',.035),sOk=()=>{tone(660,.09,'sine',.05);tone(990,.14,'sine',.05,.1);},sBad=()=>tone(150,.22,'square',.05);
+/* ============================================================ DATA MOLEKUL */
+const SC=1.3; // world scale per Å
+const ATOMS={H:{c:0xf5f5f5,r:.34},C:{c:0x555555,r:.5},N:{c:0x3b63f5,r:.48},O:{c:0xe83b2f,r:.46},F:{c:0x7fe08a,r:.44},Cl:{c:0x2fd63f,r:.6},S:{c:0xf2d23c,r:.56},P:{c:0xff8c1a,r:.55}};
+const MOLS={
+CH4:{nm:'Metana',shape:'Tetrahedral',mass:16.04,polar:false,mu:0,e:10,bp:-161.5,mp:-182.5,forces:['London'],
+ atoms:[['C',0,0,0],['H',.63,.63,.63],['H',.63,-.63,-.63],['H',-.63,.63,-.63],['H',-.63,-.63,.63]],bonds:[[0,1],[0,2],[0,3],[0,4]],charges:[],donor:[],acc:[],lp:[]},
+CO2:{nm:'Karbon dioksida',shape:'Linear',mass:44.01,polar:false,mu:0,e:22,bp:-78.5,mp:-56.6,forces:['London'],
+ atoms:[['C',0,0,0],['O',1.16,0,0],['O',-1.16,0,0]],bonds:[[0,1,2],[0,2,2]],charges:[],donor:[],acc:[],lp:[]},
+HCl:{nm:'Hidrogen klorida',shape:'Linear',mass:36.46,polar:true,mu:1.08,e:18,bp:-85.1,mp:-114.2,forces:['Dipol-dipol','London'],
+ atoms:[['Cl',0,0,0],['H',1.27,0,0]],bonds:[[0,1]],charges:[[0,'δ−'],[1,'δ+']],dip:[1,0,0],donor:[],acc:[],lp:[[0,-.55,.42,0],[0,-.55,-.42,0]]},
+H2O:{nm:'Air',shape:'Bengkok (V)',mass:18.02,polar:true,mu:1.85,e:10,bp:100,mp:0,forces:['Ikatan hidrogen','Dipol-dipol','London'],
+ atoms:[['O',0,0,0],['H',.759,.588,0],['H',-.759,.588,0]],bonds:[[0,1],[0,2]],charges:[[0,'δ−'],[1,'δ+'],[2,'δ+']],dip:[0,1,0],donor:[1,2],acc:[0],lp:[[0,-.1,-.72,.4],[0,-.1,-.72,-.4]]},
+NH3:{nm:'Amonia',shape:'Piramida segitiga',mass:17.03,polar:true,mu:1.47,e:10,bp:-33.3,mp:-77.7,forces:['Ikatan hidrogen','Dipol-dipol','London'],
+ atoms:[['N',0,.42,0],['H',.94,-.16,0],['H',-.47,-.16,.814],['H',-.47,-.16,-.814]],bonds:[[0,1],[0,2],[0,3]],charges:[[0,'δ−'],[1,'δ+'],[2,'δ+'],[3,'δ+']],dip:[0,-1,0],donor:[1,2,3],acc:[0],lp:[[0,.68,0,0]]},
+HF:{nm:'Hidrogen fluorida',shape:'Linear',mass:20.01,polar:true,mu:1.82,e:10,bp:19.5,mp:-83.6,forces:['Ikatan hidrogen','Dipol-dipol','London'],
+ atoms:[['F',0,0,0],['H',.92,0,0]],bonds:[[0,1]],charges:[[0,'δ−'],[1,'δ+']],dip:[1,0,0],donor:[1],acc:[0],lp:[[0,-.55,.4,0],[0,-.55,-.4,0],[0,.4,.5,0]]},
+H2S:{nm:'Hidrogen sulfida',shape:'Bengkok (V)',mass:34.08,polar:true,mu:0.97,e:18,bp:-60.3,mp:-85.5,forces:['Dipol-dipol','London'],
+ atoms:[['S',0,0,0],['H',.964,.931,0],['H',-.964,.931,0]],bonds:[[0,1],[0,2]],charges:[[0,'δ−'],[1,'δ+'],[2,'δ+']],dip:[0,1,0],donor:[],acc:[],lp:[]},
+CH3OH:{nm:'Metanol',shape:'Tetrahedral (C) + bengkok (O)',mass:32.04,polar:true,mu:1.70,e:18,bp:64.7,mp:-97.6,forces:['Ikatan hidrogen','Dipol-dipol','London'],
+ atoms:[['C',-.72,0,0],['O',.70,0,0],['H',1.32,.74,0],['H',-1.084,1.028,0],['H',-1.084,-.514,.89],['H',-1.084,-.514,-.89]],
+ bonds:[[0,1],[1,2],[0,3],[0,4],[0,5]],charges:[[1,'δ−'],[2,'δ+']],dip:[.87,.5,0],donor:[2],acc:[1],lp:[[1,.5,-.6,.3],[1,.5,-.6,-.3]]},
+N2:{nm:'Nitrogen',shape:'Linear',mass:28.02,polar:false,mu:0,e:14,bp:-195.8,mp:-210,forces:['London'],
+ atoms:[['N',.55,0,0],['N',-.55,0,0]],bonds:[[0,1,3]],charges:[],donor:[],acc:[],lp:[]},
+O2:{nm:'Oksigen',shape:'Linear',mass:32,polar:false,mu:0,e:16,bp:-183,mp:-218.8,forces:['London'],
+ atoms:[['O',.6,0,0],['O',-.6,0,0]],bonds:[[0,1,2]],charges:[],donor:[],acc:[],lp:[]},
+CH3Cl:{nm:'Klorometana',shape:'Tetrahedral',mass:50.49,polar:true,mu:1.87,e:26,bp:-24.2,mp:-97.6,forces:['Dipol-dipol','London'],
+ atoms:[['C',0,0,0],['Cl',0,1.78,0],['H',1.028,-.364,0],['H',-.514,-.364,.89],['H',-.514,-.364,-.89]],
+ bonds:[[0,1],[0,2],[0,3],[0,4]],charges:[[1,'δ−'],[0,'δ+']],dip:[0,-1,0],donor:[],acc:[],lp:[]},
+SO2:{nm:'Belerang dioksida',shape:'Bengkok (V)',mass:64.06,polar:true,mu:1.63,e:32,bp:-10,mp:-75.5,forces:['Dipol-dipol','London'],
+ atoms:[['S',0,0,0],['O',1.232,.726,0],['O',-1.232,.726,0]],bonds:[[0,1,2],[0,2,2]],charges:[[0,'δ+'],[1,'δ−'],[2,'δ−']],dip:[0,-1,0],donor:[],acc:[],lp:[]}
+};
+const LIBKEYS=['CH4','CO2','HCl','H2O','NH3','HF','H2S','CH3OH','N2','O2','CH3Cl'];
+function pairForces(a,b){const A=MOLS[a],B=MOLS[b];
+ const hb=!!((A.donor.length&&B.acc.length)||(B.donor.length&&A.acc.length));
+ return {london:true,dipol:A.polar&&B.polar,hb};}
+/* ============================================================ THREE HELPERS */
+let THREE_OK=false;const RENDS=[];
+function loadThree(){return new Promise(res=>{if(window.THREE){THREE_OK=true;return res();}
+ let t=0;const iv=setInterval(()=>{t+=150;if(window.THREE){THREE_OK=true;clearInterval(iv);res();}else if(t>7000){clearInterval(iv);res();}},150);});}
+class OrbitCam{
+ constructor(cam,el){this.cam=cam;this.el=el;this.t={r:12,th:.7,ph:1.05};this.tg=new THREE.Vector3();this.minR=3;this.maxR=90;this.pts=new Map();this.mode='rot';
+  el.style.touchAction='none';el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);this.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});this.mode=(e.button===2||e.shiftKey)?'pan':'rot';});
+  el.addEventListener('pointermove',e=>{const p=this.pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+   if(this.pts.size===2){const arr=[...this.pts.values()];const other=arr.find(o=>o!==p)||arr[0];const d0=Math.hypot(p.x-other.x,p.y-other.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>1&&d1>1){this.t.r*=d0/d1;this.clamp();}this.apply();return;}
+   p.x=e.clientX;p.y=e.clientY;
+   if(this.mode==='pan')this.pan(dx,dy);else{this.t.th-=dx*.0075;this.t.ph=clamp(this.t.ph-dy*.0075,.12,3.0);}this.apply();});
+  const up=e=>this.pts.delete(e.pointerId);
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();this.t.r*=1+Math.sign(e.deltaY)*.09;this.clamp();this.apply();},{passive:false});}
+ clamp(){this.t.r=clamp(this.t.r,this.minR,this.maxR);}
+ pan(dx,dy){const s=this.t.r*.0014,r=new THREE.Vector3().setFromMatrixColumn(this.cam.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(this.cam.matrix,1);this.tg.addScaledVector(r,-dx*s);this.tg.addScaledVector(u,dy*s);this.apply();}
+ apply(){const{r,th,ph}=this.t;this.cam.position.set(this.tg.x+r*Math.sin(ph)*Math.sin(th),this.tg.y+r*Math.cos(ph),this.tg.z+r*Math.sin(ph)*Math.cos(th));this.cam.lookAt(this.tg);}
+ reset(r=12){this.t={r,th:.7,ph:1.05};this.tg.set(0,0,0);this.apply();}}
+let SPH,CYL,matBond;
+function make3D(container,fov=45,camPos=[7,5,10]){
+ if(!THREE_OK){container.innerHTML='<div class="no3d">⚠ <b>&nbsp;Three.js / WebGL tidak tersedia.</b><br>Periksa koneksi internet (CDN) atau gunakan browser dengan dukungan WebGL.</div>';return null;}
+ SPH=SPH||new THREE.SphereGeometry(1,22,16);CYL=CYL||new THREE.CylinderGeometry(1,1,1,10);
+ matBond=matBond||new THREE.MeshPhongMaterial({color:0xd8cfa8,shininess:60});
+ const canvas=document.createElement('canvas');container.appendChild(canvas);
+ let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){container.innerHTML='<div class="no3d">⚠ WebGL gagal diinisialisasi pada perangkat ini.</div>';return null;}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));renderer.setClearColor(0x000000,0);RENDS.push(renderer);
+ const scene=new THREE.Scene();
+ scene.add(new THREE.AmbientLight(0x997755,.6));
+ const dl=new THREE.DirectionalLight(0xffe9b0,.95);dl.position.set(6,9,7);scene.add(dl);
+ const pl=new THREE.PointLight(0xa9793a,.5);pl.position.set(-7,-4,-6);scene.add(pl);
+ const camera=new THREE.PerspectiveCamera(fov,1,.1,300);
+ const oc=new OrbitCam(camera,canvas);oc.t.r=Math.hypot(...camPos);oc.apply();
+ const o={renderer,scene,camera,oc,canvas,
+  resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},
+  render(){renderer.render(scene,camera);}};
+ new ResizeObserver(()=>o.resize()).observe(container);o.resize();return o;}
+function bondBetween(g,p1,p2,order=1){const dir=new THREE.Vector3().subVectors(p2,p1);const len=dir.length();
+ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
+ const perp=Math.abs(dir.clone().normalize().y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0);
+ const side=new THREE.Vector3().crossVectors(dir,perp).normalize();
+ const offs=order===1?[0]:order===2?[-.09,.09]:[-.14,0,.14];
+ offs.forEach(o=>{const m=new THREE.Mesh(CYL,matBond);m.scale.set(.1,len,.1);m.position.copy(p1).addScaledVector(dir,.5).addScaledVector(side,o);m.quaternion.copy(q);g.add(m);});}
+function labelSprite(text,{color='#f6e2a0',size=.5,fs=44}={}){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');
+ x.font=`600 ${fs}px Spectral,serif`;x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=6;x.fillStyle=color;x.fillText(text,64,34);
+ const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(size*2,size,1);return s;}
+function buildMolecule(key,{cloud=false,charges=false,dipole=false,labels=false}={}){
+ const d=MOLS[key],g=new THREE.Group(),atoms=[];
+ d.atoms.forEach(a=>{const inf=ATOMS[a[0]];const m=new THREE.Mesh(SPH,new THREE.MeshPhongMaterial({color:inf.c,shininess:90,specular:0x888877}));
+  m.scale.setScalar(inf.r);m.position.set(a[1]*SC,a[2]*SC,a[3]*SC);g.add(m);atoms.push(m);
+  if(labels){const s=labelSprite(a[0],{color:'#241503',size:.3,fs:52});s.material.color.set('#f6e2a0');s.position.copy(m.position);s.position.y+=inf.r+.3;g.add(s);}});
+ d.bonds.forEach(b=>bondBetween(g,atoms[b[0]].position,atoms[b[1]].position,b[2]||1));
+ g.userData={key,def:d,atoms};
+ if(cloud)addCloud(g);
+ if(charges)addCharges(g);
+ if(dipole&&d.dip)addDipole(g);
+ return g;}
+function molRadius(g){let r=0;g.userData.atoms.forEach(a=>r=Math.max(r,a.position.length()+.5));return r;}
+function addCloud(g){const R=molRadius(g)*1.15;const m=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xf6e2a0,transparent:true,opacity:.1,depthWrite:false}));m.scale.setScalar(R);g.add(m);g.userData.cloud=m;return m;}
+function addCharges(g){const d=g.userData.def,arr=[];d.charges.forEach(ch=>{const a=g.userData.atoms[ch[0]];const col=ch[1]==='δ+'?'#6fc3ff':'#ff7a66';
+ const s=labelSprite(ch[1],{color:col,size:.42,fs:46});const dir=a.position.length()>.01?a.position.clone().normalize():new THREE.Vector3(0,1,0);
+ s.position.copy(a.position).addScaledVector(dir,.62);g.add(s);arr.push(s);});g.userData.chSprites=arr;}
+function addDipole(g){const d=g.userData.def;const dir=new THREE.Vector3(...d.dip).normalize();const len=.9+d.mu*.55;
+ const ar=new THREE.ArrowHelper(dir,new THREE.Vector3(0,0,0),len,0xe8c96a,.32,.2);g.add(ar);
+ const s=labelSprite('μ',{color:'#e8c96a',size:.4});s.position.copy(dir).multiplyScalar(len+.35);g.add(s);g.userData.dipArrow=ar;}
+function addLP(g){const d=g.userData.def;if(!d.lp)return[];const arr=[];d.lp.forEach(l=>{const a=g.userData.atoms[l[0]];
+ const m=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xf6e2a0,transparent:true,opacity:.85}));m.scale.setScalar(.09);
+ m.position.set(a.position.x+l[1]*SC,a.position.y+l[2]*SC,a.position.z+l[3]*SC);g.add(m);arr.push(m);});g.userData.lpDots=arr;return arr;}
+function makeDash(color=0xf6e2a0,op=.95){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,.001,0)]);
+ const l=new THREE.Line(g,new THREE.LineDashedMaterial({color,dashSize:.3,gapSize:.17,transparent:true,opacity:op,depthTest:false}));l.computeLineDistances();return l;}
+function setDash(l,a,b){const p=l.geometry.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true;l.computeLineDistances();}
+function alignTo(g,localDir,worldDir){const q=new THREE.Quaternion().setFromUnitVectors(localDir.clone().normalize(),worldDir.clone().normalize());g.quaternion.premultiply(q);}
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+/* ============================================================ SIM HUB */
+const SIM={mods:{},cur:null};
+function regSim(name,m){SIM.mods[name]=m;}
+function setSim(name){$$('.simpanel').forEach(p=>p.style.display='none');$(`#sim-${name}`).style.display='block';
+ $$('#simTabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.sim===name));SIM.cur=name;
+ const m=SIM.mods[name];if(!m)return;
+ if(!m.inited){m.inited=true;try{m.init&&m.init();}catch(err){console.error(err);toast('Gagal memuat modul: '+err.message);}}
+ requestAnimationFrame(()=>m.resize&&m.resize());sClick();}
+/* ============================================================ MODULE: WORKSPACE */
+let wsA='H2O',wsB='H2O',wsGA=null,wsGB=null,wsView=null,wsLine=null;
+regSim('ws',{init(){
+ wsView=make3D($('#ws3d'),45,[6,4,11]);if(!wsView)return;
+ rebuild();},
+ resize(){wsView&&wsView.resize();},
+ tick(dt){if(!wsView)return;if($('#wsAuto').checked)wsView.oc.t.th+=dt*.22;wsView.oc.apply();updateWsLine();wsView.render();}});
+function rebuildWs(){const v=wsView;if(!v)return;
+ if(wsGA)v.scene.remove(wsGA);if(wsGB)v.scene.remove(wsGB);
+ if(wsLine){v.scene.remove(wsLine);wsLine=null;}
+ const d=parseFloat($('#wsDist').value);
+ wsGA=buildMolecule(wsA,{charges:$('#wsChg').checked,dipole:$('#wsDip').checked,cloud:$('#wsCloud').checked,labels:$('#wsLbl').checked});
+ wsGB=buildMolecule(wsB,{charges:$('#wsChg').checked,dipole:$('#wsDip').checked,cloud:$('#wsCloud').checked,labels:$('#wsLbl').checked});
+ wsGA.position.x=-d*SC/2;wsGB.position.x=d*SC/2;
+ v.scene.add(wsGA);v.scene.add(wsGB);
+ if($('#wsLine').checked){wsLine=makeDash();v.scene.add(wsLine);}
+ analyze();}
+function updateWsLine(){if(!wsLine||!wsGA||!wsGB)return;const a=MOLS[wsA],b=MOLS[wsB];const wp=m=>m.getWorldPosition(V3());
+ let p1=null,p2=null;
+ const hbA=a.donor.length&&b.acc.length,hbB=b.donor.length&&a.acc.length;
+ if(hbA||hbB){let best=1e9;
+  const tryP=(donG,dIdx,accG,aIdx)=>{const h=donG.userData.atoms[dIdx],ac=accG.userData.atoms[aIdx];const d=wp(h).distanceTo(wp(ac));if(d<best){best=d;p1=wp(h);p2=wp(ac);}};
+  if(hbA)a.donor.forEach(h=>b.acc.forEach(o=>tryP(wsGA,h,wsGB,o)));
+  if(hbB)b.donor.forEach(h=>a.acc.forEach(o=>tryP(wsGB,h,wsGA,o)));
+  wsLine.material.color.set(0xf6e2a0);wsLine.material.opacity=.95;
+ }else if(a.polar&&b.polar&&a.charges.length&&b.charges.length){
+  let best=1e9;a.charges.forEach(ca=>b.charges.forEach(cb=>{if(ca[1]===cb[1])return;const A1=wsGA.userData.atoms[ca[0]],B1=wsGB.userData.atoms[cb[0]];const dd=wp(A1).distanceTo(wp(B1));if(dd<best){best=dd;p1=wp(A1);p2=wp(B1);}}));
+  wsLine.material.color.set(0xe8c96a);wsLine.material.opacity=.8;
+ }else{p1=wp(wsGA);p2=wp(wsGB);wsLine.material.color.set(0xc8ae7d);wsLine.material.opacity=.4;}
+ if(p1&&p2)setDash(wsLine,p1,p2);}
+function analyze(){const A=MOLS[wsA],B=MOLS[wsB];const f=pairForces(wsA,wsB);const d=parseFloat($('#wsDist').value);
+ let score=.9+Math.min(2.3,(A.e+B.e)/45);if(f.dipol)score+=.9+Math.min(.8,(A.mu+B.mu)/4);if(f.hb)score+=1.9;
+ const lvl=score<2.3?['LEMAH','#c8ae7d',score/6]:score<3.3?['SEDANG','#e8c96a',score/6]:score<4.6?['KUAT','#d4af37',score/6]:['SANGAT KUAT','#f6e2a0',Math.min(1,score/6)];
+ const dirTxt=m=>m.dip?`μ = ${fmt(m.mu,2)} D (δ− → δ+)`:'μ = 0 (simetris)';
+ let expl=`Gaya London <b>selalu bekerja</b> pada pasangan ini (fluktuasi awan elektron, total ${A.e+B.e} elektron). `;
+ if(f.dipol)expl+=`Kedua molekul polar → interaksi <b>dipol–dipol</b> tambahan: sisi δ+ mengarah ke sisi δ− tetangga. `;
+ if(f.hb)expl+=`Pasangan ini memenuhi syarat <b>ikatan hidrogen</b>: terdapat donor H–(N/O/F) dan akseptor berpasangan elektron bebas → interaksi terarah D–H···A yang kuat. `;
+ if(!f.dipol&&!f.hb)expl+=`Karena keduanya nonpolar, hanya gaya London yang bekerja — relatif lemah, namun nyata pada semua jarak dekat. `;
+ expl+=`Interaksi melemah cepat saat jarak dijauhkan (r = ${fmt(d,1)} Å).`;
+ $('#anaOut').innerHTML=`
+ <div class="anaRow"><span>Molekul A</span><b>${wsA} · ${A.nm}</b></div>
+ <div class="anaRow"><span>Molekul B</span><b>${wsB} · ${B.nm}</b></div>
+ <div class="anaRow"><span>Polaritas</span><b>${A.polar?'Polar':'Nonpolar'} / ${B.polar?'Polar':'Nonpolar'}</b></div>
+ <div class="anaRow"><span>Arah dipol A / B</span><b>${dirTxt(A)}<br>${dirTxt(B)}</b></div>
+ <div class="anaRow"><span>Jarak pusat</span><b>${fmt(d,1)} Å</b></div>
+ <h4 class="cinz" style="color:var(--gold3);font-size:12px;margin:10px 0 4px">GAYA YANG BEKERJA</h4>
+ <div style="font-size:13px;line-height:1.9">
+  <span class="okx">✔</span> Gaya London <small style="color:var(--tx2)">(selalu ada)</small><br>
+  <span class="${f.dipol?'okx':'nox'}">${f.dipol?'✔':'✘'}</span> Dipol–dipol ${f.dipol?'':'<small style="color:var(--tx2)">(butuh 2 molekul polar)</small>'}<br>
+  <span class="${f.hb?'okx':'nox'}">${f.hb?'✔':'✘'}</span> Ikatan hidrogen ${f.hb?'':'<small style="color:var(--tx2)">(butuh donor H–N/O/F + akseptor PEB)</small>'}</div>
+ <h4 class="cinz" style="color:var(--gold3);font-size:12px;margin:10px 0 4px">KEKUATAN RELATIF (KUALITATIF)</h4>
+ <div class="bar"><i style="width:${(lvl[2]*100).toFixed(0)}%"></i></div>
+ <div style="font-family:Cinzel;color:${lvl[1]};font-size:14px;margin-top:4px;letter-spacing:.12em">${lvl[0]}</div>
+ <p style="font-size:12px;color:var(--tx2);line-height:1.65;margin-top:8px">${expl}</p>
+ <p style="font-size:10.5px;color:#8a6f4d;margin-top:8px">Penilaian kualitatif untuk pasangan ini — bukan urutan universal antar semua molekul.</p>`;}
+/* ============================================================ MODULE: LONDON */
+const LD={n:3,type:'CH4',dist:4.2,cloud:1,spd:1,play:true,t:0,items:[],grp:null};
+regSim('london',{init(){LD.view=make3D($('#ld3d'),45,[5,4,13]);if(!LD.view)return;LD.grp=new THREE.Group();LD.view.scene.add(LD.grp);ldBuild();},
+ resize(){LD.view&&LD.view.resize();},
+ tick(dt){if(!LD.view)return;const v=LD.view;
+  if(LD.play){LD.t+=dt*LD.spd;
+   const s=Math.sin(LD.t*2.2);
+   LD.items.forEach((it,i)=>{const ind=s*Math.pow(.72,i);
+    if(it.cloud){it.cloud.visible=$('#ldShowCloud').checked;it.cloud.position.x=ind*.55*LD.cloud;
+     const R=it.R;const show=$('#ldShowDip').checked;const op=clamp(Math.abs(ind)*1.7,0,1);
+     it.sp1.material.opacity=show?op:0;it.sp2.material.opacity=show?op:0;
+     const side=Math.sign(ind)||1;it.sp1.position.set(side*R*.8,0,0);it.sp2.position.set(-side*R*.8,0,0);}
+    if(it.dash&&LD.items[i+1]){it.dash.material.opacity=clamp(Math.abs(s)-.3,0,.8);
+     setDash(it.dash,V3(it.mol.position.x+it.R*.6,0,0),V3(LD.items[i+1].mol.position.x-LD.items[i+1].R*.6,0,0));}});
+   const st=$('#ldStatus');
+   if(Math.abs(s)>.86){st.textContent='⚡ Dipol sesaat KUAT terbentuk! Awan elektron condong ke satu sisi → δ+ / δ− → tetangga terinduksi → tarikan London maksimum.';}
+   else if(Math.abs(s)<.15){st.textContent='…distribusi elektron hampir simetris sesaat — dipol sesaat mendekati nol; fluktuasi terus berlangsung.';}
+   else{st.textContent='Awan elektron bergeser — dipol sesaat sedang tumbuh dan menginduksi molekul tetangga secara berantai.';}}
+  if($('#ldAuto').checked)v.oc.t.th+=dt*.18;v.oc.apply();v.render();}});
+function ldBuild(){if(!LD.view)return;while(LD.grp.children.length){const c=LD.grp.children.pop();LD.grp.remove(c);}LD.items=[];
+ for(let i=0;i<LD.n;i++){const mol=buildMolecule(LD.type);const R=molRadius(mol)*1.05*LD.cloud;
+  const cloud=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xf6e2a0,transparent:true,opacity:.12,depthWrite:false}));cloud.scale.setScalar(R);mol.add(cloud);
+  const sp1=labelSprite('δ−',{color:'#ff7a66',size:.4}),sp2=labelSprite('δ+',{color:'#6fc3ff',size:.4});mol.add(sp1);mol.add(sp2);
+  mol.position.x=(i-(LD.n-1)/2)*LD.dist*SC;LD.grp.add(mol);
+  const dash=i<LD.n-1?makeDash(0xf6e2a0,0):null;if(dash)LD.grp.add(dash);
+  LD.items.push({mol,cloud,R,sp1,sp2,dash});}}
+/* ============================================================ MODULE: DIPOLE */
+const DP={mol:'HCl',th:0,dist:4.5,tTh:0,tDist:4.5,thermal:false,tspd:1,t:0,play:true,GA:null,GB:null,sceneG:null};
+regSim('dipole',{init(){DP.view=make3D($('#dp3d'),45,[4,3.5,11]);if(!DP.view)return;DP.sceneG=new THREE.Group();DP.view.scene.add(DP.sceneG);dpBuild();},
+ resize(){DP.view&&DP.view.resize();},
+ tick(dt){if(!DP.view)return;const v=DP.view;DP.t+=dt*DP.tspd;
+  if(DP.play){
+   if(DP.thermal){DP.th+=(Math.sin(DP.t*3.1)+Math.sin(DP.t*5.7)+Math.sin(DP.t*1.3))*dt*2.2*DP.tspd;}
+   else{if(DP.scn==='C'){DP.tDist=5.5+2.5*Math.sin(DP.t*.7);}DP.th+=(DP.tTh-DP.th)*Math.min(1,dt*4);DP.dist+=(DP.tDist-DP.dist)*Math.min(1,dt*4);}
+   $('#dpTh').value=((DP.th%360)+360)%360;$('#dpThV').textContent=Math.round(((DP.th%360)+360)%360)+'°';
+   $('#dpD').value=DP.dist;$('#dpDV').textContent=fmt(DP.dist,1)+' Å';}
+  dpApply();dpEnergy();v.render();}});
+function dpBuild(){if(!DP.view)return;while(DP.sceneG.children.length)DP.sceneG.remove(DP.sceneG.children[0]);
+ const d=MOLS[DP.mol];
+ DP.GA=buildMolecule(DP.mol,{charges:$('#dpChg').checked,dipole:$('#dpVec').checked});
+ DP.GB=buildMolecule(DP.mol,{charges:$('#dpChg').checked,dipole:$('#dpVec').checked});
+ if(d.dip){alignTo(DP.GA,V3(...d.dip),V3(1,0,0));}
+ DP.line=makeDash(0xe8c96a,.9);DP.sceneG.add(DP.GA,DP.GB,DP.line);}
+function dpApply(){const d=MOLS[DP.mol];
+ DP.GA.position.x=-DP.dist*SC/2;DP.GB.position.x=DP.dist*SC/2;
+ DP.GB.quaternion.copy(DP.GA.quaternion);DP.GB.rotateZ(DP.th*Math.PI/180);}
+function dpEnergy(){const th=DP.th*Math.PI/180;const u=-2*Math.cos(th)/Math.pow(DP.dist/4.2,3);
+ const norm=clamp(u/3,-1,1);$('#dpCur').style.left=((1-norm)/2*96+2)+'%';
+ const st=$('#dpStatus');
+ if(u<-.5){st.textContent='🟡 INTERAKSI MENARIK — δ+ A berhadapan dengan δ− B (orientasi head-to-tail). Energi rendah, konfigurasi stabil.';DP.line.material.color.set(0xe8c96a);}
+ else if(u>.5){st.textContent='🔴 TOLAKAN — muatan sejenis (δ+ ↔ δ+ atau δ− ↔ δ−) saling berhadapan. Konfigurasi tidak menguntungkan.';DP.line.material.color.set(0xff6b5e);}
+ else{st.textContent='⚪ Interaksi lemah — orientasi hampir tegak lurus atau jarak terlalu jauh.';DP.line.material.color.set(0xc8ae7d);}
+ // line between closest opposite charges
+ const wp=m=>m.getWorldPosition(V3());const ca=MOLS[DP.mol].charges;let best=1e9,p1=null,p2=null;
+ ca.forEach(c1=>ca.forEach(c2=>{if(c1[1]===c2[1])return;const A1=DP.GA.userData.atoms[c1[0]],B1=DP.GB.userData.atoms[c2[0]];
+  const dd=wp(A1).distanceTo(wp(B1));if(dd<best){best=dd;p1=wp(A1);p2=wp(B1);}}));
+ if(p1)setDash(DP.line,p1,p2);}
+/* ============================================================ MODULE: HBOND */
+const HB={mol:'H2O',mode:'pair',role:'donor',dist:2.9,rot:0};
+regSim('hbond',{init(){HB.view=make3D($('#hb3d'),45,[4,3.5,11]);if(!HB.view)return;HB.grp=new THREE.Group();HB.view.scene.add(HB.grp);hbBuild();},
+ resize(){HB.view&&HB.view.resize();},
+ tick(dt){if(!HB.view)return;if(HB.mode==='pair'&&HB.pairLine){hbMetrics();}HB.view.render();}});
+function hbClear(){while(HB.grp.children.length)HB.grp.remove(HB.grp.children[0]);}
+function hbBuild(){if(!HB.view)return;hbClear();
+ if(HB.mode==='net'){hbNetwork();$('#hbPairCtl').style.display='none';$('#hbCount').style.display='block';return;}
+ $('#hbPairCtl').style.display='block';$('#hbCount').style.display='none';
+ const d=MOLS[HB.mol];
+ HB.A=buildMolecule(HB.mol,{charges:true});HB.B=buildMolecule(HB.mol,{charges:true});addLP(HB.A);addLP(HB.B);
+ // orient
+ const H1=d.atoms[d.donor[0]];const hDir=V3(H1[1],H1[2],H1[3]).normalize();
+ const lpDir=d.lp.length?V3(d.lp[0][1],d.lp[0][2],d.lp[0][3]).normalize():hDir.clone().negate();
+ if(HB.role==='donor'){ // B donates to A: A's acceptor side faces +x ; B's H faces -x
+  alignTo(HB.A,lpDir,V3(1,0,0));alignTo(HB.B,hDir,V3(-1,0,0));
+ }else{alignTo(HB.A,hDir,V3(1,0,0));alignTo(HB.B,lpDir,V3(-1,0,0));}
+ HB.B.rotation.z+=HB.rot*Math.PI/180;
+ HB.A.position.x=-HB.dist*SC/2;HB.B.position.x=HB.dist*SC/2;
+ HB.grp.add(HB.A,HB.B);
+ HB.pairLine=makeDash(0xf6e2a0,.95);HB.pairLine.visible=false;HB.grp.add(HB.pairLine);}
+function hbMetrics(){const d=MOLS[HB.mol];const wp=m=>m.getWorldPosition(V3());
+ let donG,accG;if(HB.role==='donor'){donG=HB.B;accG=HB.A;}else{donG=HB.A;accG=HB.B;}
+ let best=1e9,bH=null,bA=null,bAng=0;
+ d.donor.forEach(hi=>{const H=donG.userData.atoms[hi];const D=donG.userData.atoms[d.donor===MOLS[HB.mol].donor?d.bonds.find(b=>b[1]===hi||b[0]===hi)?0:0:0];
+  // donor atom = atom bonded to H (usually index 0)
+  const donorAtom=donG.userData.atoms[0];
+  MOLS[HB.mol].acc.forEach(ai=>{const A=accG.userData.atoms[ai];
+   const hp=wp(H),ap=wp(A),dp2=wp(donorAtom);
+   const dist=hp.distanceTo(ap)/SC;
+   const v1=V3().subVectors(dp2,hp).normalize(),v2=V3().subVectors(ap,hp).normalize();
+   const ang=Math.acos(clamp(v1.dot(v2),-1,1))*180/Math.PI;
+   if(dist<best){best=dist;bH=hp;bA=ap;bAng=ang;}});});
+ const formed=best<2.7&&bAng>110;
+ HB.pairLine.visible=formed&&$('#hbLine').checked;
+ if(formed)setDash(HB.pairLine,bH,bA);
+ const st=$('#hbStatus');
+ if(formed){st.innerHTML=`<b style="color:var(--gold3)">✨ IKATAN HIDROGEN TERBENTUK!</b><br>Jarak H···akseptor = ${fmt(best,2)} Å · sudut D–H···A = ${Math.round(bAng)}°. Geometri donor–akseptor memenuhi syarat.`;}
+ else if(best<3.4){st.innerHTML=`Belum terbentuk. Jarak H···akseptor = ${fmt(best,2)} Å, sudut = ${Math.round(bAng)}°. Atur jarak ≈ 2,5–2,9 Å dan luruskan D–H···A (sudut > 110°).`;}
+ else{st.textContent='Terlalu jauh — interaksi belum signifikan. Dekatkan kedua molekul.';}}
+function hbNetwork(){const type=HB.mol;const D=2.75*SC;let nDon=0,nAcc=0;
+ if(type==='H2O'){
+  const C=buildMolecule('H2O',{charges:true});addLP(C);HB.grp.add(C);
+  const d=MOLS.H2O;
+  // 2 acceptor neighbors (C donates via its 2 H)
+  [1,2].forEach(hi=>{const hp=C.userData.atoms[hi].position.clone();const dir=hp.clone().normalize();
+   const nb=buildMolecule('H2O',{charges:true});addLP(nb);nb.position.copy(dir).multiplyScalar(D);
+   alignTo(nb,V3(0,-1,0),dir.clone().negate());HB.grp.add(nb);
+   const l=makeDash();setDash(l,C.userData.atoms[hi].getWorldPosition(V3()),nb.userData.atoms[0].getWorldPosition(V3()));HB.grp.add(l);nDon++;});
+  // 2 donor neighbors (C accepts)
+  [[0,-1,.55],[0,-1,-.55]].forEach(v=>{const dir=V3(...v).normalize();const nb=buildMolecule('H2O',{charges:true});addLP(nb);
+   nb.position.copy(dir).multiplyScalar(D);alignTo(nb,V3(.759,.588,0),dir.clone().negate());HB.grp.add(nb);
+   const l=makeDash();setDash(l,nb.userData.atoms[1].getWorldPosition(V3()),C.userData.atoms[0].getWorldPosition(V3()));HB.grp.add(l);nAcc++;});
+  $('#hbCount').innerHTML=`<b>Ikatan H molekul pusat:</b> donor = ${nDon} · akseptor = ${nAcc} · <b style="color:var(--gold3)">total = ${nDon+nAcc}</b> (maksimum untuk air).`;
+ }else if(type==='NH3'){
+  const C=buildMolecule('NH3',{charges:true});addLP(C);HB.grp.add(C);
+  [1,2,3].forEach(hi=>{const hp=C.userData.atoms[hi].position;const dir=hp.clone().normalize();
+   const nb=buildMolecule('NH3',{charges:true});addLP(nb);nb.position.copy(dir).multiplyScalar(D);
+   alignTo(nb,V3(0,.68,0),dir.clone().negate());HB.grp.add(nb);
+   const l=makeDash();setDash(l,C.userData.atoms[hi].getWorldPosition(V3()),nb.userData.atoms[0].getWorldPosition(V3()));HB.grp.add(l);nDon++;});
+  const nb=buildMolecule('NH3',{charges:true});addLP(nb);nb.position.set(0,D,0);alignTo(nb,V3(.94,-.16,0),V3(0,-1,0));HB.grp.add(nb);
+  const l=makeDash();setDash(l,nb.userData.atoms[1].getWorldPosition(V3()),C.userData.atoms[0].getWorldPosition(V3()));HB.grp.add(l);nAcc++;
+  $('#hbCount').innerHTML=`<b>NH₃ pusat:</b> donor = ${nDon} (3 H) · akseptor = ${nAcc} (1 PEB pada N) · total = ${nDon+nAcc}.`;
+ }else{ // HF chain
+  for(let i=0;i<4;i++){const m=buildMolecule('HF',{charges:true});addLP(m);m.position.x=(i-1.5)*D;HB.grp.add(m);
+   if(i<3){const l=makeDash();setDash(l,m.userData.atoms[1].getWorldPosition(V3()),V3((i-1.5)*D+ .92*SC + 1.0,0,0));HB.grp.add(l);nDon++;}}
+  $('#hbCount').innerHTML=`<b>Rantai HF:</b> setiap HF menjadi 1 donor & 1 akseptor → rantai zig-zag ···H–F···H–F··· (${nDon} ikatan ditampilkan).`;}}
+/* ============================================================ MODULE: COMPARE */
+const CMP={mode:'all',t:0};
+regSim('compare',{init(){CMP.view=make3D($('#cmp3d'),45,[0,4,26]);if(!CMP.view)return;
+ // London pair
+ CMP.gL=new THREE.Group();CMP.gL.position.x=-9.5;
+ const c1=buildMolecule('CH4'),c2=buildMolecule('CH4');c1.position.x=-1.9;c2.position.x=1.9;
+ CMP.cloud1=addCloud(c1);CMP.cloud2=addCloud(c2);
+ const dl=makeDash();setDash(dl,V3(-.6,0,0),V3(.6,0,0));CMP.gL.add(c1,c2,dl);CMP.dL=dl;CMP.gL.add(labelSprite('LONDON',{size:.7,color:'#c8ae7d'})).position.y=3.4;
+ // dipole pair
+ CMP.gD=new THREE.Group();
+ const h1=buildMolecule('HCl',{charges:true,dipole:true}),h2=buildMolecule('HCl',{charges:true,dipole:true});
+ h1.position.x=-1.9;h2.position.x=1.9;const dd=makeDash(0xe8c96a);setDash(dd,V3(-.5,0,0),V3(.5,0,0));
+ CMP.gD.add(h1,h2,dd);CMP.gD.add(labelSprite('DIPOLE–DIPOLE',{size:.7})).position.y=3.4;
+ // hbond pair
+ CMP.gH=new THREE.Group();CMP.gH.position.x=9.5;
+ const w1=buildMolecule('H2O',{charges:true}),w2=buildMolecule('H2O',{charges:true});addLP(w1);addLP(w2);
+ alignTo(w1,V3(.759,.588,0),V3(1,0,0));alignTo(w2,V3(0,-1,0),V3(-1,0,0));
+ w1.position.x=-1.7;w2.position.x=1.7;
+ const hl=makeDash();setDash(hl,w1.userData.atoms[1].position.clone().add(V3(-1.7*0,0,0)),w2.userData.atoms[0].position);
+ CMP.gH.add(w1,w2,hl);CMP.gH.add(labelSprite('IKATAN HIDROGEN',{size:.7,color:'#f6e2a0'})).position.y=3.4;
+ CMP.view.scene.add(CMP.gL,CMP.gD,CMP.gH);cmpFocus('all');},
+ resize(){CMP.view&&CMP.view.resize();},
+ tick(dt){if(!CMP.view)return;CMP.t+=dt;const s=Math.sin(CMP.t*2.4);
+  if(CMP.gL.visible){CMP.cloud1.position.x=s*.5;CMP.cloud2.position.x=s*.36;CMP.dL.material.opacity=clamp(Math.abs(s)-.2,0,.8);}
+  if(CMP.gD.visible){CMP.gD.rotation.z=Math.sin(CMP.t*.8)*.05;}
+  CMP.gL.rotation.y+=dt*.25;CMP.gD.rotation.y+=dt*.25;CMP.gH.rotation.y+=dt*.25;
+  CMP.view.render();}});
+function cmpFocus(mode){CMP.mode=mode;const v=CMP.view;if(!v)return;
+ CMP.gL.visible=mode==='all'||mode==='lon';CMP.gD.visible=mode==='all'||mode==='dip';CMP.gH.visible=mode==='all'||mode==='hb';
+ if(mode==='all'){v.oc.tg.set(0,0,0);v.oc.t.r=26;}else{const x=mode==='lon'?-9.5:mode==='dip'?0:9.5;v.oc.tg.set(x,0,0);v.oc.t.r=9;}
+ v.oc.apply();$$('#sim-compare [data-cmp]').forEach(b=>{b.classList.toggle('on',b.dataset.cmp===mode);b.classList.toggle('ghost',b.dataset.cmp!==mode);});}
+/* ============================================================ MODULE: TEMPERATURE */
+const TP={mol:'H2O',T:25,play:true,spd:1,t:0,parts:[],grp:null};
+regSim('temp',{init(){TP.view=make3D($('#tp3d'),45,[0,3,16]);if(!TP.view)return;TP.grp=new THREE.Group();TP.view.scene.add(TP.grp);
+ const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(11,7,8)),new THREE.LineBasicMaterial({color:0xa9793a,transparent:true,opacity:.35}));TP.view.scene.add(box);
+ tpBuild();},
+ resize(){TP.view&&TP.view.resize();},
+ tick(dt){if(!TP.view)return;TP.t+=dt*TP.spd;const v=TP.view;
+  if(TP.play)tpPhysics(dt*TP.spd);
+  v.oc.t.th+=dt*.08;v.oc.apply();v.render();}});
+function tpBuild(){if(!TP.grp)return;while(TP.grp.children.length)TP.grp.remove(TP.grp.children[0]);TP.parts=[];
+ for(let i=0;i<12;i++){const g=buildMolecule(TP.mol);g.scale.setScalar(.8);TP.grp.add(g);
+  const ix=i%4,iy=(i/4|0)%3,iz=(i/12|0);
+  TP.parts.push({g,home:V3(-3.6+ix*2.4,-1.8+iy*1.8,-2+iz*2),v:V3(),seed:i*7.3});}}
+function tpPhysics(dt){const d=MOLS[TP.mol];const TK=TP.T+273.15;
+ const phase=TP.T<d.mp?'solid':TP.T<d.bp?'liquid':'gas';
+ TP.parts.forEach((p,i)=>{
+  if(phase==='solid'){const amp=.06+Math.min(1.4,TK/260*.4);
+   p.g.position.set(p.home.x+Math.sin(TP.t*11+p.seed)*amp*.55,p.home.y+Math.sin(TP.t*13+p.seed*2)*amp*.55,p.home.z+Math.cos(TP.t*9+p.seed)*amp*.55);
+   p.g.rotation.z=Math.sin(TP.t*8+p.seed)*amp*.25;
+  }else if(phase==='liquid'){
+   p.v.x+=rnd(-1,1)*.05*(TK/280);p.v.y+=rnd(-1,1)*.05*(TK/280);p.v.z+=rnd(-1,1)*.05*(TK/280);
+   p.v.multiplyScalar(.93);p.g.position.addScaledVector(p.v,dt*3);
+   if(p.g.position.x>5.2)p.v.x=-Math.abs(p.v.x);if(p.g.position.x<-5.2)p.v.x=Math.abs(p.v.x);
+   if(p.g.position.y>1.2)p.v.y=-Math.abs(p.v.y);if(p.g.position.y<-3)p.v.y=Math.abs(p.v.y);
+   if(p.g.position.z>3.7)p.v.z=-Math.abs(p.v.z);if(p.g.position.z<-3.7)p.v.z=Math.abs(p.v.z);
+   p.g.rotation.y+=dt*(.5+i*.1);
+  }else{
+   if(p.v.length()<.01)p.v.set(rnd(-1,1),rnd(.3,1),rnd(-1,1)).multiplyScalar(.08*Math.sqrt(TK/200));
+   p.v.x+=rnd(-1,1)*.02;p.v.y+=rnd(-1,1)*.02;p.v.z+=rnd(-1,1)*.02;
+   p.g.position.addScaledVector(p.v,dt*6);
+   ['x','y','z'].forEach(ax=>{const lim=ax==='x'?5.2:ax==='y'?3.2:3.7;if(p.g.position[ax]>lim){p.g.position[ax]=lim;p.v[ax]*=-1;}if(p.g.position[ax]<-lim){p.g.position[ax]=-lim;p.v[ax]*=-1;}});
+   p.g.rotation.x+=dt*2;p.g.rotation.y+=dt*1.6;}});
+ const ph=$('#tpPhase');ph.textContent=phase==='solid'?'PADAT':phase==='liquid'?'CAIR':'GAS';
+ $('#tpKE').style.width=clamp(TK/473*100,2,100)+'%';}
+/* ============================================================ MODULE: PHASE (2D) — DIPERBAIKI */
+const PH={sub:'boil',mol:'H2O',T:25,T0:25,heat:false,t:0,spd:1,liq:[],gas:[],esc:0,order:1,hist:[],melted:false,boilAcc:0};
+regSim('phase',{
+ init(){phReset();},
+ resize(){},
+ tick(dt){phTick(dt);}   // ← PERBAIKAN: selalu jalankan (hub sudah memastikan hanya saat tab aktif)
+});
+function phReset(){
+ const d=MOLS[PH.mol];
+ PH.T0=Math.max(d.mp+3,Math.min(25,d.bp-30));   // suhu awal aman (di atas leleh, di bawah didih)
+ PH.T=PH.T0;PH.heat=false;PH.t=0;PH.esc=0;PH.order=1;PH.hist=[];PH.melted=false;
+ PH.liq=[];PH.gas=[];PH.boilAcc=0;
+ if(PH.sub==='boil'){
+  for(let i=0;i<26;i++)PH.liq.push({x:rnd(60,580),y:rnd(268,368),vx:0,vy:0});
+ }else{
+  for(let r=0;r<5;r++)for(let c=0;c<8;c++){
+   const hx=80+c*68+(r%2)*34,hy=132+r*56;
+   PH.liq.push({hx,hy,x:hx,y:hy,vx:0,vy:0});
+  }
+ }
+ $('#phHeat').textContent='🔥 PANASKAN';$('#phHeat').classList.remove('on');
+ $('#phExtra').textContent='';
+ $('#phNote').innerHTML=PH.sub==='boil'
+  ?'Nyalakan pemanas. Suhu naik hingga titik didih, lalu <b>menetap</b> (plateau) sementara energi dipakai mengatasi gaya antarmolekul agar molekul lepas menjadi gas.'
+  :'Nyalakan pemanas. Partikel padat bergetar makin kuat; pada titik leleh keteraturan runtuh dan zat mencair. <b>Keteraturan</b> ditampilkan sebagai persentase.';
+ phTick(0);
+}
+function phTick(dt){
+ const cv=$('#phCv');if(!cv)return;const d=MOLS[PH.mol];const x=cv.getContext('2d');
+ PH.t+=dt*PH.spd;
+ const rate=30*PH.spd;
+ /* ---------- logika fisika ---------- */
+ if(PH.sub==='boil'){
+  if(PH.heat){
+   if(PH.T<d.bp){PH.T=Math.min(d.bp,PH.T+rate*dt);}
+   else{PH.T=d.bp;PH.boilAcc+=dt*PH.spd;
+    if(PH.boilAcc>.45&&PH.liq.length>4){PH.boilAcc=0;
+     const p=PH.liq.reduce((a,b)=>a.y<b.y?a:b);          // partikel teratas lepas jadi gas
+     PH.liq.splice(PH.liq.indexOf(p),1);
+     PH.gas.push({x:p.x,y:p.y,vy:-rnd(30,60),life:0});}}
+  }else{
+   PH.T=Math.max(PH.T0,PH.T-rate*.35*dt);                 // pendinginan ke suhu awal
+   if(PH.T<d.bp&&PH.gas.length&&Math.random()<dt*2){      // kondensasi kembali
+    PH.gas.pop();PH.liq.push({x:rnd(60,580),y:368,vx:0,vy:0});}
+  }
+  PH.gas.forEach(g2=>{g2.y+=g2.vy*dt*2.2;g2.x+=Math.sin(PH.t*3+g2.x*.05)*26*dt;g2.life+=dt;
+   if(g2.y<58){g2.y=58;g2.vy=Math.abs(g2.vy)*.35;}
+   if(g2.life>6)g2.gone=true;});
+  const before=PH.gas.length;PH.gas=PH.gas.filter(g2=>!g2.gone);PH.esc+=before-PH.gas.length;
+  $('#phState').textContent=PH.T>=d.bp?'MENDIDIH':'CAIR';
+  $('#phExtra').textContent=`Molekul menguap: ${PH.esc}`;
+  $('#phNote').innerHTML=(PH.heat&&PH.T>=d.bp)
+   ?'♨ <b>PLATEAU:</b> suhu bertahan di titik didih — seluruh energi dipakai mengatasi gaya antarmolekul (kalor laten penguapan), bukan menaikkan suhu.'
+   :'Nyalakan pemanas. Suhu naik hingga titik didih, lalu <b>menetap</b> (plateau) sementara molekul lepas menjadi gas.';
+ }else{
+  if(PH.heat){
+   if(!PH.melted){
+    if(PH.T<d.mp){PH.T=Math.min(d.mp,PH.T+rate*dt);}
+    else{PH.T=d.mp;PH.order-=dt*.12*PH.spd;
+     if(PH.order<=.3){PH.melted=true;
+      PH.liq.forEach(p=>{p.vx=rnd(-30,30);p.vy=rnd(-30,30);});}}
+   }else{PH.T=Math.min(d.bp,PH.T+rate*dt);}
+  }else{PH.T=Math.max(PH.T0,PH.T-rate*.35*dt);}
+  $('#phState').textContent=PH.melted?'CAIR':'PADAT';
+  $('#phExtra').textContent=`Keteraturan kisi: ${Math.round(clamp(PH.order,0,1)*100)}%`;
+  $('#phNote').innerHTML=(!PH.melted&&PH.heat&&PH.T>=d.mp)
+   ?'🧊 <b>PLATEAU LELEH:</b> suhu bertahan di titik leleh — energi dipakai meruntuhkan keteraturan kisi (kalor laten lebur).'
+   :'Nyalakan pemanas. Partikel padat bergetar makin kuat; pada titik leleh keteraturan runtuh dan zat mencair.';
+ }
+ $('#phT').textContent=fmt(PH.T,1)+' °C';                 // ← PERBAIKAN: suhu tampil diperbarui
+ PH.hist.push([PH.t,PH.T]);if(PH.hist.length>600)PH.hist.shift();
+ /* ---------- gambar wadah & partikel ---------- */
+ x.clearRect(0,0,cv.width,cv.height);
+ x.strokeStyle='#d4af37';x.lineWidth=3;x.strokeRect(30,40,580,340);x.lineWidth=1;
+ const pol=d.polar;
+ if(PH.sub==='boil'){
+  x.fillStyle='rgba(212,175,55,.07)';x.fillRect(32,250,576,128);
+  PH.liq.forEach(p=>{p.x+=Math.sin(PH.t*4+p.y)*(PH.T>=d.bp?1.4:.6)*Math.min(dt*60,2);
+   p.y+=Math.cos(PH.t*3+p.x)*.4*Math.min(dt*60,2);
+   p.x=clamp(p.x,45,595);p.y=clamp(p.y,255,372);drawP(x,p.x,p.y,pol);});
+  PH.gas.forEach(g2=>drawP(x,g2.x,g2.y,pol,.8));
+  if(PH.heat){x.fillStyle='#ff8c5e';
+   for(let i=0;i<7;i++){const fx=90+i*75;
+    x.beginPath();x.moveTo(fx,395);x.quadraticCurveTo(fx+6,382-6*Math.sin(PH.t*9+i),fx+12,395);x.fill();}}
+ }else{
+  PH.liq.forEach(p=>{
+   const amp=PH.melted?6:2+(PH.T+200)/120*7;
+   if(PH.melted){
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<45||p.x>595)p.vx*=-1;if(p.y<120||p.y>372)p.vy*=-1;
+    p.vx+=rnd(-8,8)*dt;p.vy+=rnd(-8,8)*dt;
+   }else{
+    p.x=p.hx+Math.sin(PH.t*14+p.hx)*amp*.5;
+    p.y=p.hy+Math.cos(PH.t*12+p.hy)*amp*.5;
+   }
+   drawP(x,p.x,p.y,pol);});
+  if(!PH.melted){x.strokeStyle=`rgba(212,175,55,${.25*PH.order})`;
+   PH.liq.forEach((p,i)=>{PH.liq.forEach((q,j)=>{
+    if(j>i&&Math.hypot(p.hx-q.hx,p.hy-q.hy)<80){x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();}});});}
+ }
+ x.fillStyle='#f6e2a0';x.font='13px Cinzel';
+ x.fillText(`${d.nm.toUpperCase()} (${PH.mol})`,40,28);
+ x.fillText(`T = ${fmt(PH.T,1)} °C`,470,28);
+ x.fillStyle='#c8ae7d';x.font='11px Spectral';
+ x.fillText(PH.sub==='boil'?'Garis emas = titik didih':'Garis emas = titik leleh',40,58);
+ drawGraph();
+}
+function drawP(x,px,py,pol,sc=1){
+ x.beginPath();x.arc(px,py,8*sc,0,7);x.fillStyle=pol?'#e83b2f':'#c8ae7d';x.fill();
+ x.strokeStyle='rgba(246,226,160,.6)';x.stroke();
+ if(pol){x.beginPath();x.arc(px+6*sc,py,3.4*sc,0,7);x.fillStyle='#f5f5f5';x.fill();}
+}
+function drawGraph(){
+ const g=$('#phGraph');if(!g)return;const x=g.getContext('2d');
+ x.clearRect(0,0,g.width,g.height);
+ const d=MOLS[PH.mol];
+ x.strokeStyle='rgba(212,175,55,.4)';x.strokeRect(2,2,g.width-4,g.height-4);
+ const lo=Math.min(d.mp-30,-200),hi=Math.max(d.bp+30,120);
+ const Y=v=>g.height-8-((v-lo)/(hi-lo))*(g.height-20);
+ const my=Y(PH.sub==='boil'?d.bp:d.mp);
+ x.setLineDash([4,3]);x.strokeStyle='#d4af37';
+ x.beginPath();x.moveTo(0,my);x.lineTo(g.width,my);x.stroke();x.setLineDash([]);
+ x.fillStyle='#d4af37';x.font='10px Spectral';
+ x.fillText(fmt(PH.sub==='boil'?d.bp:d.mp,1)+'°C',g.width-46,my-3);
+ if(PH.hist.length>1){
+  const tMax=Math.max(PH.hist[PH.hist.length-1][0],10);
+  x.strokeStyle='#e8c96a';x.lineWidth=2;x.beginPath();
+  PH.hist.forEach((h,i)=>{const px=h[0]/tMax*g.width,py=Y(h[1]);
+   i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.stroke();x.lineWidth=1;}
+}
+/* ============================================================ MODULE: GRAPH ENERGI */
+function lj(r,e,s){return 4*e*(Math.pow(s/r,12)-Math.pow(s/r,6));}
+function drawEnergy(hoverR){const cv=$('#gCv'),x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);
+ const W=cv.width,H=cv.height,x0=60,x1=W-24,y0=26,y1=H-40;
+ const rMin=2.4,rMax=10,uMin=-5,uMax=6;
+ const X=r=>x0+(r-rMin)/(rMax-rMin)*(x1-x0),Y=u=>y1-(u-uMin)/(uMax-uMin)*(y1-y0);
+ x.strokeStyle='rgba(212,175,55,.25)';
+ for(let u=-5;u<=5;u++){x.beginPath();x.moveTo(x0,Y(u));x.lineTo(x1,Y(u));x.stroke();}
+ for(let r=3;r<=10;r++){x.beginPath();x.moveTo(X(r),y0);x.lineTo(X(r),y1);x.stroke();}
+ x.strokeStyle='rgba(212,175,55,.7)';x.beginPath();x.moveTo(x0,Y(0));x.lineTo(x1,Y(0));x.stroke();
+ x.fillStyle='#c8ae7d';x.font='12px Spectral';
+ x.fillText('Energi potensial (satuan relatif)',x0,16);x.fillText('Jarak antarmolekul r (Å)',x1-160,y1+26);
+ for(let r=3;r<=10;r++)x.fillText(r,X(r)-4,y1+14);
+ const pol=parseFloat($('#gPol').value);
+ const curves=[
+  {on:$('#gLondon').checked,e:1*pol,s:3.3,col:'#c8ae7d',nm:'London'},
+  {on:$('#gDipol').checked,e:2.1,s:3.6,col:'#e8c96a',nm:'Dipol–dipol'},
+  {on:$('#gHb').checked,e:4.2,s:2.95,col:'#f6e2a0',nm:'Ikatan hidrogen'}];
+ curves.forEach(c=>{if(!c.on)return;x.strokeStyle=c.col;x.lineWidth=2.6;x.beginPath();let st=false;
+  for(let r=rMin;r<=rMax;r+=.03){const u=lj(r,c.e,c.s);if(u>uMax||u<uMin-.5){st=false;continue;}
+   st?x.lineTo(X(r),Y(u)):(x.moveTo(X(r),Y(u)),st=true);}x.stroke();
+  const rm=Math.pow(2,1/6)*c.s;if(rm<rMax){x.fillStyle=c.col;x.beginPath();x.arc(X(rm),Y(-c.e),4,0,7);x.fill();
+   x.font='11px Spectral';x.fillText(`${c.nm}: ε≈${fmt(c.e,1)}, r*≈${fmt(rm,1)} Å`,X(rm)+8,Y(-c.e)+4);}});
+ x.fillStyle='#8a6f4d';x.font='italic 11px Spectral';
+ x.fillText('← tolakan kuat (awan elektron tumpang tindih)',x0+6,y0+14);
+ x.fillText('interaksi memudar → 0',x1-140,Y(0)-8);
+ if(hoverR&&hoverR>rMin&&hoverR<rMax){x.strokeStyle='rgba(246,226,160,.6)';x.setLineDash([3,3]);x.beginPath();x.moveTo(X(hoverR),y0);x.lineTo(X(hoverR),y1);x.stroke();x.setLineDash([]);
+  let txt=`r = ${fmt(hoverR,2)} Å · `;curves.forEach(c=>{if(c.on)txt+=`${c.nm}: U=${fmt(clamp(lj(hoverR,c.e,c.s),-99,99),2)}  `;});
+  $('#gInfo').textContent=txt;}}
+/* ============================================================ MATERI DIAGRAMS (SVG) */
+function buildMateriDiagrams(){
+$('#diaA').innerHTML=`<svg viewBox="0 0 460 170">
+<circle cx="120" cy="90" r="26" fill="#e83b2f"/><circle cx="85" cy="52" r="14" fill="#f5f5f5"/><circle cx="155" cy="52" r="14" fill="#f5f5f5"/>
+<line x1="120" y1="90" x2="85" y2="52" stroke="#d8cfa8" stroke-width="5"/><line x1="120" y1="90" x2="155" y2="52" stroke="#d8cfa8" stroke-width="5"/>
+<circle cx="330" cy="90" r="26" fill="#e83b2f"/><circle cx="295" cy="52" r="14" fill="#f5f5f5"/><circle cx="365" cy="52" r="14" fill="#f5f5f5"/>
+<line x1="330" y1="90" x2="295" y2="52" stroke="#d8cfa8" stroke-width="5"/><line x1="330" y1="90" x2="365" y2="52" stroke="#d8cfa8" stroke-width="5"/>
+<line x1="160" y1="62" x2="290" y2="62" stroke="#e8c96a" stroke-width="3" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.4s" repeatCount="indefinite"/></line>
+<text x="225" y="45" fill="#e8c96a" font-size="13" text-anchor="middle">O···H (antarmolekul)</text>
+<text x="60" y="130" fill="#c8ae7d" font-size="12">O–H kovalen (intramolekul)</text>
+<text x="118" y="96" fill="#f6e2a0" font-size="13" text-anchor="middle">δ−</text><text x="330" y="96" fill="#f6e2a0" font-size="13" text-anchor="middle">δ−</text>
+</svg><figcaption>Ikatan O–H di dalam molekul (padat) vs gaya antarmolekul O···H (putus-putus) — berbeda jenis dan berbeda kekuatan.</figcaption>`;
+$('#diaB1').innerHTML=`<svg viewBox="0 0 460 150">
+<g><circle cx="110" cy="75" r="34" fill="#555"/><g><circle cx="98" cy="66" r="4" fill="#f6e2a0"/><circle cx="106" cy="88" r="4" fill="#f6e2a0"/><circle cx="122" cy="70" r="4" fill="#f6e2a0"/><circle cx="114" cy="60" r="4" fill="#f6e2a0"/>
+<animateTransform attributeName="transform" type="translate" values="-10 0;12 0;-10 0" dur="2.4s" repeatCount="indefinite"/></g>
+<text x="82" y="40" fill="#6fc3ff" font-size="14">δ+</text><text x="130" y="40" fill="#ff7a66" font-size="14">δ−</text>
+<text x="110" y="130" fill="#c8ae7d" font-size="12" text-anchor="middle">dipol sesaat</text></g>
+<line x1="152" y1="75" x2="300" y2="75" stroke="#e8c96a" stroke-width="3" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.2s" repeatCount="indefinite"/></line>
+<g><circle cx="345" cy="75" r="34" fill="#555"/><g><circle cx="335" cy="66" r="4" fill="#f6e2a0"/><circle cx="343" cy="88" r="4" fill="#f6e2a0"/><circle cx="357" cy="70" r="4" fill="#f6e2a0"/><circle cx="349" cy="60" r="4" fill="#f6e2a0"/>
+<animateTransform attributeName="transform" type="translate" values="-6 0;8 0;-6 0" dur="2.4s" begin="0.3s" repeatCount="indefinite"/></g>
+<text x="312" y="40" fill="#6fc3ff" font-size="14">δ+</text><text x="368" y="40" fill="#ff7a66" font-size="14">δ−</text>
+<text x="345" y="130" fill="#c8ae7d" font-size="12" text-anchor="middle">dipol terinduksi</text></g>
+</svg><figcaption>Ilustrasi konseptual: dipol sesaat menginduksi dipol pada tetangga → tarikan London (garis putus-putus).</figcaption>`;
+$('#diaB2').innerHTML=`<svg viewBox="0 0 460 190" class="chart">
+<line x1="30" y1="150" x2="440" y2="150" class="ax"/>
+${[['He',2,-268.9],['Ne',10,-246],['Ar',18,-185.8],['Kr',36,-153.2],['Xe',54,-108.1]].map((d,i)=>{const h=(d[2]+272)/272*120,x=55+i*82;
+return `<rect x="${x}" y="${150-h}" width="46" height="${h}" rx="4" fill="#a9793a"/><text x="${x+23}" y="166" class="ct">${d[0]}</text><text x="${x+23}" y="${144-h}" class="cv">${Math.round(d[2])}°</text><text x="${x+23}" y="180" class="ct" font-size="10">${d[1]} e⁻</text>`;}).join('')}
+</svg><figcaption>Gas mulia: makin banyak elektron → polarisabilitas naik → gaya London menguat → titik didih naik (sumber: CRC Handbook).</figcaption>`;
+$('#diaC1').innerHTML=`<svg viewBox="0 0 460 170">
+<circle cx="90" cy="70" r="20" fill="#2fd63f"/><circle cx="130" cy="70" r="12" fill="#f5f5f5"/><text x="84" y="50" fill="#ff7a66" font-size="13">δ−</text><text x="126" y="50" fill="#6fc3ff" font-size="13">δ+</text>
+<circle cx="190" cy="70" r="12" fill="#f5f5f5"/><circle cx="230" cy="70" r="20" fill="#2fd63f"/><text x="186" y="50" fill="#6fc3ff" font-size="13">δ+</text><text x="224" y="50" fill="#ff7a66" font-size="13">δ−</text>
+<line x1="143" y1="70" x2="178" y2="70" stroke="#e8c96a" stroke-width="3" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1s" repeatCount="indefinite"/></line>
+<text x="160" y="100" fill="#e8c96a" font-size="12" text-anchor="middle">MENARIK ✔</text>
+<circle cx="90" cy="140" r="20" fill="#2fd63f"/><circle cx="130" cy="140" r="12" fill="#f5f5f5"/>
+<circle cx="172" cy="140" r="12" fill="#f5f5f5"/><circle cx="212" cy="140" r="20" fill="#2fd63f"/>
+<text x="126" y="122" fill="#6fc3ff" font-size="13">δ+</text><text x="168" y="122" fill="#6fc3ff" font-size="13">δ+</text>
+<line x1="140" y1="140" x2="165" y2="140" stroke="#ff6b5e" stroke-width="3" stroke-dasharray="4 4"/>
+<text x="160" y="163" fill="#ff6b5e" font-size="12" text-anchor="middle">TOLAKAN ✘</text>
+<text x="345" y="80" fill="#c8ae7d" font-size="12" text-anchor="middle">Orientasi δ+···δ− = stabil</text><text x="345" y="100" fill="#c8ae7d" font-size="12" text-anchor="middle">muatan sejenis = tidak stabil</text>
+</svg><figcaption>Dua orientasi ekstrem interaksi dipol–dipol pada HCl.</figcaption>`;
+$('#diaD1').innerHTML=`<svg viewBox="0 0 460 190">
+${[[110,90,0],[240,60,1],[230,140,-1],[360,95,0]].map((w,i)=>`<g><circle cx="${w[0]}" cy="${w[1]}" r="22" fill="#e83b2f"/>
+<circle cx="${w[0]-22}" cy="${w[1]-20}" r="11" fill="#f5f5f5"/><circle cx="${w[0]+22}" cy="${w[1]-20}" r="11" fill="#f5f5f5"/>
+<line x1="${w[0]}" y1="${w[1]}" x2="${w[0]-22}" y2="${w[1]-20}" stroke="#d8cfa8" stroke-width="4"/><line x1="${w[0]}" y1="${w[1]}" x2="${w[0]+22}" y2="${w[1]-20}" stroke="#d8cfa8" stroke-width="4"/>
+<circle cx="${w[0]-12}" cy="${w[1]+20}" r="3.5" fill="#f6e2a0"/><circle cx="${w[0]+12}" cy="${w[1]+20}" r="3.5" fill="#f6e2a0"/></g>`).join('')}
+<line x1="132" y1="70" x2="218" y2="46" stroke="#f6e2a0" stroke-width="3" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.3s" repeatCount="indefinite"/></line>
+<line x1="262" y1="60" x2="338" y2="80" stroke="#f6e2a0" stroke-width="3" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.3s" repeatCount="indefinite"/></line>
+<line x1="240" y1="120" x2="240" y2="110" stroke="#f6e2a0" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="230" y="180" fill="#f6e2a0" font-size="12" text-anchor="middle">jaringan O–H···O : titik emas = pasangan elektron bebas akseptor</text>
+</svg><figcaption>Model edukatif jaringan ikatan hidrogen air (garis putus-putus = ikatan hidrogen, bukan ikatan kovalen).</figcaption>`;
+$('#diaF1').innerHTML=bpSVG();
+$('#diaF2').innerHTML=`<svg viewBox="0 0 460 190" class="chart">
+<line x1="40" y1="150" x2="430" y2="150" class="ax"/><line x1="40" y1="150" x2="40" y2="20" class="ax"/>
+${[['H₂O',100],['H₂S',-60.3],['H₂Se',-41.3],['H₂Te',-2.2]].map((d,i)=>{const x=80+i*95,y=150-(d[1]+100)/210*120;return `<circle cx="${x}" cy="${y}" r="6" fill="${i?'#a9793a':'#f6e2a0'}"/><text x="${x}" y="${y-12}" class="cv">${d[1]}°</text><text x="${x}" y="168" class="ct">${d[0]}</text>`;}).join('')}
+<polyline points="80,${150-(100+100)/210*120} 175,${150-(-60.3+100)/210*120} 270,${150-(-41.3+100)/210*120} 365,${150-(-2.2+100)/210*120}" fill="none" stroke="#a9793a" stroke-dasharray="5 4"/>
+<text x="235" y="185" fill="#c8ae7d" font-size="11" text-anchor="middle">Garis putus-putus = tren normal (Mr naik); H₂O melonjak jauh di atas tren.</text>
+</svg><figcaption>Tren titik didih hidrida golongan 16 — anomali air akibat ikatan hidrogen.</figcaption>`;
+$('#phChart').innerHTML=bpSVG();
+// home force cards
+$('#fcLondon').innerHTML=`<h4>🌫 GAYA LONDON</h4><svg viewBox="0 0 220 110"><circle cx="70" cy="55" r="26" fill="#555"/><g><circle cx="62" cy="48" r="3.5" fill="#f6e2a0"/><circle cx="76" cy="62" r="3.5" fill="#f6e2a0"/><circle cx="80" cy="46" r="3.5" fill="#f6e2a0"/><animateTransform attributeName="transform" type="translate" values="-8 0;10 0;-8 0" dur="2s" repeatCount="indefinite"/></g><circle cx="150" cy="55" r="26" fill="#555"/><g><circle cx="142" cy="48" r="3.5" fill="#f6e2a0"/><circle cx="156" cy="62" r="3.5" fill="#f6e2a0"/><animateTransform attributeName="transform" type="translate" values="-5 0;7 0;-5 0" dur="2s" begin=".3s" repeatCount="indefinite"/></g><line x1="100" y1="55" x2="122" y2="55" stroke="#e8c96a" stroke-width="2.5" stroke-dasharray="5 4"/></svg><p>Dipol sesaat → dipol terinduksi. Bekerja pada <b>semua</b> atom & molekul; bergantung jumlah elektron, polarisabilitas, dan bentuk. Contoh: CH₄, N₂, I₂.</p>`;
+$('#fcDipole').innerHTML=`<h4>🧲 GAYA DIPOL–DIPOLE</h4><svg viewBox="0 0 220 110"><circle cx="55" cy="55" r="16" fill="#2fd63f"/><circle cx="85" cy="55" r="9" fill="#f5f5f5"/><circle cx="135" cy="55" r="9" fill="#f5f5f5"/><circle cx="165" cy="55" r="16" fill="#2fd63f"/><text x="50" y="32" fill="#ff7a66" font-size="12">δ−</text><text x="80" y="32" fill="#6fc3ff" font-size="12">δ+</text><text x="130" y="32" fill="#6fc3ff" font-size="12">δ+</text><text x="160" y="32" fill="#ff7a66" font-size="12">δ−</text><line x1="95" y1="55" x2="125" y2="55" stroke="#e8c96a" stroke-width="2.5" stroke-dasharray="5 4"/></svg><p>Molekul polar berorientasi δ+ berhadapan δ−. Kekuatan bergantung momen dipol, orientasi, dan jarak. Contoh: HCl, SO₂, CH₃Cl.</p>`;
+$('#fcHbond').innerHTML=`<h4>💧 IKATAN HIDROGEN</h4><svg viewBox="0 0 220 110"><circle cx="65" cy="65" r="18" fill="#e83b2f"/><circle cx="92" cy="42" r="9" fill="#f5f5f5"/><circle cx="150" cy="45" r="18" fill="#e83b2f"/><circle cx="128" cy="62" r="9" fill="#f5f5f5"/><line x1="65" y1="65" x2="92" y2="42" stroke="#d8cfa8" stroke-width="3"/><line x1="150" y1="45" x2="128" y2="62" stroke="#d8cfa8" stroke-width="3"/><line x1="98" y1="46" x2="132" y2="48" stroke="#f6e2a0" stroke-width="2.5" stroke-dasharray="5 4"/><text x="105" y="85" fill="#f6e2a0" font-size="11" text-anchor="middle">O–H···O</text></svg><p>H–(N/O/F) berinteraksi dengan pasangan elektron bebas N/O/F tetangga. Terarah, membentuk jaringan. Contoh: H₂O, NH₃, HF.</p>`;}
+function bpSVG(){const data=[['CH₄',-161.5],['HCl',-85.1],['H₂S',-60.3],['NH₃',-33.3],['HF',19.5],['H₂O',100]];
+ const W=460,H=210,lo=-200,hi=120,Y=v=>H-24-((v-lo)/(hi-lo))*(H-52);let s=`<svg viewBox="0 0 ${W} ${H}" class="chart"><line x1="20" y1="${Y(0)}" x2="${W-10}" y2="${Y(0)}" class="gz"/>`;
+ data.forEach((d,i)=>{const x=34+i*70,y0=Y(0),y1=Y(d[1]),top=Math.min(y0,y1),hh=Math.max(2,Math.abs(y1-y0)),hot=d[0]==='H₂O';
+  s+=`<rect x="${x}" y="${top}" width="44" height="${hh}" rx="4" fill="${hot?'#f6e2a0':'#a9793a'}" opacity="${hot?1:.85}"/><text x="${x+22}" y="${H-6}" class="ct">${d[0]}</text><text x="${x+22}" y="${d[1]>=0?y1-5:y1+13}" class="cv">${fmt(d[1],1)}°</text>`;});
+ return s+'</svg>';}
+/* ============================================================ QUIZ ENGINE */
+const QPOOL=[
+{q:'Gaya antarmolekul yang bekerja pada SEMUA atom dan molekul — termasuk molekul polar — adalah…',o:['Ikatan hidrogen','Gaya dipol–dipol','Gaya London','Ikatan kovalen'],a:2,e:'Gaya London muncul dari fluktuasi awan elektron sehingga selalu ada. Pada molekul polar ia bekerja bersama dipol–dipol/ikatan hidrogen.'},
+{q:'Dipol sesaat terbentuk karena…',o:['Perpindahan proton antar atom','Distribusi elektron tidak simetris pada suatu saat sesaat','Perbedaan jumlah neutron','Ikatan kovalen yang putus'],a:1,e:'Elektron terus bergerak; pada satu saat rapatan elektron dapat condong ke satu sisi → dipol sesaat.'},
+{q:'Dipol sesaat pada suatu molekul dapat menimbulkan … pada molekul tetangganya.',o:['Dipol terinduksi','Ikatan kovalen baru','Ion positif permanen','Pasangan elektron bebas'],a:0,e:'Dipol sesaat menginduksi pergeseran awan elektron tetangga → dipol terinduksi → tarikan London.'},
+{q:'Molekul berikut yang antarmolekulnya membentuk IKATAN HIDROGEN adalah…',o:['CH₄','HCl','NH₃','H₂S'],a:2,e:'NH₃ memiliki H terikat N (donor) dan PEB pada N (akseptor). H pada C–H dan H–Cl/H–S tidak memenuhi syarat donor kuat.'},
+{q:'Syarat atom DONOR pada ikatan hidrogen adalah…',o:['Atom apa pun yang bermuatan δ−','H yang terikat kovalen pada N, O, atau F','Atom logam alkali','Atom C pada rantai alkana'],a:1,e:'Hanya N, O, F yang cukup elektronegatif membuat H sangat δ+ sehingga dapat menjadi donor.'},
+{q:'Peran pasangan elektron bebas (PEB) dalam ikatan hidrogen adalah…',o:['Sebagai donor hidrogen','Memperlemah interaksi','Sebagai akseptor bagi H dari molekul donor','Membentuk ikatan kovalen baru'],a:2,e:'Ikatan hidrogen = D–H···A; A (akseptor) menyumbangkan PEB kepada H yang sangat δ+.'},
+{q:'Satu molekul air dapat membentuk maksimal berapa ikatan hidrogen dengan tetangganya?',o:['1','2','3','4'],a:3,e:'Air punya 2 H donor + 2 PEB akseptor → maksimal 4 ikatan hidrogen (2 donor, 2 akseptor).'},
+{q:'Titik didih H₂O (100 °C) jauh lebih tinggi daripada H₂S (−60,3 °C) meskipun Mr air lebih kecil. Penyebabnya…',o:['Air lebih kental','Air membentuk jaringan ikatan hidrogen','H₂S bersifat radioaktif','Air mengandung ion H⁺ bebas'],a:1,e:'Jaringan O–H···O yang kuat menuntut energi besar untuk dipisahkan; H₂S tidak membentuk ikatan hidrogen berarti.'},
+{q:'Urutan titik didih F₂ < Cl₂ < Br₂ < I₂ paling tepat dijelaskan oleh…',o:['Awan elektron makin besar → polarisabilitas & gaya London menguat','Semakin kuat ikatan kovalen','Momen dipol makin besar','Ikatan hidrogen makin banyak'],a:0,e:'Semua halogen nonpolar; yang berubah adalah jumlah elektron & polarisabilitas → gaya London meningkat.'},
+{q:'Pada HCl cair, gaya antarmolekul yang PALING menentukan sifatnya adalah…',o:['Ikatan hidrogen','Gaya dipol–dipol (plus gaya London)','Ikatan ion','Ikatan logam'],a:1,e:'HCl polar (μ = 1,08 D) → dipol–dipol dominan; London tetap ada; H–Cl bukan donor ikatan hidrogen dalam kimia SMA.'},
+{q:'CO₂ merupakan molekul nonpolar karena…',o:['Tidak memiliki elektron','Bentuknya linear simetris sehingga dua momen dipol C=O saling meniadakan','Ikatan C=O tidak polar','Mr-nya kecil'],a:1,e:'Setiap ikatan C=O polar, tetapi geometri linear O=C=O membuat resultan momen dipol nol.'},
+{q:'Molekul berikut yang POLAR adalah…',o:['CH₄','CO₂','CH₃Cl','N₂'],a:2,e:'CH₃Cl tetrahedral tak simetris (satu Cl berbeda) → resultan dipol ≠ 0 (μ = 1,87 D).'},
+{q:'Pernyataan yang BENAR tentang ikatan kovalen vs gaya antarmolekul:',o:['Keduanya sama kuat','Ikatan kovalen terjadi antarmolekul','Gaya antarmolekul jauh lebih lemah dan bekerja antar molekul','Gaya antarmolekul melibatkan pemakaian bersama elektron'],a:2,e:'Kovalen = dalam molekul, kuat (berbagi elektron). Gaya antarmolekul = antar molekul, jauh lebih lemah.'},
+{q:'Saat cairan mendidih pada tekanan tetap, suhu berhenti naik (plateau) karena energi kalor dipakai untuk…',o:['Memutus ikatan kovalen','Mengatasi gaya antarmolekul agar molekul lepas ke fase gas','Menaikkan massa molekul','Mengionisasi molekul'],a:1,e:'Kalor laten penguapan digunakan melawan gaya antarmolekul, bukan menaikkan energi kinetik → suhu konstan.'},
+{q:'Zat dengan gaya antarmolekul KUAT cenderung memiliki…',o:['Tekanan uap tinggi dan mudah menguap','Tekanan uap rendah dan titik didih tinggi','Viskositas sangat rendah','Titik didih rendah'],a:1,e:'Molekul sukar lepas → tekanan uap rendah; butuh suhu tinggi untuk mendidih.'},
+{q:'n-Pentena (36,1 °C) mendidih lebih tinggi daripada neopentana (9,5 °C) yang ber-rumus sama karena…',o:['Neopentana lebih polar','Bentuk memanjang n-pentena memberi bidang kontak lebih luas → gaya London lebih kuat','n-Pentena berikatan hidrogen','Neopentana punya elektron lebih sedikit'],a:1,e:'Dengan jumlah elektron sama, bentuk menentukan: rantai lurus = kontak lebih luas.'},
+{q:'Pernyataan yang paling TEPAT tentang perbandingan kekuatan gaya antarmolekul:',o:['Ikatan hidrogen selalu terkuat untuk semua pasangan molekul','Gaya London hanya ada pada molekul nonpolar','Tidak ada urutan universal; ukuran, polarisabilitas, bentuk, dan lingkungan ikut menentukan','Dipol–dipol selalu lebih lemah daripada gaya London'],a:2,e:'Perbandingan harus mempertimbangkan banyak faktor; molekul nonpolar besar (mis. I₂) dapat melampaui molekul polar kecil.'},
+{q:'Mengapa titik leleh tidak selalu mengikuti urutan kekuatan gaya antarmolekul?',o:['Karena titik leleh juga bergantung pada struktur dan pengemasan kristal padatan','Karena gaya antarmolekul hilang pada fase padat','Karena massa berubah saat meleleh','Karena kalorimeter tidak akurat'],a:0,e:'Efisiensi pengemasan kisi kristal sangat memengaruhi titik leleh, selain kekuatan interaksi.'},
+{q:'Grafik energi potensial dua molekul menunjukkan lembah minimum. Dasar lembah menyatakan…',o:['Molekul saling bertumbukan','Jarak optimum tempat interaksi paling stabil','Ikatan kovalen terbentuk','Molekul terionisasi'],a:1,e:'Energi minimum = konfigurasi paling stabil; lebih dekat → tolakan, lebih jauh → interaksi memudar.'},
+()=>{const picks=[['Cl₂',34,'Cl memiliki 17 elektron'],['O₂',16,'O memiliki 8 elektron'],['N₂',14,'N memiliki 7 elektron'],['CO₂',22,'C = 6 dan O = 8 elektron'],['H₂S',18,'H = 1 dan S = 16 elektron']];const p=picks[(Math.random()*picks.length)|0];
+ return{q:`Diketahui ${p[2]}. Jumlah elektron pada molekul ${p[0]} adalah…`,o:[String(p[1]-4),String(p[1]),String(p[1]+4),String(p[1]+8)].filter((v,i,a)=>a.indexOf(v)===i),a:1,e:`${p[0]} memiliki ${p[1]} elektron. Semakin banyak elektron → awan elektron mudah terdistorsi → polarisabilitas tinggi → gaya London lebih kuat.`};},
+()=>{const pairs=[['H₂O','H₂S',100,-60.3,'H₂O membentuk jaringan ikatan hidrogen; H₂S tidak.'],['HF','HCl',19.5,-85.1,'HF membentuk ikatan hidrogen (H–F sangat polar); HCl hanya dipol–dipol.'],['NH₃','CH₄',-33.3,-161.5,'NH₃ polar dan berikatan hidrogen; CH₄ nonpolar hanya gaya London.'],['CH₄','Ne',-161.5,-246,'CH₄ memiliki lebih banyak elektron (10 vs 10? Ne=10) — bentuk CH₄ memberi kontak lebih luas, titik didihnya lebih tinggi.']];
+ const p=pairs[(Math.random()*3)|0]; // avoid tricky Ne case
+ return{q:`Manakah yang memiliki TITIK DIDIH LEBIH TINGGI: ${p[0]} atau ${p[1]}?`,o:[p[0],p[1],'Keduanya sama','Tidak dapat dibandingkan'],a:0,e:`${p[0]} (${fmt(p[2],1)} °C) > ${p[1]} (${fmt(p[3],1)} °C). ${p[4]}`};},
+()=>{const svg=SVGdipole();return{q:'Perhatikan diagram dua molekul berikut. Interaksi yang ditunjukkan garis putus-putus adalah…',svg,o:['Gaya London','Gaya dipol–dipol','Ikatan hidrogen','Ikatan ion'],a:1,e:'Dua molekul polar (δ+ berhadapan δ−) dengan orientasi head-to-tail → interaksi dipol–dipol.'};},
+()=>{const svg=SVGlondon();return{q:'Diagram berikut menggambarkan peristiwa…',svg,o:['Dipol sesaat menginduksi dipol pada tetangga (gaya London)','Ikatan hidrogen O–H···O','Tolakan ion sejenis','Pembentukan ikatan kovalen'],a:0,e:'Awan elektron bergeser sesaat → dipol sesaat δ+/δ− → menginduksi tetangga → tarikan London.'};},
+()=>{const svg=SVGhbond();return{q:'Garis putus-putus emas pada diagram dua molekul air di bawah menyatakan…',svg,o:['Ikatan kovalen O–H','Ikatan hidrogen O–H···O','Gaya London saja','Ikatan ion'],a:1,e:'H donor (terikat O) berinteraksi dengan PEB oksigen tetangga → ikatan hidrogen. Garis padat adalah ikatan kovalen.'};}
+];
+function SVGdipole(){return `<svg width="260" height="90" viewBox="0 0 260 90"><circle cx="70" cy="45" r="18" fill="#2fd63f"/><circle cx="102" cy="45" r="11" fill="#f5f5f5"/><circle cx="158" cy="45" r="11" fill="#f5f5f5"/><circle cx="190" cy="45" r="18" fill="#2fd63f"/><text x="62" y="20" fill="#ff7a66" font-size="13">δ−</text><text x="96" y="20" fill="#6fc3ff" font-size="13">δ+</text><text x="152" y="20" fill="#6fc3ff" font-size="13">δ+</text><text x="184" y="20" fill="#ff7a66" font-size="13">δ−</text><line x1="115" y1="45" x2="145" y2="45" stroke="#e8c96a" stroke-width="3" stroke-dasharray="6 4"/></svg>`;}
+function SVGlondon(){return `<svg width="260" height="90" viewBox="0 0 260 90"><circle cx="75" cy="45" r="26" fill="#555"/><circle cx="66" cy="40" r="3.5" fill="#f6e2a0"/><circle cx="84" cy="52" r="3.5" fill="#f6e2a0"/><circle cx="88" cy="38" r="3.5" fill="#f6e2a0"/><circle cx="185" cy="45" r="26" fill="#555"/><circle cx="172" cy="40" r="3.5" fill="#f6e2a0"/><circle cx="188" cy="52" r="3.5" fill="#f6e2a0"/><text x="48" y="16" fill="#6fc3ff" font-size="12">δ+</text><text x="96" y="16" fill="#ff7a66" font-size="12">δ−</text><line x1="104" y1="45" x2="156" y2="45" stroke="#e8c96a" stroke-width="3" stroke-dasharray="6 4"/></svg>`;}
+function SVGhbond(){return `<svg width="260" height="100" viewBox="0 0 260 100"><circle cx="70" cy="60" r="18" fill="#e83b2f"/><circle cx="96" cy="36" r="9" fill="#f5f5f5"/><circle cx="175" cy="40" r="18" fill="#e83b2f"/><circle cx="150" cy="58" r="9" fill="#f5f5f5"/><line x1="70" y1="60" x2="96" y2="36" stroke="#d8cfa8" stroke-width="4"/><line x1="175" y1="40" x2="150" y2="58" stroke="#d8cfa8" stroke-width="4"/><line x1="102" y1="40" x2="144" y2="52" stroke="#f6e2a0" stroke-width="3" stroke-dasharray="6 4"/></svg>`;}
+const QZ={list:[],i:0,score:0,ok:0,no:0};
+function quizHome(){$('#quizArea').innerHTML=`<div class="panel" style="text-align:center;padding:34px">
+<h3 style="justify-content:center">🧠 SIAP MENGUJI PEMAHAMANMU?</h3>
+<p style="color:var(--tx2);max-width:520px;margin:10px auto 18px">10 soal acak: pilihan ganda, perhitungan elektron, analisis diagram, dan analisis data titik didih. Setiap jawaban benar bernilai 10 poin, lengkap dengan pembahasan.</p>
+<button class="btn" id="qStart">▶ MULAI KUIS</button></div>`;
+ $('#qStart').onclick=()=>{sClick();QZ.list=shuf(QPOOL).slice(0,10).map(q=>typeof q==='function'?q():q);QZ.i=0;QZ.score=0;QZ.ok=0;QZ.no=0;qShow();};}
+function qShow(){const q=QZ.list[QZ.i];const prog=(QZ.i)/10*100;
+ $('#quizArea').innerHTML=`<div class="qtop"><span>Soal <b style="color:var(--gold2)">${QZ.i+1}/10</b></span>
+ <div class="bar"><i style="width:${prog}%"></i></div>
+ <span>Skor: <b id="qScore" style="color:var(--gold2)">${QZ.score}</b></span>
+ <span style="color:var(--ok)">✔ ${QZ.ok}</span><span style="color:var(--bad)">✘ ${QZ.no}</span></div>
+ <div class="panel qcard"><div class="qtxt">${q.q}</div>${q.svg?`<div class="qsvg">${q.svg}</div>`:''}
+ <div class="opts">${shuf(q.o.map((o,i)=>({o,i}))).map(x=>`<button class="opt" data-i="${x.i}">${String.fromCharCode(65+q.o.indexOf(x.o))}. ${x.o}</button>`).join('')}</div>
+ <div class="expl" id="qExpl"></div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="qNext" style="display:none">Soal Berikutnya →</button></div></div>`;
+ $$('#quizArea .opt').forEach(b=>b.onclick=()=>{
+  const pick=+b.dataset.i;$$('#quizArea .opt').forEach(o=>{o.disabled=true;if(+o.dataset.i===q.a)o.classList.add('right');});
+  if(pick===q.a){QZ.score+=10;QZ.ok++;sOk();}else{b.classList.add('wrong');QZ.no++;sBad();}
+  $('#qScore').textContent=QZ.score;
+  const ex=$('#qExpl');ex.innerHTML=`<b style="color:var(--gold2)">${pick===q.a?'✔ Benar!':'✘ Salah.'}</b> ${q.e}`;ex.classList.add('show');
+  $('#qNext').style.display='inline-block';});
+ $('#qNext').onclick=()=>{sClick();QZ.i++;QZ.i>=10?qResult():qShow();};}
+function qResult(){const s=QZ.score;const msg=s>=90?'LUAR BIASA! Kamu menguasai gaya antarmolekul.':s>=70?'Hebat! Pemahamanmu sudah solid — ulangi materi yang masih salah.':s>=50?'Cukup baik. Tinjau kembali modul Materi dan Simulasi.':'Jangan menyerah — jelajahi Simulasi lalu coba lagi!';
+ $('#quizArea').innerHTML=`<div class="panel" style="text-align:center;padding:36px">
+ <h3 style="justify-content:center">HASIL KUIS</h3><div class="resScore">${s}</div>
+ <p style="color:var(--tx2);margin:6px 0">✔ Benar: ${QZ.ok} · ✘ Salah: ${QZ.no}</p>
+ <p style="color:var(--gold2);font-style:italic;margin:10px 0 18px">${msg}</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="qRetry">🔄 ULANGI KUIS</button>
+ <button class="btn ghost" id="qHome">🏠 Beranda</button></div></div>`;
+ $('#qRetry').onclick=()=>{sClick();quizHome();};$('#qHome').onclick=()=>showSec('home');}
+/* ---------- CHALLENGES ---------- */
+const CH={score:{}};
+function chHome(){$('#chArea').innerHTML=`<div class="note">Selesaikan 6 misi laboratorium. Setiap misi bernilai maksimal <b>10 poin</b> (total 60). Target, instruksi, dan umpan balik disediakan tiap misi.</div>
+<div class="chgrid">${[
+ ['1','🔍 Identifikasi Gaya','Amati diagram molekul, tentukan jenis gaya antarmolekulnya.'],
+ ['2','🧲 Atur Orientasi Dipol','Putar molekul polar hingga orientasi paling menguntungkan.'],
+ ['3','💧 Pasangan Ikatan Hidrogen','Pilih dua molekul yang dapat saling berikatan hidrogen.'],
+ ['4','🌡 Bandingkan Titik Didih','Tentukan zat bertitik didih lebih tinggi beserta alasannya.'],
+ ['5','📏 Pengaruh Ukuran','Jelajahi deret halogen dan simpulkan pengaruh ukuran awan elektron.'],
+ ['6','❄ Kontrol Temperatur','Atur temperatur agar air berada pada wujud yang diminta.']]
+ .map(c=>`<div class="panel chcard" data-ch="${c[0]}"><div class="n">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><p style="color:var(--gold2);margin-top:6px">${CH.score[c[0]]!=null?`Skor: ${CH.score[c[0]]}/10`:'Belum dikerjakan'}</p></div>`).join('')}</div>`;
+ $$('#chArea .chcard').forEach(c=>c.onclick=()=>{sClick();CH_BUILD[c.dataset.ch]();});}
+function chFrame(n,title,instr,inner,checkLabel,checkFn){$('#chArea').innerHTML=`<div class="qwrap"><div class="panel qcard">
+<h3>🏆 MISI ${n} — ${title}</h3><div class="note"><b>Instruksi:</b> ${instr}</div>${inner}
+<div class="expl" id="chFb"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="chCheck">${checkLabel}</button><button class="btn ghost" id="chBack">← Kembali</button></div></div></div>`;
+ $('#chBack').onclick=()=>{sClick();chHome();};$('#chCheck').onclick=checkFn;}
+function chDone(n,score,msg){CH.score[n]=score;const fb=$('#chFb');fb.innerHTML=`<b style="color:${score>=6?'var(--ok)':'var(--bad)'}">Skor: ${score}/10.</b> ${msg}`;fb.classList.add('show');score>=6?sOk():sBad();}
+const CH_BUILD={
+1(){let round=0,pts=0;const rounds=[{svg:SVGlondon(),a:0},{svg:SVGdipole(),a:1},{svg:SVGhbond(),a:2}];
+ const labels=['Gaya London','Gaya dipol–dipol','Ikatan hidrogen'];
+ function show(){if(round>=3){chDone(1,Math.round(pts/3*10),pts===3?'Identifikasi sempurna!':'Perhatikan ciri visual: awan berfluktuasi = London; δ+···δ− = dipol–dipol; D–H···A putus-putus = ikatan hidrogen.');return;}
+  $('#chRound').innerHTML=`<div class="qsvg">${rounds[round].svg}</div><div class="opts">${labels.map((l,i)=>`<button class="opt" data-i="${i}">${l}</button>`).join('')}</div>`;
+  $$('#chRound .opt').forEach(b=>b.onclick=()=>{if(+b.dataset.i===rounds[round].a){pts++;b.classList.add('right');sOk();}else{b.classList.add('wrong');sBad();}round++;setTimeout(show,650);});}
+ chFrame(1,'Identifikasi Gaya','Klik jenis gaya yang paling tepat untuk setiap diagram (3 ronde).',`<div id="chRound"></div>`,'SELESAI',()=>toast('Jawab dulu semua ronde 🙂'));show();},
+2(){let ang=0;
+ chFrame(2,'Atur Orientasi Dipol','Dua molekul HCl. Putar molekul kanan (slider) sehingga sisi δ− (Cl) berhadapan dengan δ+ (H) molekul kiri. Target: skor orientasi ≥ 0,85.',
+ `<canvas id="ch2cv" width="560" height="190" style="width:100%;background:#170d05;border-radius:8px;border:1px solid rgba(212,175,55,.3)"></canvas>
+ <label class="sl">Rotasi molekul B <b id="ch2v">0°</b><input type="range" id="ch2s" min="0" max="360" value="0"></label>
+ <div class="ebarWrap"><span style="font-size:11px;color:var(--tx2)">skor orientasi:</span><div class="bar" style="flex:1"><i id="ch2bar" style="width:0%"></i></div><b id="ch2sc" style="color:var(--gold2);font-size:12px">0,00</b></div>`,
+ '✓ PERIKSA ORIENTASI',()=>{const sc=(1+Math.cos(ang*Math.PI/180))/2;chDone(2,sc>=.85?10:sc>=.5?5:2,sc>=.85?'Sempurna! δ− B berhadapan δ+ A → tarikan dipol–dipol maksimum (head-to-tail).':'Orientasi belum cukup sejajar — putar hingga Cl (hijau) molekul kanan menghadap H molekul kiri.');});
+ const cv=$('#ch2cv'),x=cv.getContext('2d');
+ function dr(){ang=+$('#ch2s').value;$('#ch2v').textContent=ang+'°';const sc=(1+Math.cos(ang*Math.PI/180))/2;$('#ch2bar').style.width=(sc*100)+'%';$('#ch2sc').textContent=fmt(sc,2);
+  x.clearRect(0,0,cv.width,cv.height);
+  // A fixed: Cl left, H right (dipole +x)
+  x.fillStyle='#2fd63f';x.beginPath();x.arc(140,95,22,0,7);x.fill();x.fillStyle='#f5f5f5';x.beginPath();x.arc(180,95,13,0,7);x.fill();
+  x.fillStyle='#ff7a66';x.font='13px Spectral';x.fillText('δ−',130,60);x.fillStyle='#6fc3ff';x.fillText('δ+',172,60);
+  // B rotated
+  x.save();x.translate(400,95);x.rotate(ang*Math.PI/180);
+  x.fillStyle='#2fd63f';x.beginPath();x.arc(-25,0,22,0,7);x.fill();x.fillStyle='#f5f5f5';x.beginPath();x.arc(15,0,13,0,7);x.fill();
+  x.restore();
+  const dx=Math.cos(ang*Math.PI/180);
+  x.strokeStyle=sc>.7?'#e8c96a':'#ff6b5e';x.setLineDash([6,4]);x.lineWidth=2.5;x.beginPath();x.moveTo(200,95);x.lineTo(355,95);x.stroke();x.setLineDash([]);x.lineWidth=1;}
+ $('#ch2s').oninput=dr;dr();},
+3(){let sel=[];
+ chFrame(3,'Pasangan Ikatan Hidrogen','Pilih TEPAT DUA molekul yang bila dicampur dapat membentuk ikatan hidrogen (ada donor H–N/O/F dan akseptor PEB).',
+ `<div class="opts" id="ch3grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${['H2O','NH3','HF','CH3OH','CH4','HCl','CO2','H2S'].map(k=>`<button class="opt" data-k="${k}" style="text-align:center">${k==='CH3OH'?'CH₃OH':k.replace(/(\d+)/g,'$₁').replace('H2O','H₂O').replace('NH3','NH₃').replace('CO2','CO₂').replace('H2S','H₂S')}<br><small style="color:var(--tx2)">${MOLS[k].nm}</small></button>`).join('')}</div>`,
+ '✓ PERIKSA PASANGAN',()=>{if(sel.length!==2){toast('Pilih tepat dua molekul.');return;}
+  const[a,b]=sel;const ok=!!((MOLS[a].donor.length&&MOLS[b].acc.length)||(MOLS[b].donor.length&&MOLS[a].acc.length));
+  let why=ok?'Pasangan valid: tersedia donor H–(N/O/F) dan akseptor ber-PEB → D–H···A terbentuk.'
+  :'Tidak valid: ikatan hidrogen menuntut satu sisi donor H–(N/O/F) dan sisi lain akseptor N/O/F ber-PEB. CH₄/HCl/CO₂/H₂S tidak memenuhi kombinasi ini.';
+  chDone(3,ok?10:0,why);});
+ $$('#ch3grid .opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(sel.includes(k)){sel=sel.filter(s=>s!==k);b.classList.remove('right');}else if(sel.length<2){sel.push(k);b.classList.add('right');sClick();}
+  else{toast('Maksimal dua pilihan — klik salah satu untuk melepas.');}});},
+4(){const rounds=[['H2O','H2S'],['HF','HCl'],['NH3','CH4']];let r=0,pts=0;
+ function show(){if(r>=3){chDone(4,Math.round(pts/3*10),pts===3?'Analisis sempurna!':'Ingat: ikatan hidrogen (H₂O, HF, NH₃) mendongkrak titik didih jauh di atas molekul seukuran yang hanya ber-London/dipol–dipol.');return;}
+  const[a,b]=rounds[r];$('#chRound').innerHTML=`<p style="text-align:center;font-size:15px">Ronde ${r+1}/3 — mana bertitik didih <b>lebih tinggi</b>?</p>
+  <div class="opts" style="grid-template-columns:1fr 1fr"><button class="opt" data-k="${a}" style="text-align:center;font-size:17px">${a==='H2O'?'H₂O':a==='HF'?'HF':a==='NH3'?'NH₃':a}</button>
+  <button class="opt" data-k="${b}" style="text-align:center;font-size:17px">${b==='H2S'?'H₂S':b}</button></div>`;
+  $$('#chRound .opt').forEach(bt=>bt.onclick=()=>{const hi=MOLS[a].bp>MOLS[b].bp?a:b;
+   if(bt.dataset.k===hi){pts++;bt.classList.add('right');sOk();}else{bt.classList.add('wrong');sBad();}
+   setTimeout(()=>{r++;show();},700);});}
+ chFrame(4,'Bandingkan Titik Didih','Klik zat yang titik didihnya lebih tinggi. Data (CRC): H₂O 100 °C · H₂S −60,3 °C · HF 19,5 °C · HCl −85,1 °C · NH₃ −33,3 °C · CH₄ −161,5 °C.',
+ `<div id="chRound"></div>`,'LIHAT HASIL',()=>toast('Selesaikan dulu 3 ronde 🙂'));show();},
+5(){const X=[['F₂',18,'−188,1 °C'],['Cl₂',34,'−34,0 °C'],['Br₂',70,'58,8 °C'],['I₂',106,'184,3 °C']];
+ chFrame(5,'Pengaruh Ukuran Awan Elektron','Geser slider untuk menjelajahi deret halogen (semua nonpolar). Amati hubungan jumlah elektron → titik didih, lalu jawab pertanyaan analisis.',
+ `<label class="sl">Halogen <b id="ch5v">F₂</b><input type="range" id="ch5s" min="0" max="3" step="1" value="0"></label>
+ <div class="anaRow"><span>Jumlah elektron</span><b id="ch5e">18</b></div>
+ <div class="anaRow"><span>Polarisabilitas awan elektron</span><b id="ch5p">sangat kecil</b></div>
+ <div class="anaRow"><span>Titik didih</span><b id="ch5b">−188,1 °C</b></div>
+ <div class="anaRow"><span>Wujud (25 °C, 1 atm)</span><b id="ch5w">gas</b></div>
+ <p style="margin-top:12px;font-size:14px">Mengapa titik didih meningkat dari F₂ ke I₂?</p>
+ <div class="opts" id="ch5o">${shuf([['Awan elektron makin besar → polarisabilitas naik → gaya London menguat',1],['Ikatan kovalen X–X makin kuat',0],['Molekul makin polar',0],['Terbentuk ikatan hidrogen',0]].map((o,i)=>({t:o[0],c:o[1]}))).map(o=>`<button class="opt" data-c="${o.c}">${o.t}</button>`).join('')}</div>`,
+ 'SELESAI MISI',()=>toast('Pilih jawaban analisis dulu 🙂'));
+ const words=['sangat kecil','kecil','sedang','besar'];const wujud=['gas','gas','cair','padat'];
+ $('#ch5s').oninput=()=>{const i=+$('#ch5s').value;$('#ch5v').textContent=X[i][0];$('#ch5e').textContent=X[i][1];$('#ch5p').textContent=words[i];$('#ch5b').textContent=X[i][2];$('#ch5w').textContent=wujud[i];};
+ let answered=false;$('#ch5o').addEventListener('click',e=>{if(answered||!e.target.classList.contains('opt'))return;answered=true;
+  const ok=+e.target.dataset.c===1;e.target.classList.add(ok?'right':'wrong');if(!ok)$$('#ch5o .opt').forEach(o=>{if(+o.dataset.c===1)o.classList.add('right');});
+  chDone(5,ok?10:2,ok?'Tepat! Deret F₂→I₂: elektron 18→106, awan makin mudah terdistorsi, gaya London menguat, titik didih melonjak.':'Yang benar: ukuran awan elektron & polarisabilitas — bukan kepolaran (semuanya nonpolar) apalagi ikatan hidrogen.');});},
+6(){let stage=0;
+ chFrame(6,'Kontrol Temperatur','Tahap 1: atur slider agar AIR berwujud CAIR. Tahap 2: atur agar berwujud GAS. (Titik leleh 0 °C, titik didih 100 °C.)',
+ `<label class="sl">Temperatur <b id="ch6v">25 °C</b><input type="range" id="ch6s" min="-50" max="150" step="1" value="25"></label>
+ <div class="row" style="justify-content:center;gap:14px"><span class="phaseBadge" id="ch6w">CAIR</span></div>
+ <div class="thermo" style="margin-top:12px"><div class="lvl" id="ch6lvl"></div></div>`,
+ 'CEK TAHAP INI',()=>{const T=+$('#ch6s').value;const ph=T<0?'PADAT':T<100?'CAIR':'GAS';
+  const want=stage===0?'CAIR':'GAS';
+  if(ph===want){stage++;sOk();if(stage===2){chDone(6,10,'Sempurna! Di bawah 0 °C interaksi menang (padat), 0–100 °C cair, di atas 100 °C energi kinetik mengatasi ikatan hidrogen → gas.');}
+   else{toast('✔ Tahap 1 benar! Lanjut: atur agar air menjadi GAS lalu cek lagi.');}}
+  else{sBad();toast(`✘ Masih berwujud ${ph} — target: ${want}.`);}});
+ $('#ch6s').oninput=()=>{const T=+$('#ch6s').value;$('#ch6v').textContent=T+' °C';
+  const ph=T<0?'PADAT':T<100?'CAIR':'GAS';$('#ch6w').textContent=ph;
+  $('#ch6lvl').style.height=clamp((1-(T+50)/200)*100,0,100)+'%';};}};
+/* ============================================================ HERO 3D */
+let heroV=null;
+function initHero(){heroV=make3D($('#hero3d'),42,[0,2,16]);if(!heroV)return;
+ const gAll=new THREE.Group();heroV.scene.add(gAll);
+ // water H-bond pair
+ const w1=buildMolecule('H2O',{charges:true}),w2=buildMolecule('H2O',{charges:true});addLP(w1);addLP(w2);
+ alignTo(w1,V3(.759,.588,0),V3(1,0,0));alignTo(w2,V3(0,-1,0),V3(-1,0,0));
+ w1.position.set(-4.6,-.5,0);w2.position.set(-1.4,-.5,0);
+ const hl=makeDash();setDash(hl,w1.userData.atoms[1].getWorldPosition(V3()),w2.userData.atoms[0].getWorldPosition(V3()));
+ // HCl pair
+ const h1=buildMolecule('HCl',{charges:true,dipole:true}),h2=buildMolecule('HCl',{charges:true,dipole:true});
+ h1.position.set(1.6,1.6,-1);h2.position.set(4.8,1.6,-1);
+ const dl=makeDash(0xe8c96a);setDash(dl,h1.userData.atoms[1].getWorldPosition(V3()),h2.userData.atoms[0].getWorldPosition(V3()));
+ // CH4 with cloud
+ const m1=buildMolecule('CH4'),m2=buildMolecule('CH4');addCloud(m1);addCloud(m2);
+ m1.position.set(1.2,-2.3,1);m2.position.set(4.3,-2.3,1);
+ const ll=makeDash(0xc8ae7d,.5);setDash(ll,m1.position,m2.position);
+ gAll.add(w1,w2,hl,h1,h2,dl,m1,m2,ll);heroV.heroG=gAll;heroV.t=0;
+ heroV.tickOrg=heroV.tick;heroV.render();}
+/* ============================================================ PARTICLES BG */
+let PC=null,parts=[],pOn=true;
+function initParticles(){PC=$('#bgc');const x=PC.getContext('2d');
+ function rs(){PC.width=innerWidth;PC.height=innerHeight;}rs();addEventListener('resize',rs);
+ parts=Array.from({length:70},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:rnd(.6,2.2),v:rnd(.08,.45),tw:Math.random()*7}));
+ (function pt(){requestAnimationFrame(pt);if(document.hidden||!pOn)return;x.clearRect(0,0,PC.width,PC.height);
+  const t=performance.now()/1000;
+  parts.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=PC.height+5;p.x=Math.random()*PC.width;}
+   const a=.25+.35*Math.sin(t*2+p.tw);x.fillStyle=`rgba(212,175,55,${Math.max(0,a)})`;
+   x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});})();}
+/* ============================================================ NAV & UI */
+function showSec(s){$$('.sec').forEach(e=>e.classList.remove('active'));$('#sec-'+s).classList.add('active');
+ $$('.nbtn').forEach(b=>b.classList.toggle('active',b.dataset.sec===s));
+ if(s==='sim'){if(!SIM.cur)setSim('ws');else{setSim(SIM.cur);}}else SIM.curActive=false;
+ window.scrollTo({top:0,behavior:'smooth'});sClick();}
+/* ============================================================ WIRING */
+function wire(){
+ // panels corners
+ $$('.panel').forEach(p=>p.insertAdjacentHTML('beforeend','<b class="cor tl"></b><b class="cor tr"></b><b class="cor bl"></b><b class="cor br"></b>'));
+ $$('.nbtn').forEach(b=>b.onclick=()=>showSec(b.dataset.sec));
+ $$('.icard').forEach(c=>c.onclick=()=>showSec(c.dataset.go));
+ $('#btnSnd').onclick=()=>{soundOn=!soundOn;$('#btnSnd').textContent=soundOn?'🔊':'🔇';if(soundOn)sClick();};
+ $('#btnFs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();};
+ // materi nav
+ $$('#matNav button').forEach(b=>b.onclick=()=>{$$('#matNav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  document.getElementById(b.dataset.m).scrollIntoView({behavior:'smooth',block:'start'});sClick();});
+ // sim tabs
+ $$('#simTabs .tab').forEach(t=>t.onclick=()=>setSim(t.dataset.sim));
+ /* --- library & workspace controls --- */
+ const selA=$('#selA'),selB=$('#selB');
+ LIBKEYS.forEach(k=>{selA.insertAdjacentHTML('beforeend',`<option value="${k}">${k==='CH3OH'?'CH₃OH':k} — ${MOLS[k].nm}</option>`);selB.insertAdjacentHTML('beforeend',`<option value="${k}">${k==='CH3OH'?'CH₃OH':k} — ${MOLS[k].nm}</option>`);});
+ selA.value='H2O';selB.value='H2O';
+ function renderLib(){const q=($('#libSearch').value||'').toLowerCase(),f=$('#libFilter').value;
+  $('#libList').innerHTML=LIBKEYS.filter(k=>{const m=MOLS[k];
+   if(f==='pol'&&!m.polar)return false;if(f==='npol'&&m.polar)return false;
+   return (k+m.nm).toLowerCase().includes(q);})
+  .map(k=>{const m=MOLS[k];return `<div class="mcard"><div class="row" style="justify-content:space-between"><span class="fml">${k==='CH3OH'?'CH₃OH':k}</span>
+   <span class="badge ${m.polar?'pol':'npol'}">${m.polar?'POLAR':'NONPOLAR'}</span></div>
+   <div class="nm">${m.nm} · ${m.shape}</div>
+   <div class="meta">Mr ${fmt(m.mass,2)} · μ ${m.polar?fmt(m.mu,2)+' D':'0'} · ${m.e} e⁻<br>${m.forces.map(f=>`<span class="chip">${f}</span>`).join('')}</div>
+   <div class="acts"><button class="btn sm" data-set="A" data-k="${k}">Isi Slot A</button><button class="btn sm ghost" data-set="B" data-k="${k}">Isi Slot B</button></div></div>`;}).join('')||'<p style="color:var(--tx2);font-size:12px">Tidak ditemukan.</p>';
+  $$('#libList [data-set]').forEach(b=>b.onclick=()=>{if(b.dataset.set==='A'){selA.value=b.dataset.k;wsA=b.dataset.k;}else{selB.value=b.dataset.k;wsB=b.dataset.k;}rebuildWs();sClick();toast(`${b.dataset.k} → Slot ${b.dataset.set}`);});}
+ renderLib();
+ $('#libSearch').oninput=renderLib;$('#libFilter').onchange=renderLib;
+ selA.onchange=()=>{wsA=selA.value;rebuildWs();sClick();};selB.onchange=()=>{wsB=selB.value;rebuildWs();sClick();};
+ $('#wsSwap').onclick=()=>{[wsA,wsB]=[wsB,wsA];selA.value=wsA;selB.value=wsB;rebuildWs();sClick();};
+ $('#wsRotA').onclick=()=>{wsGA&&wsGA.rotateY(Math.PI/6);analyze();sClick();};
+ $('#wsRotB').onclick=()=>{wsGB&&wsGB.rotateY(Math.PI/6);analyze();sClick();};
+ $('#wsDist').oninput=()=>{const d=parseFloat($('#wsDist').value);$('#wsDistV').textContent=fmt(d,1)+' Å';
+  if(wsGA){wsGA.position.x=-d*SC/2;wsGB.position.x=d*SC/2;}analyze();};
+ ['wsChg','wsDip','wsCloud','wsLbl'].forEach(id=>$('#'+id).onchange=()=>rebuildWs());
+ $('#wsLine').onchange=()=>rebuildWs();
+ $('#wsResetCam').onclick=()=>{wsView&&wsView.oc.reset(12);sClick();};
+ $('#wsFull').onclick=()=>{$('#sec-sim').requestFullscreen?.().catch(()=>{});};
+ $('#quality').onchange=e=>{const r=parseFloat(e.target.value);RENDS.forEach(rd=>rd.setPixelRatio(Math.min(devicePixelRatio,r)));toast('Kualitas visual diperbarui');};
+ /* london */
+ $('#ldType').onchange=e=>{LD.type=e.target.value;ldBuild();};
+ $('#ldN').oninput=e=>{LD.n=+e.target.value;$('#ldNV').textContent=LD.n;ldBuild();};
+ $('#ldD').oninput=e=>{LD.dist=+e.target.value;$('#ldDV').textContent=fmt(LD.dist,1)+' Å';ldBuild();};
+ $('#ldC').oninput=e=>{LD.cloud=+e.target.value;$('#ldCV').textContent=fmt(LD.cloud,2)+'×';ldBuild();};
+ $('#ldS').oninput=e=>{LD.spd=+e.target.value;$('#ldSV').textContent=fmt(LD.spd,1)+'×';};
+ $('#ldPlay').onclick=()=>{LD.play=!LD.play;$('#ldPlay').textContent=LD.play?'⏸ Pause':'▶ Play';$('#ldPlay').classList.toggle('on',LD.play);sClick();};
+ $('#ldReset').onclick=()=>{LD.t=0;LD.play=true;$('#ldPlay').textContent='⏸ Pause';$('#ldPlay').classList.add('on');ldBuild();sClick();};
+ /* dipole */
+ $('#dpType').onchange=e=>{DP.mol=e.target.value;dpBuild();};
+ $('#dpTh').oninput=e=>{DP.tTh=+$('#dpTh').value*Math.PI/180;DP.th=DP.tTh;DP.thermal=false;$('#dpThV').textContent=$('#dpTh').value+'°';};
+ $('#dpD').oninput=e=>{DP.tDist=DP.dist=+$('#dpD').value;$('#dpDV').textContent=fmt(DP.dist,1)+' Å';DP.scn=null;};
+ $('#dpTs').oninput=e=>{DP.tspd=+$('#dpTs').value;$('#dpTsV').textContent=fmt(DP.tspd,1)+'×';};
+ $$('#sim-dipole [data-dps]').forEach(b=>b.onclick=()=>{DP.scn=b.dataset.dps;DP.thermal=false;
+  if(DP.scn==='A'){DP.tTh=0;DP.tDist=4;sOk();toast('Skenario A: orientasi menarik (δ+ ↔ δ−)');}
+  if(DP.scn==='B'){DP.tTh=Math.PI;DP.tDist=4;sBad();toast('Skenario B: muatan sejenis berhadapan → tolakan');}
+  if(DP.scn==='C'){DP.tTh=0;toast('Skenario C: jarak berubah otomatis — amati energi interaksi');}
+  if(DP.scn==='D'){DP.thermal=true;toast('Skenario D: gerak termal mengacak orientasi');}sClick();});
+ $('#dpPlay').onclick=()=>{DP.play=!DP.play;sClick();};
+ $('#dpReset').onclick=()=>{DP.th=DP.tTh=0;DP.dist=DP.tDist=4.5;DP.thermal=false;DP.scn=null;dpBuild();sClick();};
+ $('#dpChg').onchange=()=>dpBuild();$('#dpVec').onchange=()=>dpBuild();
+ /* hbond */
+ $('#hbType').onchange=e=>{HB.mol=e.target.value;hbBuild();};
+ $('#hbPair').onclick=()=>{HB.mode='pair';$('#hbPair').classList.add('on');$('#hbPair').classList.remove('ghost');$('#hbNet').classList.remove('on');$('#hbNet').classList.add('ghost');hbBuild();sClick();};
+ $('#hbNet').onclick=()=>{HB.mode='net';$('#hbNet').classList.add('on');$('#hbNet').classList.remove('ghost');$('#hbPair').classList.remove('on');$('#hbPair').classList.add('ghost');hbBuild();sClick();};
+ $('#hbRole').onchange=e=>{HB.role=e.target.value;hbBuild();};
+ $('#hbD').oninput=e=>{HB.dist=+e.target.value;$('#hbDV').textContent=fmt(HB.dist,2)+' Å';if(HB.A){HB.A.position.x=-HB.dist*SC/2;HB.B.position.x=HB.dist*SC/2;}};
+ $('#hbR').oninput=e=>{HB.rot=+e.target.value;$('#hbRV').textContent=HB.rot+'°';hbBuild();};
+ $('#hbReset').onclick=()=>{HB.dist=2.9;HB.rot=0;$('#hbD').value=2.9;$('#hbR').value=0;$('#hbDV').textContent='2,90 Å';$('#hbRV').textContent='0°';hbBuild();sClick();};
+ $('#hbLP').onchange=()=>hbBuild();$('#hbLine').onchange=()=>hbBuild();
+ /* compare */
+ $$('#sim-compare [data-cmp]').forEach(b=>b.onclick=()=>{cmpFocus(b.dataset.cmp);sClick();});
+ /* temp */
+ $('#tpType').onchange=e=>{TP.mol=e.target.value;tpBuild();};
+ $('#tpT').oninput=e=>{TP.T=+e.target.value;$('#tpTV').textContent=TP.T+' °C';$('#tpK').textContent=Math.round(TP.T+273.15)+' K';};
+ $('#tpPlay').onclick=()=>{TP.play=!TP.play;$('#tpPlay').textContent=TP.play?'⏸ Pause':'▶ Play';$('#tpPlay').classList.toggle('on',TP.play);sClick();};
+ $('#tpReset').onclick=()=>{TP.T=25;$('#tpT').value=25;$('#tpTV').textContent='25 °C';$('#tpK').textContent='298 K';tpBuild();sClick();};
+ $('#tpS').oninput=e=>{TP.spd=+e.target.value;$('#tpSV').textContent=fmt(TP.spd,1)+'×';};
+ /* phase */
+ $('#phBoilTab').onclick=()=>{PH.sub='boil';$('#phBoilTab').classList.add('on');$('#phBoilTab').classList.remove('ghost');$('#phMeltTab').classList.remove('on');$('#phMeltTab').classList.add('ghost');phReset();sClick();};
+ $('#phMeltTab').onclick=()=>{PH.sub='melt';$('#phMeltTab').classList.add('on');$('#phMeltTab').classList.remove('ghost');$('#phBoilTab').classList.remove('on');$('#phBoilTab').classList.add('ghost');phReset();sClick();};
+ $('#phMol').onchange=e=>{PH.mol=e.target.value;phReset();};
+ $('#phHeat').onclick=()=>{PH.heat=!PH.heat;$('#phHeat').textContent=PH.heat?'🔥 PANASKAN':'❄ STOP';$('#phHeat').classList.toggle('on',PH.heat);sClick();};
+ $('#phReset').onclick=()=>{phReset();sClick();};
+ $('#phSpd').oninput=e=>{PH.spd=+e.target.value;};
+ /* graph */
+ ['gLondon','gDipol','gHb'].forEach(id=>$('#'+id).onchange=()=>drawEnergy());
+ $('#gPol').oninput=()=>{$('#gPolV').textContent=fmt($('#gPol').value,1)+'×';drawEnergy();};
+ const gc=$('#gCv');gc.addEventListener('pointermove',e=>{const r=gc.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*gc.width;
+  const rr=2.4+(px-60)/(gc.width-84)*7.6;drawEnergy(clamp(rr,2.4,10));});
+ gc.addEventListener('pointerleave',()=>drawEnergy());
+ /* quiz tabs */
+ $('#tabQuiz').onclick=()=>{$('#tabQuiz').classList.add('active');$('#tabCh').classList.remove('active');$('#quizArea').style.display='block';$('#chArea').style.display='none';quizHome();sClick();};
+ $('#tabCh').onclick=()=>{$('#tabCh').classList.add('active');$('#tabQuiz').classList.remove('active');$('#quizArea').style.display='none';$('#chArea').style.display='block';chHome();sClick();};
+}
+/* ============================================================ MAIN LOOP */
+let lastT=0;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.06,(ts-lastT)/1000||.016);lastT=ts;
+ if(document.hidden)return;
+ if(heroV&&$('#sec-home').classList.contains('active')){heroV.t=(heroV.t||0)+dt;heroV.heroG.rotation.y+=dt*.16;
+  heroV.heroG.position.y=Math.sin(heroV.t*.8)*.25;heroV.oc.t.th+=dt*.05;heroV.oc.apply();heroV.render();}
+ const secSim=$('#sec-sim').classList.contains('active');
+ if(secSim&&SIM.cur){const m=SIM.mods[SIM.cur];if(m&&m.inited){m.tick&&m.tick(dt);}}
+ if($('#sec-quiz').classList.contains('active')&&$('#sim-phase')){/* phase tick handled in sim only */}
+ // phase module also needs ticking when its panel is active
+ if(secSim&&SIM.cur==='phase'){/* already ticked above */}}
+/* ============================================================ BOOT */
+function setP(p){$('#ldfill').style.width=p+'%';$('#ldpct').textContent=p+'%';}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function boot(){
+ const lc=$('#ldc'),lx=lc.getContext('2d');
+ let ldRun=true;
+ (function ldraw(){if(!ldRun)return;requestAnimationFrame(ldraw);const t=performance.now()/1000;
+  lx.clearRect(0,0,260,260);lx.save();lx.translate(130,130);
+  const R=74+5*Math.sin(t*2);const gr=lx.createRadialGradient(0,0,10,0,0,R);gr.addColorStop(0,'rgba(212,175,55,.28)');gr.addColorStop(1,'rgba(212,175,55,0)');
+  lx.fillStyle=gr;lx.beginPath();lx.arc(0,0,R,0,7);lx.fill();
+  const orbs=[['#e83b2f',9,0],['#f5f5f5',6,2.1],['#3b63f5',7,4.2]];
+  lx.strokeStyle='rgba(232,201,106,.75)';lx.lineWidth=2;
+  orbs.forEach(o=>{const a=t*1.1+o[2],px=Math.cos(a)*58,py=Math.sin(a)*58*.72;
+   lx.beginPath();lx.moveTo(0,0);lx.lineTo(px,py);lx.stroke();});
+  const cg=lx.createRadialGradient(-4,-4,2,0,0,17);cg.addColorStop(0,'#f6e2a0');cg.addColorStop(1,'#a9793a');
+  lx.fillStyle=cg;lx.beginPath();lx.arc(0,0,17,0,7);lx.fill();
+  orbs.forEach(o=>{const a=t*1.1+o[2],px=Math.cos(a)*58,py=Math.sin(a)*58*.72;
+   lx.fillStyle=o[0];lx.shadowColor='rgba(246,226,160,.8)';lx.shadowBlur=10;lx.beginPath();lx.arc(px,py,o[1],0,7);lx.fill();lx.shadowBlur=0;});
+  for(let i=0;i<14;i++){const a=t*.5+i*.45,rr=95+12*Math.sin(t+i);lx.fillStyle=`rgba(212,175,55,${.3+.3*Math.sin(t*3+i)})`;
+   lx.beginPath();lx.arc(Math.cos(a)*rr,Math.sin(a)*rr*.8,1.6,0,7);lx.fill();}
+  lx.restore();})();
+ const steps=[
+  ['Memuat tipografi Cinzel & Spectral…',async()=>{try{await Promise.race([document.fonts.ready,wait(1800)]);}catch(e){}}],
+  ['Memuat mesin 3D (Three.js / WebGL)…',async()=>{await loadThree();}],
+  ['Menyusun basis data 12 molekul…',async()=>{await wait(240);}],
+  ['Mengkalibrasi instrumen laboratorium…',async()=>{await wait(240);}]
+ ];
+ let p=4;setP(p);
+ for(const[msg,f]of steps){$('#ldmsg').textContent=msg;await f();p+=23;setP(p);}
+ wire();buildMateriDiagrams();initParticles();quizHome();
+ if(THREE_OK){initHero();}else{$('#threeWarn').innerHTML='<div class="note" style="border-color:var(--bad)">⚠ <b>Three.js gagal dimuat</b> (kemungkinan CDN terblokir). Halaman Materi & Kuis tetap berfungsi; modul 3D menampilkan pesan fallback.</div>';}
+ $('#ldmsg').textContent='Laboratorium siap!';setP(100);await wait(500);
+ ldRun=false;$('#loader').classList.add('off');setTimeout(()=>$('#loader').remove(),900);
+ drawEnergy();
+ requestAnimationFrame(loop);
+ // auto start ws module lazily on first visit
+}
+document.addEventListener('DOMContentLoaded',boot);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastT=performance.now();});
+</script>
+</body>
+</html>

@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>matokalabs — Laboratorium Kapasitor Kelas 12</title>
+<style>
+:root{--wood1:#4a2f1b;--wood2:#6b4426;--wood3:#3a2413;--cream:#efe0bd;--glow:#ffd98a}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#17100a;font-family:Georgia,'Times New Roman',serif}
+#loader{position:fixed;inset:0;z-index:999;background:radial-gradient(1200px 600px at 50% 18%,#2a1a0c,#120b06 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s ease;touch-action:none}
+#loader.done{opacity:0;pointer-events:none}
+#loadIcon{width:76px;height:76px}
+#loadIcon circle{animation:spinCap 2.4s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes spinCap{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#loadLogo{font-size:46px;letter-spacing:6px;color:#e8cd93;font-weight:bold;font-family:Georgia,serif;animation:glowPulse 1.6s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 10px rgba(255,200,110,.35),0 2px 0 #000}50%{text-shadow:0 0 28px rgba(255,220,140,.9),0 2px 0 #000}}
+#loadSub{font-size:11px;letter-spacing:4px;color:#b99f74}
+#loadTrack{width:280px;max-width:80vw;height:10px;border-radius:6px;background:#241812;border:1px solid #8a6a3b;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,240,200,.15);overflow:hidden}
+#loadBar{height:100%;width:0%;background:linear-gradient(90deg,#8a6a3b,#e8cd93);box-shadow:0 0 12px rgba(255,220,140,.6)}
+#loadPct{font-size:13px;color:#ffe9b8;letter-spacing:2px}
+#loadMsg{font-size:11px;color:#8f7a55;letter-spacing:1px;min-height:14px}
+#navbar{position:fixed;left:0;right:0;top:0;height:52px;z-index:120;display:flex;align-items:center;gap:10px;padding:0 10px;background:linear-gradient(180deg,#2b1c0e,#1d1207);border-bottom:3px solid #8a6a3b;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.navLogo{font-size:16px;letter-spacing:3px;color:#ffd98a;font-weight:bold;text-shadow:0 0 10px rgba(255,200,110,.5);white-space:nowrap}
+.navBtns{flex:1;display:flex;gap:6px;justify-content:flex-end;overflow-x:auto;scrollbar-width:none}
+.navBtns::-webkit-scrollbar{display:none}
+.nbtn{border:none;border-radius:10px;padding:9px 12px;font-family:inherit;font-weight:bold;font-size:11px;letter-spacing:1px;cursor:pointer;color:#d8c69c;background:linear-gradient(160deg,#3a2812,#241812);box-shadow:inset 0 0 0 1px #6d5228;white-space:nowrap}
+.nbtn.active{color:#2c1c08;background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 2px #fff}
+.screen{position:absolute;inset:0;display:none;overflow:hidden}
+.screen.active{display:block}
+.scrollY{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#screen-home{background:radial-gradient(1200px 600px at 50% 12%,#2a1a0c,#120b06 75%)}
+.homeWrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:64px 20px 20px}
+.homeLogo{font-size:52px;letter-spacing:8px;color:#e8cd93;font-weight:bold;animation:glowPulse 2.2s ease-in-out infinite}
+.homeSub{font-size:12px;letter-spacing:4px;color:#b99f74;text-align:center;max-width:700px;line-height:1.6}
+.homeCards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.hcard{width:210px;padding:22px 16px;border-radius:18px;border:3px solid #8a6a3b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(160deg,#3a2812,#241812 70%);box-shadow:inset 0 0 0 2px #17100a,0 10px 26px rgba(0,0,0,.7);color:#efe0bd;font-family:inherit;transition:transform .15s}
+.hcard:active{transform:scale(.96)}
+.hico{font-size:40px}
+.htxt{font-size:18px;letter-spacing:3px;font-weight:bold;color:#ffd98a}
+.hdesc{font-size:11px;color:#b99f74;text-align:center}
+.homeCredit{margin-top:8px;font-size:13px;letter-spacing:3px;color:#8a6a3b}
+.qhead{position:absolute;left:0;right:0;top:52px;height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(180deg,#241812,#1a1008);border-bottom:2px solid #6d5228;z-index:5}
+.qtitle{flex:1;text-align:center;font-size:14px;letter-spacing:3px;color:#ffd98a;font-weight:bold}
+.qinfo{min-width:80px;text-align:right;font-size:12px;color:#b99f74}
+.qbody{position:absolute;left:0;right:0;top:104px;bottom:0;padding:16px 14px 30px}
+.mcard{max-width:760px;margin:0 auto 14px;border-radius:14px;border:3px solid #8a6a3b;background:linear-gradient(170deg,rgba(43,28,14,.95),rgba(26,16,7,.95));padding:14px 16px;color:#e8d9b5;font-size:13px;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.mcard h3{color:#ffd98a;font-size:15px;letter-spacing:2px;margin-bottom:8px}
+.mcard .rumus{display:block;margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(255,220,140,.08);border:1px dotted rgba(216,180,120,.4);color:#ffe9b8;font-style:italic;text-align:center;font-size:13px}
+.mcard ul{margin-left:18px}
+.mcard b{color:#b8e6a0}
+#quizCard,#quizResult{max-width:720px;margin:0 auto;border-radius:14px;border:3px solid #8a6a3b;background:linear-gradient(170deg,rgba(43,28,14,.95),rgba(26,16,7,.95));padding:16px;color:#e8d9b5;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.qtext{font-size:14px;line-height:1.6;margin-bottom:12px;color:#ffe9b8}
+.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 12px;border-radius:10px;border:2px solid #6d5228;background:linear-gradient(160deg,#3a2812,#241812);color:#e8d9b5;font-family:inherit;font-size:13px;cursor:pointer}
+.qopt:active{transform:scale(.99)}
+.qopt.good{border-color:#4f8a3a;background:linear-gradient(160deg,#2c5a1e,#1d3a12);color:#d8f0c8}
+.qopt.bad{border-color:#a83a2a;background:linear-gradient(160deg,#6d1e12,#3a100a);color:#f0c8c8}
+.qopt[disabled]{opacity:.85}
+.qfb{margin-top:10px;font-size:12.5px;line-height:1.5;min-height:18px;color:#b99f74}
+.qnext{display:none;margin:12px auto 0;border:none;border-radius:14px;padding:10px 22px;font-family:inherit;font-weight:bold;font-size:13px;letter-spacing:1px;cursor:pointer;color:#2c1c08;background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.rsTitle{text-align:center;font-size:20px;letter-spacing:3px;color:#ffd98a;font-weight:bold;margin-bottom:8px}
+.rsScore{text-align:center;font-size:34px;color:#b8e6a0;font-weight:bold;margin:6px 0}
+.rsNote{text-align:center;font-size:11.5px;color:#b99f74;margin-bottom:10px}
+#wrap{position:fixed;inset:0;background:radial-gradient(1200px 500px at 50% -80px,rgba(255,214,140,.28),rgba(255,190,110,.10) 45%,transparent 70%),radial-gradient(1600px 900px at 50% 60%,#241609,#120b06 80%)}
+#dust{position:fixed;inset:0;pointer-events:none;z-index:50}
+#stageBox{position:absolute;left:0;right:0;top:0;bottom:0;touch-action:none;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1300px;height:950px;transform-origin:0 0;will-change:transform}
+.wood{background:linear-gradient(100deg,var(--wood2),var(--wood1) 40%,var(--wood3) 90%);box-shadow:inset 0 2px 6px rgba(255,220,160,.15),inset 0 -6px 18px rgba(0,0,0,.6),0 14px 40px rgba(0,0,0,.7)}
+.wood::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;background:repeating-linear-gradient(93deg,transparent 0 14px,rgba(0,0,0,.10) 14px 16px,transparent 16px 34px,rgba(255,255,255,.03) 34px 36px)}
+.metal{border:3px solid #9c8b6d;border-radius:22px;box-shadow:inset 0 0 0 2px #3d2c17,inset 0 3px 8px rgba(255,240,200,.25),0 18px 50px rgba(0,0,0,.75)}
+.brass{background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);color:#2c1c08;box-shadow:inset 0 1px 2px rgba(255,255,255,.7),inset 0 -2px 4px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.6)}
+.engraved{letter-spacing:2px;color:var(--cream);text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.15);font-weight:bold}
+.screw{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e2b2,#7a5c2e 60%,#3c2a10);box-shadow:0 1px 3px #000}
+.screw::after{content:"";position:absolute;left:1.5px;top:5px;width:9px;height:1.6px;background:#2c1c08;transform:rotate(38deg)}
+.darkpanel{border-radius:14px;background:linear-gradient(180deg,#2b1c0e,#1d1207 70%);border:5px solid #8a6a3b;box-shadow:inset 0 0 0 3px #3a2812,inset 0 0 30px rgba(255,200,120,.10),0 10px 30px rgba(0,0,0,.8);overflow:hidden}
+.darkpanel h2{text-align:center;font-size:12.5px;letter-spacing:2px;color:var(--glow);padding:8px 4px 3px;text-shadow:0 0 12px rgba(255,200,110,.6)}
+#detectPanel{position:absolute;left:12px;top:12px;width:280px;height:430px;z-index:5}
+#detectTable{width:92%;margin:2px auto 0;border-collapse:collapse}
+#detectTable td{padding:6px 5px;color:#d8c69c;font-size:11px;border-bottom:1px dotted rgba(216,180,120,.3);vertical-align:top}
+#detectTable td:last-child{text-align:right;color:#ffe9b8;font-weight:bold;font-size:10.5px}
+#detectTable td.warn{color:#ff9d6b;text-shadow:0 0 8px rgba(255,120,60,.5)}
+#detectTable td.ok{color:#b8e6a0;text-shadow:0 0 8px rgba(140,255,140,.4)}
+#detectFoot{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;letter-spacing:1px;color:#8f7a55}
+#formulaPanel{position:absolute;left:12px;top:450px;width:280px;height:300px;z-index:5}
+#formulaTable{width:92%;margin:2px auto 0;border-collapse:collapse}
+#formulaTable td{padding:3.5px 4px;color:#d8c69c;font-size:10px;border-bottom:1px dotted rgba(216,180,120,.3);vertical-align:top}
+#formulaTable td:last-child{text-align:right;color:#ffe9b8;font-style:italic;font-size:10px}
+#notice{position:absolute;left:12px;top:758px;width:280px;height:180px;border-radius:14px;padding:10px 12px;z-index:7;background:linear-gradient(170deg,rgba(43,28,14,.95),rgba(26,16,7,.95));border:5px solid #8a6a3b;box-shadow:0 10px 30px rgba(0,0,0,.8),inset 0 0 24px rgba(255,200,120,.08);color:#e8d9b5;font-size:11px;line-height:1.45;overflow:auto}
+#notice h3{font-size:12px;letter-spacing:1.5px;margin-bottom:5px}
+#notice .ok{color:#b8e6a0}#notice .warn{color:#ffb37a}#notice ul{margin-left:14px}
+#mainBoard{position:absolute;left:302px;top:12px;width:700px;height:746px;border-radius:26px;z-index:4}
+.panelTitle{position:absolute;font-size:12px;letter-spacing:3px}
+#capTray{position:absolute;left:14px;top:36px;width:200px;height:290px;border-radius:14px;background:linear-gradient(160deg,#c9a869,#8a6a3b 70%,#5f4722);box-shadow:inset 0 2px 8px rgba(0,0,0,.55),inset 0 0 0 2px #4a3416}
+#capTray .slot{position:absolute;width:62px;height:70px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+#ledArea{position:absolute;left:14px;top:354px;width:200px;height:170px;border-radius:14px;background:linear-gradient(160deg,#b3925a,#7a5c30 70%,#54401f);box-shadow:inset 0 2px 8px rgba(0,0,0,.55),inset 0 0 0 2px #4a3416}
+#ledArea .slot{position:absolute;width:96px;height:150px;cursor:grab;touch-action:none}
+#wireBox{position:absolute;left:14px;top:532px;width:200px;height:200px;border-radius:12px;background:linear-gradient(160deg,#8a6a3b,#5d4522 70%);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),inset 0 0 0 3px #3a2812}
+#wireBox .wslot{position:absolute;width:34px;height:124px;top:36px;border-radius:8px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6);touch-action:none}
+#wireBox .wslot.sel{box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 0 12px 3px rgba(255,220,140,.55)}
+#wireBox .wslot small{font-size:8px;color:#e8d9b5;letter-spacing:1px}
+#bbWrap{position:absolute;left:224px;top:36px;width:462px;height:360px}
+#board{position:absolute;left:0;top:8px;width:462px;height:344px;background:linear-gradient(180deg,#f4efe2,#ddd5c2 80%,#c9c0aa);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.65),inset 0 -3px 8px rgba(0,0,0,.25),inset 0 2px 4px #fff;touch-action:none}
+#board .railLine{position:absolute;height:2.5px;left:14px;width:434px}
+.hole{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:2.5px;background:#8d8471;box-shadow:inset 0 1.5px 2.5px #000,0 1px 0 rgba(255,255,255,.7)}
+.hole.hl-ok{background:#3fae4a;box-shadow:0 0 8px 3px rgba(80,255,110,.75)}
+.hole.hl-bad{background:#d43a2a;box-shadow:0 0 8px 3px rgba(255,80,50,.75)}
+.bbGap{position:absolute;left:0;top:168px;width:462px;height:14px;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,255,255,.5),rgba(0,0,0,.15))}
+#instRow{position:absolute;left:224px;top:404px;width:462px;height:112px;border-radius:12px;background:linear-gradient(180deg,#2e2013,#1c1207);box-shadow:inset 0 0 0 2px #6d5228,inset 0 4px 10px rgba(0,0,0,.7)}
+.meter{position:absolute;top:4px;width:150px;height:108px}
+.meter svg{position:absolute;left:6px;top:0}
+.meter .dig{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:11.5px;color:#ffe9b8;text-shadow:0 0 8px rgba(255,210,120,.6)}
+.meter .lbl{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;letter-spacing:2px;color:#c9b183}
+.needle{transition:transform .18s linear;transform-origin:80px 78px}
+#btnRow{position:absolute;left:224px;top:524px;width:462px;height:34px;display:flex;gap:8px;justify-content:center}
+.cbtn{flex:1;border:none;border-radius:17px;font-family:inherit;font-weight:bold;font-size:10.5px;letter-spacing:1px;cursor:pointer;color:#f4ead0;box-shadow:0 4px 0 rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.6),inset 0 2px 3px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.5);text-shadow:0 1px 2px #000}
+.cbtn:active{transform:translateY(3px)}
+#bRun{background:linear-gradient(180deg,#4f8a3a,#2c5a1e)}#bPause{background:linear-gradient(180deg,#c99a3a,#8a5f1e)}
+#bReset{background:linear-gradient(180deg,#a83a2a,#6d1e12)}#bClean{background:linear-gradient(180deg,#5a4a3a,#33261a)}
+#exPanel{position:absolute;left:224px;top:566px;width:462px;height:166px;border-radius:12px;background:linear-gradient(160deg,#8a6a3b,#5d4522 70%);box-shadow:inset 0 0 0 3px #3a2812;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px;padding-top:16px}
+#exPanel .exTitle{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:10.5px;letter-spacing:2px}
+#exPanel .ebtn{width:212px;border:none;border-radius:12px;padding:6px 0;font-family:inherit;font-weight:bold;font-size:10.5px;letter-spacing:1px;cursor:pointer;color:#2c1c08;background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 2px #fff}
+#exPanel .ebtn:active{transform:translateY(2px)}
+#credit{position:absolute;left:302px;top:770px;width:700px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:4px;z-index:6}
+#helpLine{position:absolute;left:302px;top:830px;width:700px;text-align:center;font-size:10.5px;color:#b99f74;z-index:2}
+#swPanel{position:absolute;left:1012px;top:12px;width:276px;height:160px;border-radius:14px;background:linear-gradient(160deg,#c9a869,#8a6a3b 70%,#5f4722);box-shadow:inset 0 2px 8px rgba(0,0,0,.55),inset 0 0 0 2px #4a3416;cursor:pointer}
+#swBase{position:absolute;left:103px;top:28px;width:70px;height:82px;border-radius:10px;background:linear-gradient(160deg,#3c3c40,#17171a 70%);box-shadow:0 4px 10px #000,inset 0 1px 2px rgba(255,255,255,.3)}
+#swLever{position:absolute;left:128px;top:70px;width:20px;height:60px;transform-origin:50% 100%;transform:rotate(28deg);transition:transform .18s cubic-bezier(.6,1.8,.5,1)}
+#swLever .rod{position:absolute;left:6px;bottom:0;width:8px;height:50px;border-radius:4px;background:linear-gradient(90deg,#f7ecca,#9d8a5f 60%,#5d4c2c)}
+#swLever .tip{position:absolute;left:0;top:-14px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#b7a06a 55%,#6d5a33);box-shadow:0 2px 6px #000}
+#swPanel.on #swLever{transform:rotate(-28deg)}
+#swState{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;letter-spacing:3px;color:var(--cream)}
+#srcPanel{position:absolute;left:1012px;top:182px;width:276px;height:250px;border-radius:14px;background:linear-gradient(160deg,#a5824c,#6d5228 75%,#4a3416);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),inset 0 0 0 2px #3a2812}
+.post{position:absolute;width:26px;height:26px;border-radius:50%;box-shadow:0 3px 6px #000,inset 0 2px 3px rgba(255,255,255,.5)}
+.post.p{background:radial-gradient(circle at 35% 30%,#ff8a70,#a01808 70%)}
+.post.n{background:radial-gradient(circle at 35% 30%,#666,#111 70%)}
+.vbtn{position:absolute;width:50px;height:28px;border-radius:8px;border:none;font-family:inherit;font-weight:bold;font-size:12px;cursor:pointer;background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);color:#2c1c08;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 2px #fff}
+.vbtn.sel{box-shadow:inset 0 3px 6px rgba(0,0,0,.6);background:linear-gradient(160deg,#8a6a3b,#c9a869);color:#ffe9b8;text-shadow:0 0 6px rgba(255,220,140,.8)}
+#strip{position:absolute;left:1012px;top:442px;width:276px;height:150px;border-radius:14px;z-index:3;background:linear-gradient(160deg,#c9a869,#8a6a3b 55%,#5f4722);box-shadow:0 16px 36px rgba(0,0,0,.75),inset 0 2px 4px rgba(255,240,200,.5),inset 0 0 0 3px #4a3416}
+.socket{position:absolute;left:100px;top:44px;width:76px;height:76px;border-radius:12px;background:linear-gradient(160deg,#e3c98f,#96763f 70%);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.socket::before{content:"";position:absolute;left:14px;top:14px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9bd85,#7a5c2e 75%);box-shadow:inset 0 2px 5px #000}
+.socket i{position:absolute;width:7px;height:7px;border-radius:50%;background:#1c1207}
+#stripName{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:2px 14px;border-radius:6px;font-size:11px;letter-spacing:2px;white-space:nowrap}
+#livePanel{position:absolute;left:1012px;top:602px;width:276px;height:270px;z-index:5}
+#steps{overflow:auto;max-height:238px}
+.st{padding:4px 10px 5px;border-bottom:1px dotted rgba(216,180,120,.25);font-size:10.2px;color:#ffe9b8;line-height:1.4}
+.st .sa{color:#d8c69c}
+.st b{color:#b8e6a0}
+.st .ov{color:#ff9d6b}
+#fsBtn{position:absolute;left:1012px;top:882px;width:276px;height:56px;border:none;border-radius:14px;font-family:inherit;font-weight:bold;font-size:14px;letter-spacing:3px;cursor:pointer;color:#2c1c08;background:linear-gradient(160deg,#e8cd93,#a9854c 45%,#6d5228);box-shadow:0 4px 10px rgba(0,0,0,.7),inset 0 1px 2px #fff;z-index:6}
+#fsBtn:active{transform:translateY(2px)}
+#viewCtl{position:fixed;left:10px;bottom:10px;z-index:95;display:flex;flex-direction:column;gap:8px}
+#viewCtl button{width:48px;height:48px;border-radius:50%;border:none;font-size:20px;font-weight:bold;cursor:pointer;color:#2c1c08;background:radial-gradient(circle at 35% 30%,#f4e2b2,#a9854c 60%,#6d5228);box-shadow:0 3px 10px #000,inset 0 1px 2px #fff}
+#viewCtl button:active{transform:scale(.92)}
+#tip{position:fixed;z-index:99;pointer-events:none;background:rgba(30,18,8,.95);border:1px solid #8a6a3b;color:#ffe9b8;font-size:12px;padding:6px 10px;border-radius:8px;box-shadow:0 6px 16px #000;display:none;max-width:280px}
+#toolbar{position:absolute;z-index:60;display:none;gap:6px}
+#toolbar button{width:34px;height:34px;border-radius:50%;border:none;font-size:15px;cursor:pointer;color:#2c1c08;background:radial-gradient(circle at 35% 30%,#f4e2b2,#a9854c 60%,#6d5228);box-shadow:0 3px 8px #000}
+#toast{position:absolute;left:50%;top:20px;transform:translateX(-50%);z-index:80;background:rgba(40,24,10,.95);border:2px solid #8a6a3b;color:#ffe9b8;padding:8px 18px;border-radius:12px;font-size:13px;letter-spacing:1px;display:none;box-shadow:0 8px 24px #000;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#overlay{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
+#overlay .wireHit,#overlay .plugHandle,#overlay .compG,#overlay .endHandle{pointer-events:all;touch-action:none}
+.compG{cursor:grab;touch-action:none}.wireHit{cursor:pointer;touch-action:none}.plugHandle{cursor:grab;touch-action:none}.endHandle{cursor:grab;touch-action:none}
+@media (max-width:900px){
+ #toast{font-size:12px;padding:7px 12px}
+ #tip{font-size:12px}
+ #viewCtl button{width:52px;height:52px;font-size:22px}
+ #loadLogo{font-size:34px;letter-spacing:4px}
+ .homeLogo{font-size:36px;letter-spacing:5px}
+ .hcard{width:160px;padding:16px 10px}
+ .navLogo{font-size:13px;letter-spacing:2px}
+ .nbtn{padding:8px 9px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="loader">
+ <svg id="loadIcon" viewBox="0 0 100 100">
+   <circle cx="50" cy="50" r="44" fill="none" stroke="#8a6a3b" stroke-width="4" stroke-dasharray="18 10" stroke-linecap="round"/>
+   <line x1="10" y1="50" x2="38" y2="50" stroke="#e8cd93" stroke-width="4"/>
+   <line x1="62" y1="50" x2="90" y2="50" stroke="#e8cd93" stroke-width="4"/>
+   <line x1="38" y1="30" x2="38" y2="70" stroke="#e8cd93" stroke-width="6" stroke-linecap="round"/>
+   <line x1="62" y1="30" x2="62" y2="70" stroke="#e8cd93" stroke-width="6" stroke-linecap="round"/>
+ </svg>
+ <div id="loadLogo">matokalabs</div>
+ <div id="loadSub">VIRTUAL ELECTRONICS LABORATORY</div>
+ <div id="loadTrack"><div id="loadBar"></div></div>
+ <div id="loadPct">0%</div>
+ <div id="loadMsg">Menyalakan instrumen…</div>
+</div>
+<nav id="navbar">
+ <div class="navLogo"> matokalabs</div>
+ <div class="navBtns">
+  <button class="nbtn active" data-scr="screen-home">🏠 BERANDA</button>
+  <button class="nbtn" data-scr="screen-materi">📘 MATERI</button>
+  <button class="nbtn" data-scr="screen-sim">⚡ SIMULASI</button>
+  <button class="nbtn" data-scr="screen-quiz">📝 KUIS</button>
+ </div>
+</nav>
+<div id="wrap">
+ <div id="screen-home" class="screen active">
+  <div class="homeWrap">
+   <div class="homeLogo">matokalabs</div>
+   <div class="homeSub">LABORATORIUM ELEKTRONIKA VIRTUAL • FISIKA KELAS 12 • KAPASITOR</div>
+   <div class="homeCards">
+    <button class="hcard" id="mMateri"><span class="hico">📘</span><span class="htxt">MATERI</span><span class="hdesc">Kapasitor: seri, paralel, energi, rangkaian RC</span></button>
+    <button class="hcard" id="mSim"><span class="hico">⚡</span><span class="htxt">SIMULASI</span><span class="hdesc">Praktikum rangkaian kapasitor interaktif</span></button>
+    <button class="hcard" id="mKuis"><span class="hico">📝</span><span class="htxt">KUIS</span><span class="hdesc">Soal perhitungan diacak otomatis setiap sesi</span></button>
+   </div>
+   <div class="homeCredit">developer by matokalabs</div>
+  </div>
+ </div>
+ <div id="screen-materi" class="screen">
+  <div class="qhead">
+   <div class="qtitle">✦ MATERI KAPASITOR — KELAS 12 ✦</div>
+   <div class="qinfo"></div>
+  </div>
+  <div class="qbody scrollY">
+   <div class="mcard"><h3>1. PENGERTIAN KAPASITOR</h3>
+    Kapasitor adalah komponen elektronika yang <b>menyimpan muatan dan energi listrik</b> dalam medan listrik antara dua pelat konduktor yang dipisahkan isolator (dielektrik). Kemampuan menyimpan muatan disebut <b>kapasitansi</b>:
+    <span class="rumus">C = Q / V &nbsp;&nbsp;(farad = coulomb/volt)</span>
+    Fungsi praktis: menyimpan energi, <b>menapis/menghaluskan dan menstabilkan tegangan</b> (seperti pada simulasi: tegangan lampu berubah halus karena kapasitor), menyaring sinyal, dan pewaktu (rangkaian RC).
+   </div>
+   <div class="mcard"><h3>2. RANGKAIAN SERI</h3>
+    <ul>
+     <li>Muatan setiap kapasitor <b>SAMA</b>: Qt = Q₁ = Q₂ = …</li>
+     <li>Tegangan total <b>TERBAGI</b>: Vt = V₁ + V₂ + … dengan Vᵢ = Q/Cᵢ</li>
+     <li>Kapasitas pengganti selalu <b>lebih kecil</b> dari kapasitor terkecil:</li>
+    </ul>
+    <span class="rumus">1/Ceq = 1/C₁ + 1/C₂ + …</span>
+   </div>
+   <div class="mcard"><h3>3. RANGKAIAN PARALEL</h3>
+    <ul>
+     <li>Tegangan setiap kapasitor <b>SAMA</b>: Vt = V₁ = V₂ = …</li>
+     <li>Muatan total <b>TERBAGI</b>: Qt = Q₁ + Q₂ + … dengan Qᵢ = C·V</li>
+     <li>Kapasitas pengganti <b>penjumlahan</b>:</li>
+    </ul>
+    <span class="rumus">Ceq = C₁ + C₂ + …</span>
+   </div>
+   <div class="mcard"><h3>4. MUATAN & ENERGI TERSIMPAN</h3>
+    <span class="rumus">Q = C × V</span>
+    <span class="rumus">E = ½ · C · V² = ½ · Q · V = Q²/(2C)</span>
+    Energi tersimpan sebanding dengan kapasitansi dan <b>kuadrat tegangan</b> — terlihat pada panel PERHITUNGAN REAL‑TIME di simulasi (Eᵢ dan Et).
+   </div>
+   <div class="mcard"><h3>5. RANGKAIAN RC (PENGISIAN & PENGOSONGAN)</h3>
+    <span class="rumus">Pengisian: Vc(t) = Vs (1 − e<sup>−t/RC</sup>)</span>
+    <span class="rumus">Pengosongan: Vc(t) = V₀ · e<sup>−t/RC</sup></span>
+    <span class="rumus">Konstanta waktu: τ = R × C</span>
+    Setelah t = τ tegangan mencapai ±63% nilai akhir; setelah ±5τ dianggap penuh/kosong. Pada simulasi, saat saklar OFF lampu <b>meredup perlahan</b> mengikuti kurva pengosongan — makin besar Ceq makin lama redupnya.
+   </div>
+   <div class="mcard"><h3>6. TEGANGAN KERJA (RATING)</h3>
+    Setiap kapasitor nyata memiliki <b>batas tegangan kerja</b> (mis. 6 V, 9 V, 12 V, 25 V). Jika tegangan terpasang melebihi rating, dielektrik dapat jebol → kapasitor rusak (pada simulasi muncul peringatan <b>OVERVOLTAGE ⚠</b>). Pilih rating ≥ tegangan maksimum rangkaian.
+   </div>
+   <div class="mcard"><h3>7. CONTOH PERHITUNGAN (sesuai panel simulasi)</h3>
+    <b>Seri:</b> C₁=100 µF, C₂=220 µF, Vs=12 V.<br>
+    1) Ceq: 1/Ceq = 1/100 + 1/220 → Ceq = 68,75 µF<br>
+    2) Muatan: Qt = Q₁ = Q₂ = Ceq×Vt = 68,75×12 = 825 µC<br>
+    3) Tegangan: V₁ = Q/C₁ = 8,25 V ; V₂ = Q/C₂ = 3,75 V (V₁+V₂ = 12 V ✓)<br>
+    4) Energi: Et = ½·Ceq·Vt² = ½·68,75µ·144 = 4,95 mJ<br><br>
+    <b>Paralel:</b> C₁=100 µF, C₂=220 µF, Vs=12 V.<br>
+    1) Ceq = 320 µF &nbsp; 2) Q₁=1200 µC, Q₂=2640 µC, Qt=3840 µC<br>
+    3) V₁ = V₂ = 12 V &nbsp; 4) Et = ½·320µ·144 = 23,04 mJ
+   </div>
+   <div class="mcard"><h3>8. PRAKTIK & LATIHAN</h3>
+    Buka menu <b>SIMULASI</b> untuk membuktikan semua rumus di atas secara real‑time (panel PERHITUNGAN menampilkan langkah 1→4 otomatis), lalu uji pemahaman lewat menu <b>KUIS</b> — soal perhitungan akan selalu berganti nilai setiap sesi!
+   </div>
+  </div>
+ </div>
+ <div id="screen-sim" class="screen">
+  <div id="stageBox"><div id="stage">
+   <div id="detectPanel" class="darkpanel">
+     <div class="screw" style="left:6px;top:6px"></div><div class="screw" style="right:6px;top:6px"></div>
+     <h2>✦ DETEKSI RANGKAIAN OTOMATIS ✦</h2>
+     <table id="detectTable"><tbody>
+       <tr><td>Status Rangkaian</td><td id="dStatus">—</td></tr>
+       <tr><td>Jenis Rangkaian</td><td id="dJenis">—</td></tr>
+       <tr><td>Jumlah Kapasitor</td><td id="dJumlah">0</td></tr>
+       <tr><td>Kapasitansi Total</td><td id="dCeq">—</td></tr>
+       <tr><td>Tegangan Sumber</td><td id="dVs">9 V</td></tr>
+       <tr><td>Tegangan Total (Vt)</td><td id="dVc">0.00 V</td></tr>
+       <tr><td>Arus</td><td id="dI">0.00 mA</td></tr>
+       <tr><td>Energi Total</td><td id="dE">0.000 mJ</td></tr>
+       <tr><td>Konstanta Waktu RC</td><td id="dTau">—</td></tr>
+       <tr><td>Status Lampu</td><td id="dLamp">MATI</td></tr>
+       <tr><td>Koneksi Rangkaian</td><td id="dKonek">TERBUKA</td></tr>
+     </tbody></table>
+     <div id="detectFoot">analisis node • seri/paralel • Ceq • τ=R·C</div>
+   </div>
+   <div id="formulaPanel" class="darkpanel">
+     <div class="screw" style="left:6px;top:6px"></div><div class="screw" style="right:6px;top:6px"></div>
+     <h2>✦ TABEL RUMUS ✦</h2>
+     <table id="formulaTable"><tbody>
+       <tr><td>Kapasitansi Seri</td><td>1/Ceq = 1/C₁ + 1/C₂ + …</td></tr>
+       <tr><td>Kapasitansi Paralel</td><td>Ceq = C₁ + C₂ + …</td></tr>
+       <tr><td>Muatan Seri</td><td>Qt = Q₁ = Q₂ = …</td></tr>
+       <tr><td>Muatan Paralel</td><td>Qt = Q₁ + Q₂ + … ; Qᵢ = C·V</td></tr>
+       <tr><td>Tegangan Seri</td><td>Vt = V₁ + V₂ + … ; Vᵢ = Q/Cᵢ</td></tr>
+       <tr><td>Tegangan Paralel</td><td>Vt = V₁ = V₂ = …</td></tr>
+       <tr><td>Energi per Kapasitor</td><td>Eᵢ = ½ · Cᵢ · V²</td></tr>
+       <tr><td>Energi Total</td><td>Et = E₁ + E₂ + … = ½·Ceq·Vt²</td></tr>
+       <tr><td>Muatan Total</td><td>Qt = Ceq × Vt</td></tr>
+       <tr><td>Batas Tegangan</td><td>Vᵢ ≤ V rating kapasitor</td></tr>
+       <tr><td>Fungsi Kapasitor</td><td>menyimpan & menapis/menstabilkan V</td></tr>
+       <tr><td>Pengisian / Pengosongan</td><td>Vc=Vs(1−e<sup>−t/RC</sup>) ; V₀e<sup>−t/RC</sup></td></tr>
+       <tr><td>Konstanta Waktu</td><td>τ = R × C</td></tr>
+     </tbody></table>
+   </div>
+   <div id="notice"><h3 id="nTitle">—</h3><div id="nBody"></div></div>
+   <div id="mainBoard" class="wood metal">
+     <div class="screw" style="left:8px;top:8px"></div><div class="screw" style="right:8px;top:8px"></div>
+     <div class="screw" style="left:8px;bottom:8px"></div><div class="screw" style="right:8px;bottom:8px"></div>
+     <div class="panelTitle engraved" style="left:64px;top:14px">CAPACITORS</div>
+     <div class="panelTitle engraved" style="left:392px;top:14px">BREADBOARD</div>
+     <div class="panelTitle engraved" style="left:70px;top:332px">LED LAMP</div>
+     <div class="panelTitle engraved" style="left:52px;top:510px">KABEL JUMPER</div>
+     <div id="capTray"></div>
+     <div id="ledArea"></div>
+     <div id="wireBox"></div>
+     <div id="bbWrap"><div id="board">
+        <div class="railLine" style="top:10px;background:#c0392b"></div>
+        <div class="railLine" style="top:30px;background:#2c5aa0"></div>
+        <div class="railLine" style="top:302px;background:#c0392b"></div>
+        <div class="railLine" style="top:322px;background:#2c5aa0"></div>
+        <div class="bbGap"></div>
+     </div></div>
+     <div id="instRow">
+        <div class="meter" style="left:4px"><svg width="140" height="80" viewBox="0 0 160 86">
+          <path d="M20 70 A62 62 0 0 1 140 70" fill="none" stroke="#e8d9b5" stroke-width="2"/>
+          <g stroke="#e8d9b5" stroke-width="1.5" class="ticks"></g>
+          <line class="needle" id="needleV" x1="80" y1="78" x2="80" y2="22" stroke="#ff5a3a" stroke-width="2.5"/>
+          <circle cx="80" cy="78" r="5" fill="#c9a869"/><text x="80" y="52" text-anchor="middle" fill="#e8d9b5" font-size="14">V</text>
+        </svg><div class="dig" id="digV">0.00 V</div><div class="lbl">VOLTMETER</div></div>
+        <div class="meter" style="left:156px"><svg width="140" height="80" viewBox="0 0 160 86">
+          <path d="M20 70 A62 62 0 0 1 140 70" fill="none" stroke="#e8d9b5" stroke-width="2"/>
+          <g stroke="#e8d9b5" stroke-width="1.5" class="ticks"></g>
+          <line class="needle" id="needleA" x1="80" y1="78" x2="80" y2="22" stroke="#ff5a3a" stroke-width="2.5"/>
+          <circle cx="80" cy="78" r="5" fill="#c9a869"/><text x="80" y="52" text-anchor="middle" fill="#e8d9b5" font-size="14">mA</text>
+        </svg><div class="dig" id="digA">0.00 mA</div><div class="lbl">AMPEREMETER</div></div>
+        <div class="meter" style="left:308px"><svg width="140" height="80" viewBox="0 0 160 86">
+          <path d="M20 70 A62 62 0 0 1 140 70" fill="none" stroke="#e8d9b5" stroke-width="2"/>
+          <g stroke="#e8d9b5" stroke-width="1.5" class="ticks"></g>
+          <line class="needle" id="needleT" x1="80" y1="78" x2="80" y2="22" stroke="#ff5a3a" stroke-width="2.5"/>
+          <circle cx="80" cy="78" r="5" fill="#c9a869"/><text x="80" y="52" text-anchor="middle" fill="#e8d9b5" font-size="12">time</text>
+        </svg><div class="dig" id="digT">00:00.0</div><div class="lbl">TIMER</div></div>
+     </div>
+     <div id="btnRow">
+        <button class="cbtn" id="bRun">▶ JALANKAN</button>
+        <button class="cbtn" id="bPause">❚❚ PAUSE</button>
+        <button class="cbtn" id="bReset">⟲ RESET</button>
+        <button class="cbtn" id="bClean">✕ BERSIHKAN</button>
+     </div>
+     <div id="exPanel">
+        <div class="exTitle engraved">CONTOH RANGKAIAN OTOMATIS</div>
+        <button class="ebtn" id="bEx0">⚡ TANPA KAPASITOR (PEMBANDING)</button>
+        <button class="ebtn" id="bExS">⚡ RANGKAIAN SERI</button>
+        <button class="ebtn" id="bExP">⚡ RANGKAIAN PARALEL</button>
+        <button class="ebtn" id="bExG">⚡ RANGKAIAN GABUNGAN</button>
+     </div>
+   </div>
+   <div id="credit" class="brass engraved">✦ DEVELOPER BY MATOKALABS ✦</div>
+   <div id="helpLine">Sentuh+geser komponen = pindahkan • Sentuh singkat = pilih (toolbar ⟲/) • Cubit = zoom • Seret latar = geser • 60 fps halus</div>
+   <div id="swPanel" data-tip="Saklar utama — ON/OFF">
+     <div class="panelTitle engraved" style="left:96px;top:8px">SWITCH</div>
+     <div id="swBase"></div>
+     <div id="swLever"><div class="rod"></div><div class="tip"></div></div>
+     <div id="swState">OFF</div>
+   </div>
+   <div id="srcPanel">
+     <div class="panelTitle engraved" style="left:64px;top:8px">DC SOURCE</div>
+     <div class="post p" id="postP" style="left:22px;top:46px" data-tip="Terminal Positif (+) sumber DC"></div>
+     <div class="post n" id="postN" style="left:22px;top:106px" data-tip="Terminal Negatif (−) sumber DC"></div>
+     <div class="engraved" style="position:absolute;left:26px;top:26px;font-size:11px">+</div>
+     <div class="engraved" style="position:absolute;left:28px;top:86px;font-size:11px">−</div>
+     <button class="vbtn" data-v="5"  style="left:150px;top:36px">5V</button>
+     <button class="vbtn sel" data-v="9"  style="left:210px;top:36px">9V</button>
+     <button class="vbtn" data-v="12" style="left:150px;top:74px">12V</button>
+     <div class="engraved" style="position:absolute;left:146px;top:110px;font-size:9.5px">TEGANGAN SUMBER DC</div>
+     <svg width="190" height="118" style="position:absolute;left:44px;top:126px" viewBox="0 0 200 140">
+       <g fill="none" stroke="#8a5a2c" stroke-linecap="round">
+         <path d="M90 70 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" stroke-width="5" opacity=".75"/>
+         <path d="M90 70 m-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0" stroke-width="5" opacity=".85"/>
+         <path d="M90 70 m-20 0 a20 20 0 1 1 40 0 a20 20 0 1 1 -40 0" stroke-width="5"/>
+       </g>
+       <rect x="150" y="56" width="26" height="26" rx="4" fill="#222"/>
+       <rect x="174" y="61" width="9" height="4" fill="#c9a869"/><rect x="174" y="72" width="9" height="4" fill="#c9a869"/>
+     </svg>
+     <div class="engraved" style="position:absolute;left:60px;top:236px;font-size:9.5px">AC POWER CORD</div>
+   </div>
+   <div id="strip">
+     <div id="stripName" class="brass engraved">STOP KONTAK • DAYA SIMULASI</div>
+     <div class="socket" id="sockMid"><i style="left:24px;top:24px"></i><i style="left:44px;top:24px"></i><i style="left:34px;top:44px"></i></div>
+     <div class="screw" style="left:8px;top:8px"></div><div class="screw" style="right:8px;top:8px"></div>
+     <div class="screw" style="left:8px;bottom:8px"></div><div class="screw" style="right:8px;bottom:8px"></div>
+   </div>
+   <div id="livePanel" class="darkpanel">
+     <div class="screw" style="left:6px;top:6px"></div><div class="screw" style="right:6px;top:6px"></div>
+     <h2>✦ PERHITUNGAN REAL‑TIME ✦</h2>
+     <div id="steps"></div>
+   </div>
+   <button id="fsBtn" data-tip="Aktifkan / matikan mode layar penuh">⛶ LAYAR PENUH</button>
+   <svg id="overlay" width="1300" height="950" viewBox="0 0 1300 950"></svg>
+   <div id="toolbar"><button id="tbRot" data-tip="Putar 90°">⟲</button><button id="tbDel" data-tip="Lepas komponen / kabel">✕</button></div>
+   <div id="toast"></div>
+  </div></div>
+  <div id="viewCtl">
+   <button id="zIn" data-tip="Perbesar">＋</button>
+   <button id="zOut" data-tip="Perkecil">−</button>
+   <button id="zReset" data-tip="Reset tampilan">⌂</button>
+  </div>
+ </div>
+ <div id="screen-quiz" class="screen">
+  <div class="qhead">
+   <div class="qtitle">✦ KUIS KAPASITOR ✦</div>
+   <div class="qinfo" id="quizProg">Soal 1/5</div>
+  </div>
+  <div class="qbody scrollY">
+   <div id="quizCard">
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizOpts"></div>
+    <div id="quizFb" class="qfb"></div>
+    <button id="quizNext" class="qnext">Lanjut →</button>
+   </div>
+   <div id="quizResult" style="display:none">
+    <div class="rsTitle">HASIL KUIS</div>
+    <div class="rsScore" id="rsScore"></div>
+    <div class="rsNote">✔ Soal perhitungan sudah <b>diacak ulang dengan nilai baru</b> untuk sesi berikutnya.</div>
+    <button id="quizAgain" class="qnext" style="display:block">🔄 KUIS LAGI</button>
+   </div>
+  </div>
+ </div>
+ <canvas id="dust"></canvas>
+ <div id="tip"></div>
+</div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var SVGNS="http://www.w3.org/2000/svg";
+function S(t,at,parent){var e=document.createElementNS(SVGNS,t);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
+function fmt(x,d){return Number(x).toFixed(d)}
+var loadingDone=false;
+var simRecalced=false;
+function showScreen(id){
+ var all=document.querySelectorAll(".screen");
+ for(var i=0;i<all.length;i++)all[i].classList.remove("active");
+ $(id).classList.add("active");
+ var nb=document.querySelectorAll(".nbtn");
+ for(var j=0;j<nb.length;j++)nb[j].classList.toggle("active",nb[j].getAttribute("data-scr")===id);
+ if(id==="screen-sim" && !simRecalced){
+  setTimeout(function(){
+   try{
+    for(var i=0;i<holes.length;i++){var p=stageXY(holes[i].el);holes[i].x=p.x;holes[i].y=p.y;}
+    ANCH.plus=stageXY($("postP"));ANCH.minus=stageXY($("postN"));
+    var ps=stageXY($("swPanel"));SWB={x:ps.x,y:ps.y+$("swPanel").offsetHeight/2};
+    SOCK=stageXY($("sockMid"));
+    if(!plug.plus.hole){plug.plus.x=0;plug.plus.y=0;}
+    if(!plug.minus.hole){plug.minus.x=0;plug.minus.y=0;}
+    simRecalced=true;
+    fit();
+    renderPlugs();renderMains();recompute();
+   }catch(e){}
+  },60);
+ }
+}
+function enterQuiz(){
+ if(!window.__QS__)startQuizFresh(false);
+ showScreen("screen-quiz");
+}
+document.querySelectorAll(".nbtn").forEach(function(b){
+ b.addEventListener("click",function(){var s=b.getAttribute("data-scr");
+  if(s==="screen-quiz")enterQuiz();else showScreen(s);});
+});
+$("mMateri").addEventListener("click",function(){showScreen("screen-materi")});
+$("mSim").addEventListener("click",function(){showScreen("screen-sim")});
+$("mKuis").addEventListener("click",function(){enterQuiz()});
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function f2(x){return Math.round(x*100)/100}
+function num(x){var r=f2(x);return String(r)}
+function makeOpts(correct,distr,unit){
+ var list=[{v:f2(correct),ok:true}],seen={};seen[f2(correct)]=1;
+ for(var i=0;i<distr.length&&list.length<4;i++){var d=f2(distr[i]);if(d>0&&!seen[d]){seen[d]=1;list.push({v:d,ok:false})}}
+ var k=1;while(list.length<4){var cand=f2(correct*(1+0.3*k)+k*0.5);if(!seen[cand]){seen[cand]=1;list.push({v:cand,ok:false})}k++}
+ shuffle(list);
+ var ans=0;for(var j=0;j<list.length;j++)if(list[j].ok)ans=j;
+ return{opts:list.map(function(o){return num(o.v)+" "+unit}),ans:ans};
+}
+function qSeriesC(){var C1=pick([100,200,220,300,470]),C2=pick([100,200,220,300,470]);
+ var Ceq=1/(1/C1+1/C2);var o=makeOpts(Ceq,[C1+C2,(C1+C2)/2,Math.abs(C1-C2)],"µF");
+ return{q:"Diketahui C₁ = "+C1+" µF dan C₂ = "+C2+" µF disusun SERI. Kapasitas pengganti rangkaian adalah…",opts:o.opts,ans:o.ans,exp:"1/Ceq = 1/C₁ + 1/C₂ → Ceq = "+f2(Ceq)+" µF (lebih kecil dari kapasitor terkecil)."};}
+function qParC(){var C1=pick([10,47,100,220,470]),C2=pick([10,47,100,220,470]);
+ var Ceq=C1+C2;var o=makeOpts(Ceq,[1/(1/C1+1/C2),Ceq/2,Math.abs(C1-C2)],"µF");
+ return{q:"Diketahui C₁ = "+C1+" µF dan C₂ = "+C2+" µF disusun PARALEL. Kapasitas pengganti rangkaian adalah…",opts:o.opts,ans:o.ans,exp:"Paralel: Ceq = C₁ + C₂ = "+f2(Ceq)+" µF."};}
+function qQ(){var C=pick([10,47,100,220,470]),V=pick([5,6,9,12]);
+ var Q=C*V;var o=makeOpts(Q,[Q/2,Q*2,C+V],"µC");
+ return{q:"Kapasitor C = "+C+" µF terhubung pada tegangan V = "+V+" V. Muatan yang tersimpan adalah…",opts:o.opts,ans:o.ans,exp:"Q = C × V = "+C+" × "+V+" = "+f2(Q)+" µC."};}
+function qVser(){var C1=pick([100,200,220,300]),C2=pick([100,200,220,300]),Vs=pick([6,9,12]);
+ var V1=Vs*C2/(C1+C2);var o=makeOpts(V1,[Vs-V1,Vs*C1/(C1+C2),Vs/2],"V");
+ return{q:"Dua kapasitor C₁ = "+C1+" µF dan C₂ = "+C2+" µF dirangkai SERI lalu dihubungkan ke sumber Vs = "+Vs+" V. Tegangan pada C₁ adalah…",opts:o.opts,ans:o.ans,exp:"Seri: Q sama → V₁ = Vs·C₂/(C₁+C₂) = "+f2(V1)+" V."};}
+function qE(){var C=pick([100,220,470]),V=pick([6,9,12]);
+ var E=0.5*C*V*V/1000;var o=makeOpts(E,[E*2,E/2,E/4],"mJ");
+ return{q:"Kapasitor C = "+C+" µF bermuatan hingga tegangan V = "+V+" V. Energi yang tersimpan adalah…",opts:o.opts,ans:o.ans,exp:"E = ½·C·V² = ½·"+C+"µ·"+(V*V)+" = "+f2(E)+" mJ."};}
+function qTau(){var R=pick([10,20,47,100]),C=pick([100,220,470]);
+ var t=R*C/1000;var o=makeOpts(t,[t/2,t*2,(R+C)/1000],"s");
+ return{q:"Rangkaian RC dengan R = "+R+" kΩ dan C = "+C+" µF. Konstanta waktu τ rangkaian adalah…",opts:o.opts,ans:o.ans,exp:"τ = R × C = "+R+"kΩ × "+C+"µF = "+f2(t)+" s."};}
+var CONC=[
+ {q:"Dua kapasitor disusun seri. Kapasitas pengganti keduanya…",opts:["Lebih kecil dari kapasitas terkecil","Lebih besar dari kapasitas terbesar","Sama dengan jumlah keduanya","Sama dengan rata-ratanya"],ans:0,exp:"Seri: 1/Ceq = 1/C₁+1/C₂ sehingga Ceq lebih kecil dari yang terkecil."},
+ {q:"Pada susunan paralel, besaran yang SAMA pada setiap kapasitor adalah…",opts:["Tegangan","Muatan","Energi","Kapasitas"],ans:0,exp:"Paralel: semua kaki terhubung ke dua node yang sama → V sama."},
+ {q:"Energi yang tersimpan dalam kapasitor bermuatan dinyatakan dengan rumus…",opts:["E = ½·C·V²","E = C·V","E = V/C","E = ½·C/V"],ans:0,exp:"E = ½CV² = ½QV = Q²/2C."},
+ {q:"Satuan kapasitas kapasitor dalam SI adalah…",opts:["Farad","Volt","Coulomb per detik","Ohm"],ans:0,exp:"C = Q/V → coulomb/volt = farad."},
+ {q:"Konstanta waktu τ pada rangkaian RC sama dengan…",opts:["R × C","R / C","R + C","1/(R×C)"],ans:0,exp:"τ = R·C menentukan kecepatan pengisian/pengosongan."},
+ {q:"Fungsi kapasitor pada catu daya (power supply) antara lain…",opts:["Menapis/menghaluskan tegangan","Memperbesar arus","Menurunkan resistansi kabel","Mengubah AC menjadi DC sepenuhnya"],ans:0,exp:"Kapasitor menyimpan & melepaskan muatan sehingga tegangan lebih stabil (terlihat pada simulasi)."}
+];
+var CALC=[qSeriesC,qParC,qQ,qVser,qE,qTau];
+function buildSession(){
+ var conc=shuffle(CONC.slice()).slice(0,2);
+ var calcs=shuffle(CALC.slice()).slice(0,3).map(function(f){return f()});
+ return shuffle(conc.concat(calcs));
+}
+window.__QS__=null;var qi=0,qScore=0,qAnswered=false;
+function startQuizFresh(regen){
+ if(regen||!window.__QS__)window.__QS__=buildSession();
+ qi=0;qScore=0;
+ $("quizResult").style.display="none";
+ $("quizCard").style.display="block";
+ renderQ();
+}
+function renderQ(){
+ qAnswered=false;
+ var q=window.__QS__[qi];
+ $("quizProg").textContent="Soal "+(qi+1)+"/"+window.__QS__.length;
+ $("quizQ").textContent=q.q;
+ var box=$("quizOpts");box.innerHTML="";
+ q.opts.forEach(function(o,i){
+  var b=document.createElement("button");b.className="qopt";b.textContent=String.fromCharCode(65+i)+". "+o;
+  b.addEventListener("click",function(){answer(i,b)});
+  box.appendChild(b);
+ });
+ $("quizFb").textContent="";
+ $("quizNext").style.display="none";
+}
+function answer(i,btn){
+ if(qAnswered)return;qAnswered=true;
+ var q=window.__QS__[qi],btns=$("quizOpts").children;
+ for(var k=0;k<btns.length;k++){btns[k].disabled=true;if(k===q.ans)btns[k].classList.add("good")}
+ if(i!==q.ans)btn.classList.add("bad");else qScore++;
+ $("quizFb").innerHTML=(i===q.ans?"<b style='color:#b8e6a0'>✔ Benar!</b> ":"<b style='color:#ff9d6b'>✘ Kurang tepat.</b> ")+q.exp;
+ $("quizNext").style.display="block";
+ $("quizNext").textContent=(qi===window.__QS__.length-1)?"Lihat Hasil →":"Lanjut →";
+}
+$("quizNext").addEventListener("click",function(){
+ qi++;
+ if(qi<window.__QS__.length)renderQ();
+ else{
+  $("quizCard").style.display="none";
+  $("quizResult").style.display="block";
+  var pct=Math.round(qScore/window.__QS__.length*100);
+  $("rsScore").textContent=qScore+" / "+window.__QS__.length+"  ("+pct+"%)";
+  window.__QS__=buildSession();
+ }
+});
+$("quizAgain").addEventListener("click",function(){startQuizFresh(false)});
+var fitScale=1,view={s:1,x:0,y:0},viewT={s:1,x:0,y:0};
+function centerT(s){return{x:(innerWidth-1300*s)/2,y:(innerHeight-950*s)/2}}
+function clampView(s,x,y){
+ s=Math.min(fitScale*8,Math.max(fitScale,s));
+ if(s<=fitScale*1.001){var c=centerT(s);return{s:s,x:c.x,y:c.y}}
+ x=Math.min(innerWidth-120,Math.max(120-1300*s,x));
+ y=Math.min(innerHeight-120,Math.max(120-950*s,y));
+ return{s:s,x:x,y:y};
+}
+function setT(s,x,y){var v=clampView(s,x,y);viewT.s=v.s;viewT.x=v.x;viewT.y=v.y}
+function applyView(){$("stage").style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.s+")"}
+function fit(){fitScale=Math.min(innerWidth/1320,innerHeight/970);var c=centerT(fitScale);
+ view={s:fitScale,x:c.x,y:c.y};viewT={s:fitScale,x:c.x,y:c.y};applyView()}
+function stagePos(ev){return{x:(ev.clientX-view.x)/view.s,y:(ev.clientY-view.y)/view.s}}
+function zoomAt(f,mx,my){var s2=Math.min(fitScale*8,Math.max(fitScale,viewT.s*f));var k=s2/viewT.s;
+ setT(s2,mx-k*(mx-viewT.x),my-k*(my-viewT.y))}
+$("zIn").addEventListener("click",function(){zoomAt(1.3,innerWidth/2,innerHeight/2)});
+$("zOut").addEventListener("click",function(){zoomAt(1/1.3,innerWidth/2,innerHeight/2)});
+$("zReset").addEventListener("click",function(){fit();toast("⌂ Tampilan direset")});
+var sb=$("stageBox"),gest={pts:new Map(),mode:null,start:null,prevD:0,prevM:null};
+function isInteractive(t){return t.closest&&t.closest(".compG,.wireHit,.endHandle,.plugHandle,.slot,.wslot,button,.vbtn,.cbtn,.ebtn,#swPanel,#toolbar,#fsBtn,#viewCtl,#navbar")}
+sb.addEventListener("pointerdown",function(ev){
+ if(isInteractive(ev.target))return;
+ if(wireColor&&ev.target.closest("#board"))return;
+ gest.pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+ try{sb.setPointerCapture(ev.pointerId)}catch(e){}
+ if(gest.pts.size===1){gest.mode="pan";gest.start={x:ev.clientX,y:ev.clientY,vx:viewT.x,vy:viewT.y}}
+ else if(gest.pts.size===2){gest.mode="pinch";var a=Array.from(gest.pts.values());
+  gest.prevD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  gest.prevM={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
+ ev.preventDefault();
+});
+sb.addEventListener("pointermove",function(ev){
+ if(!gest.pts.has(ev.pointerId))return;
+ gest.pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+ if(gest.mode==="pan"&&gest.pts.size===1){
+  setT(viewT.s,gest.start.vx+(ev.clientX-gest.start.x),gest.start.vy+(ev.clientY-gest.start.y));
+ }else if(gest.mode==="pinch"&&gest.pts.size>=2){
+  var a=Array.from(gest.pts.values());
+  var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  var m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+  if(gest.prevD>0){
+   var s2=Math.min(fitScale*8,Math.max(fitScale,viewT.s*(d/gest.prevD)));
+   var k=s2/viewT.s;
+   setT(s2,m.x-k*(gest.prevM.x-viewT.x),m.y-k*(gest.prevM.y-viewT.y));
+  }
+  gest.prevD=d;gest.prevM=m;
+ }
+});
+function endPt(ev){gest.pts.delete(ev.pointerId);
+ if(gest.pts.size===1){var a=Array.from(gest.pts.values())[0];gest.mode="pan";gest.start={x:a.x,y:a.y,vx:viewT.x,vy:viewT.y}}
+ else if(gest.pts.size===0){gest.mode=null}
+ else if(gest.pts.size===2){var b=Array.from(gest.pts.values());gest.prevD=Math.hypot(b[0].x-b[1].x,b[0].y-b[1].y);gest.prevM={x:(b[0].x+b[1].x)/2,y:(b[0].y+b[1].y)/2}}
+}
+sb.addEventListener("pointerup",endPt);sb.addEventListener("pointercancel",endPt);
+sb.addEventListener("wheel",function(ev){ev.preventDefault();zoomAt(ev.deltaY<0?1.15:1/1.15,ev.clientX,ev.clientY)},{passive:false});
+function toggleFS(){var d=document;
+ if(!d.fullscreenElement&&!d.webkitFullscreenElement&&!d.msFullscreenElement){
+  var e=d.documentElement;
+  if(e.requestFullscreen)e.requestFullscreen();
+  else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();
+  else if(e.msRequestFullscreen)e.msRequestFullscreen();
+ }else{
+  if(d.exitFullscreen)d.exitFullscreen();
+  else if(d.webkitExitFullscreen)d.webkitExitFullscreen();
+  else if(d.msExitFullscreen)d.msExitFullscreen();
+ }
+}
+function fsLabel(){var on=document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement;
+ $("fsBtn").textContent=on?"🡼 KELUAR LAYAR PENUH":"⛶ LAYAR PENUH"}
+$("fsBtn").addEventListener("click",toggleFS);
+document.addEventListener("fullscreenchange",fsLabel);
+document.addEventListener("webkitfullscreenchange",fsLabel);
+function orientHint(){if(!loadingDone)return;if(innerHeight>innerWidth)toast("📱 Potret: cubit untuk zoom, seret latar untuk geser — disarankan lanskap",4000)}
+addEventListener("resize",function(){fit();orientHint()});
+(function(){var c=$("dust"),x=c.getContext("2d"),P=[],N=innerWidth<900?25:55;
+ function rs(){c.width=innerWidth;c.height=innerHeight}addEventListener("resize",rs);rs();
+ for(var i=0;i<N;i++)P.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.4,s:Math.random()*.25+.06,p:Math.random()*6.28});
+ (function loop(){x.clearRect(0,0,c.width,c.height);
+  for(var j=0;j<P.length;j++){var q=P[j];q.y-=q.s;q.p+=.01;q.x+=Math.sin(q.p)*.2;if(q.y<-4){q.y=c.height+4;q.x=Math.random()*c.width}
+   var a=.10+.10*Math.sin(q.p*2);x.beginPath();x.arc(q.x,q.y,q.r,0,6.28);x.fillStyle="rgba(255,220,160,"+a+")";x.fill()}
+  requestAnimationFrame(loop)})();})();
+var COLS=24,PX=18;
+var ROWY={TP:16,TN:36,a:70,b:92,c:114,d:136,e:158,f:190,g:212,h:234,i:256,j:278,BP:308,BN:328};
+var TOPROWS={TP:1,TN:1,a:1,b:1,c:1,d:1,e:1};
+var MIR={TP:"BP",TN:"BN",a:"f",b:"g",c:"h",d:"i",e:"j",f:"a",g:"b",h:"c",i:"d",j:"e",BP:"TP",BN:"TN"};
+var holes=[],holeMap={};
+function stageXY(el){var x=0,y=0,n=el;while(n&&n.id!=="stage"){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{x:x+el.offsetWidth/2,y:y+el.offsetHeight/2}}
+(function(){var b=$("board");
+ for(var r in ROWY)for(var c=0;c<COLS;c++){
+  var id=r+"_"+c;
+  var node=(r==="TP"||r==="TN"||r==="BP"||r==="BN")?r:((TOPROWS[r]?"T":"B")+c);
+  var el=document.createElement("div");el.className="hole";el.style.left=(24+c*PX)+"px";el.style.top=ROWY[r]+"px";b.appendChild(el);
+  var h={id:id,row:r,col:c,x:0,y:0,node:node,el:el};holes.push(h);holeMap[id]=h;
+ }})();
+function nearestHole(x,y){var best=null,bd=1e9;for(var i=0;i<holes.length;i++){var h=holes[i],d=(h.x-x)*(h.x-x)+(h.y-y)*(h.y-y);if(d<bd){bd=d;best=h}}return bd<1600?best:null}
+function clearHL(){for(var i=0;i<holes.length;i++){holes[i].el.classList.remove("hl-ok");holes[i].el.classList.remove("hl-bad")}}
+var comps=[],wires=[],nid=1,selObj=null,wireColor=null;
+var switchOn=false,mains=false,Vs=9,running=false,paused=false,simT=0,Vc=0,curI=0,lampB=0;
+var R_CH=4000,R_LM=20000;
+var plug={plus:{hole:null,x:0,y:0},minus:{hole:null,x:0,y:0}};
+var ANCH={plus:{x:0,y:0},minus:{x:0,y:0}};
+var SWB={x:0,y:0};
+var SOCK={x:0,y:0};
+var AN={capEdges:[],issues:[],jenis:"—",Ceq:0,coeff:{},chargePath:false,dischargePath:false,lampDirect:false,short:false,lamp:null,lampRef:null,status:"—",pA:null,pB:null,srcP:null,srcN:null,power:false,polBad:[],over:[]};
+function UF(){this.p={}}
+UF.prototype.find=function(x){var p=this.p;if(!(x in p))p[x]=x;var r=x;while(p[r]!==r)r=p[r];var c=x;while(p[c]!==r){var n=p[c];p[c]=r;c=n}return r};
+UF.prototype.union=function(a,b){var ra=this.find(a),rb=this.find(b);if(ra!==rb)this.p[ra]=rb};
+var ov=$("overlay");
+var defs=S("defs",{},ov);var fl=S("filter",{id:"blur1"},defs);S("feGaussianBlur",{stdDeviation:"8"},fl);
+var gMains=S("g",{},ov),gPlugs=S("g",{},ov),gWires=S("g",{},ov),gComps=S("g",{},ov),gPrev=S("g",{},ov);
+var CAPS=[
+ {kind:"electro",val:10},
+ {kind:"ceramic",val:47},
+ {kind:"electro",val:100},
+ {kind:"film",val:220},
+ {kind:"electro",val:470},
+ {kind:"electro",val:1000},
+ {kind:"electro",val:47,rated:6},
+ {kind:"electro",val:220,rated:9},
+ {kind:"electro",val:470,rated:12}];
+var LEDS=[{color:"#ff4433",name:"Lampu Merah"},{color:"#ffd23a",name:"Lampu Kuning"}];
+function capSVG(kind,val,rated){
+ var g="";
+ if(kind==="electro")g='<rect x="-9" y="-22" width="18" height="36" rx="4" fill="#1d2a4a" stroke="#0a1226"/><rect x="-9" y="-22" width="6" height="36" fill="#3a4a72" opacity=".8"/><line x1="-4" y1="14" x2="-4" y2="24" stroke="#c9a869" stroke-width="2"/><line x1="4" y1="14" x2="4" y2="24" stroke="#c9a869" stroke-width="2"/><text x="2" y="-6" font-size="7.5" fill="#e8d9b5" text-anchor="middle">'+val+'</text>'+(rated?'<text x="2" y="3" font-size="7" fill="#ffb37a" text-anchor="middle">'+rated+'V</text>':'<text x="2" y="4" font-size="6.5" fill="#9fe09f" text-anchor="middle">+</text>');
+ else if(kind==="ceramic")g='<ellipse cx="0" cy="0" rx="11" ry="9" fill="#d98a3a" stroke="#8a4c12"/><line x1="-4" y1="8" x2="-4" y2="22" stroke="#c9a869" stroke-width="2"/><line x1="4" y1="8" x2="4" y2="22" stroke="#c9a869" stroke-width="2"/><text x="0" y="2" font-size="7" fill="#5a2c08" text-anchor="middle">'+val+'</text>';
+ else g='<rect x="-13" y="-9" width="26" height="18" rx="3" fill="#2e7a4a" stroke="#123a20"/><line x1="-6" y1="9" x2="-6" y2="22" stroke="#c9a869" stroke-width="2"/><line x1="6" y1="9" x2="6" y2="22" stroke="#c9a869" stroke-width="2"/><text x="0" y="3" font-size="7" fill="#d8f0dc" text-anchor="middle">'+val+'</text>';
+ return '<svg width="58" height="66" viewBox="-30 -35 60 70">'+g+'</svg>';
+}
+(function(){var t=$("capTray");
+ CAPS.forEach(function(c,i){var d=document.createElement("div");d.className="slot";
+  d.style.left=(6+(i%3)*66)+"px";d.style.top=(6+Math.floor(i/3)*96)+"px";
+  d.innerHTML=capSVG(c.kind,c.val,c.rated);
+  d.setAttribute("data-tip","Kapasitor "+c.val+" µF"+(c.rated?" / "+c.rated+"V — BATAS TEGANGAN "+c.rated+"V (lebih → rusak!)":" (tanpa rating)")+" • seret ke breadboard");
+  d.addEventListener("pointerdown",function(ev){ev.preventDefault();spawnComp("cap",c,ev)});
+  t.appendChild(d);});
+ var l=$("ledArea");
+ LEDS.forEach(function(c,i){var d=document.createElement("div");d.className="slot";
+  d.style.left=(4+i*100)+"px";d.style.top="14px";
+  d.innerHTML='<svg width="90" height="120" viewBox="-45 -50 90 120"><circle cx="0" cy="-8" r="16" fill="'+c.color+'" opacity=".95"/><circle cx="-5" cy="-14" r="5" fill="#fff" opacity=".6"/><line x1="-6" y1="8" x2="-6" y2="52" stroke="#c9a869" stroke-width="2.5"/><line x1="6" y1="8" x2="6" y2="52" stroke="#c9a869" stroke-width="2.5"/></svg>';
+  d.setAttribute("data-tip",c.name+" — indikator energi terang • seret ke breadboard");
+  d.addEventListener("pointerdown",function(ev){ev.preventDefault();spawnComp("led",c,ev)});
+  l.appendChild(d);});
+ var wb=$("wireBox"),cols=[["#d43a2a","MERAH"],["#222","HITAM"],["#2c6ad4","BIRU"],["#2e9a4a","HIJAU"],["#d4b23a","KUNING"]];
+ cols.forEach(function(c,i){var d=document.createElement("div");d.className="wslot";d.style.left=(8+i*38)+"px";
+  d.innerHTML='<svg width="28" height="96" viewBox="0 0 28 96"><path d="M14 6 C 4 28, 24 48, 14 74" fill="none" stroke="'+c[0]+'" stroke-width="5" stroke-linecap="round"/></svg><small>'+c[1]+'</small>';
+  d.setAttribute("data-tip","Kabel jumper "+c[1].toLowerCase()+" — klik, lalu seret di breadboard dari lubang ke lubang");
+  d.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+   var all=document.querySelectorAll(".wslot");for(var i2=0;i2<all.length;i2++)all[i2].classList.remove("sel");
+   if(wireColor===c[0]){wireColor=null;toast("Mode kabel nonaktif")}
+   else{wireColor=c[0];d.classList.add("sel");toast("Mode kabel AKTIF: seret dari lubang awal ke lubang tujuan")}
+  });
+  wb.appendChild(d);});
+ document.querySelectorAll(".ticks").forEach(function(g){for(var i=0;i<=10;i++){var a=(-60+12*i)*Math.PI/180;
+  S("line",{x1:80+Math.sin(a)*56,y1:78-Math.cos(a)*56,x2:80+Math.sin(a)*62,y2:78-Math.cos(a)*62},g)}});
+})();
+function makeComp(type,tpl){
+ var c={id:nid++,type:type,kind:tpl.kind||null,val:tpl.val||0,rated:tpl.rated||0,color:tpl.color||null,name:tpl.name||null,orient:"V",holeA:null,holeB:null,fx:0,fy:0,placed:false,dragging:false,valid:false,_kv:1,_over:false,_lb:-1,g:S("g",{class:"compG"},gComps)};
+ c.g.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+  try{c.g.setPointerCapture(ev.pointerId)}catch(e){}
+  dragComp(c,ev,false)});
+ c.g.addEventListener("dblclick",function(ev){
+  ev.preventDefault();
+  if(c.placed) return;
+  rotateComp(c);
+ });
+ comps.push(c);return c;
+}
+function spawnComp(type,tpl,ev){var c=makeComp(type,tpl);dragComp(c,ev,true)}
+function snapB(hA,orient){
+ if(!hA)return null;
+ if(orient==="H"){var c2=hA.col+3;if(c2>=COLS)c2=hA.col-3;if(c2<0)return null;return holeMap[hA.row+"_"+c2]}
+ return holeMap[MIR[hA.row]+"_"+hA.col];
+}
+function dragComp(c,ev,immediate){
+ var pid=ev.pointerId;
+ var start=stagePos(ev),moved=!!immediate;
+ if(moved)c.dragging=true;
+ var move=function(p){c.fx=p.x;c.fy=p.y;var o=c.orient==="H"?{x:36,y:0}:{x:0,y:50};
+  var hA=nearestHole(p.x-o.x,p.y-o.y),hB=hA?snapB(hA,c.orient):null;
+  clearHL();if(hA&&hB){var ok=hA.node!==hB.node;hA.el.classList.add(ok?"hl-ok":"hl-bad");hB.el.classList.add(ok?"hl-ok":"hl-bad")}
+  c._drag={hA:hA,hB:hB};renderComp(c)};
+ if(moved)move(start);
+ var mv=function(e2){if(e2.pointerId!==pid)return;var p=stagePos(e2);
+  if(!moved){if(Math.hypot(p.x-start.x,p.y-start.y)>6){moved=true;c.dragging=true;selectObj(null)}else return}
+  move(p)};
+ var up=function(e2){if(e2.pointerId!==pid)return;
+  if(immediate){window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up)}
+  else{c.g.removeEventListener("pointermove",mv);c.g.removeEventListener("pointerup",up);c.g.removeEventListener("pointercancel",up)}
+  clearHL();
+  if(!moved){c.dragging=false;selectObj(c);positionToolbar();return}
+  c.dragging=false;var d=c._drag;c._drag=null;
+  if(d&&d.hA&&d.hB){c.holeA=d.hA;c.holeB=d.hB;c.placed=true;c.valid=d.hA.node!==d.hB.node;
+   toast(c.valid?"✓ Komponen terpasang (snap ke lubang)":"⚠ Kedua kaki pada node sama — komponen tershort");
+  }else if(!c.placed){removeComp(c);toast("Komponen dikembalikan ke baki")}
+  recompute();renderComp(c);positionToolbar();
+ };
+ if(immediate){window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)}
+ else{c.g.addEventListener("pointermove",mv);c.g.addEventListener("pointerup",up);c.g.addEventListener("pointercancel",up)}
+}
+function rotateComp(c){
+ if(!c.placed)return;
+ c.orient=c.orient==="V"?"H":"V";
+ var hB=snapB(c.holeA,c.orient);
+ if(!hB){c.orient=c.orient==="V"?"H":"V";toast("Tidak dapat memutar di posisi ini");return}
+ c.holeB=hB;c.valid=c.holeA.node!==c.holeB.node;
+ recompute();renderComp(c);toast("Orientasi: "+(c.orient==="H"?"Horizontal":"Vertikal"));
+}
+function removeComp(c){var i=comps.indexOf(c);if(i>=0)comps.splice(i,1);if(c.g.parentNode)c.g.parentNode.removeChild(c.g);if(selObj===c)selectObj(null)}
+function renderComp(c){
+ var g=c.g;while(g.firstChild)g.removeChild(g.firstChild);
+ var mounted=c.placed&&!c.dragging&&c.holeA&&c.holeB;
+ var pa,pb;
+ if(mounted){pa={x:c.holeA.x,y:c.holeA.y};pb={x:c.holeB.x,y:c.holeB.y}}
+ else{var o=c.orient==="H"?{x:36,y:0}:{x:0,y:50};pa={x:c.fx-o.x,y:c.fy-o.y};pb={x:c.fx+o.x,y:c.fy+o.y}}
+ var mx=(pa.x+pb.x)/2,my=(pa.y+pb.y)/2,ang=Math.atan2(pb.y-pa.y,pb.x-pa.x)*180/Math.PI,d=Math.hypot(pb.x-pa.x,pb.y-pa.y)/2;
+ var body="";
+ if(c.type==="cap"){
+  if(c.kind==="electro")body='<rect x="-11" y="-22" width="22" height="42" rx="5" fill="#1d2a4a" stroke="#0a1226" stroke-width="1.5"/><rect x="3" y="-22" width="8" height="42" fill="#3a4a72" opacity=".85"/><text x="-2" y="-8" font-size="8" fill="#e8d9b5" text-anchor="middle">'+c.val+'µF</text>'+(c.rated?'<text x="-2" y="2" font-size="7.5" fill="#ffb37a" text-anchor="middle">'+c.rated+'V</text>':'')+'<text x="-2" y="14" font-size="7" fill="#9fe09f" text-anchor="middle">+</text>';
+  else if(c.kind==="ceramic")body='<ellipse cx="0" cy="0" rx="13" ry="11" fill="#d98a3a" stroke="#8a4c12" stroke-width="1.5"/><text x="0" y="3" font-size="8" fill="#5a2c08" text-anchor="middle">'+c.val+'</text>';
+  else body='<rect x="-15" y="-11" width="30" height="22" rx="4" fill="#2e7a4a" stroke="#123a20" stroke-width="1.5"/><text x="0" y="3" font-size="8" fill="#d8f0dc" text-anchor="middle">'+c.val+'µF</text>';
+ }else{
+  var b=(AN.lampRef===c)?lampB:0;
+  var glow=b>0.02?'<circle cx="0" cy="0" r="'+(24+44*b)+'" fill="'+c.color+'" opacity="'+(0.6*b)+'" filter="url(#blur1)"/>':"";
+  var hot=b>0.02?'<circle cx="0" cy="0" r="'+(5+7*b)+'" fill="#fff8d0" opacity="'+(0.85*b)+'"/>':"";
+  body=glow+'<circle cx="0" cy="0" r="13" fill="'+c.color+'" stroke="rgba(0,0,0,.4)"/>'+hot+'<circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".6"/>';
+ }
+ var lc=c.valid?"#c9a869":"#ff5a3a";
+ var lcD=c.valid?"#5d4522":"#7a1f12";
+ var lg=S("g",{transform:"translate("+mx+","+my+") rotate("+ang+")"},g);
+ S("ellipse",{cx:0,cy:5,rx:20,ry:9,fill:"#000",opacity:.3,filter:"url(#blur1)"},lg);
+ S("line",{x1:-d+2,y1:0,x2:-13,y2:0,stroke:lcD,"stroke-width":3.6,"stroke-linecap":"round"},lg);
+ S("line",{x1:-d+2,y1:0,x2:-13,y2:0,stroke:lc,"stroke-width":2,"stroke-linecap":"round"},lg);
+ S("line",{x1:13,y1:0,x2:d-2,y2:0,stroke:lcD,"stroke-width":3.6,"stroke-linecap":"round"},lg);
+ S("line",{x1:13,y1:0,x2:d-2,y2:0,stroke:lc,"stroke-width":2,"stroke-linecap":"round"},lg);
+ var bg=S("g",{},lg);bg.innerHTML=body;
+ if(c.type==="cap"&&c._over){
+  S("circle",{cx:0,cy:0,r:26,fill:"#ff5a3a",opacity:.45,filter:"url(#blur1)"},lg);
+  S("path",{d:"M-5 -26 L-1 -18 L-6 -13 L0 -5",stroke:"#fff","stroke-width":1.5,fill:"none"},lg);
+  S("circle",{cx:7,cy:-30,r:5,fill:"#999",opacity:.35,filter:"url(#blur1)"},lg);
+  S("circle",{cx:-3,cy:-38,r:7,fill:"#888",opacity:.25,filter:"url(#blur1)"},lg);
+  S("text",{x:0,y:-30,"text-anchor":"middle","font-size":"13",fill:"#ff5a3a"},lg).textContent="⚠";
+ }
+ if(mounted){
+  S("circle",{cx:-d,cy:0,r:4.8,fill:"#241c12"},lg);
+  S("circle",{cx:-d,cy:0,r:2.7,fill:"#0c0805"},lg);
+  S("circle",{cx:-d,cy:0,r:4.8,fill:"none",stroke:"rgba(255,240,200,.25)","stroke-width":1},lg);
+  S("circle",{cx:d,cy:0,r:4.8,fill:"#241c12"},lg);
+  S("circle",{cx:d,cy:0,r:2.7,fill:"#0c0805"},lg);
+  S("circle",{cx:d,cy:0,r:4.8,fill:"none",stroke:"rgba(255,240,200,.25)","stroke-width":1},lg);
+ }else{
+  S("circle",{cx:-d,cy:0,r:3,fill:lc},lg);
+  S("circle",{cx:d,cy:0,r:3,fill:lc},lg);
+ }
+ S("title",{},g).textContent=c.type==="cap"?("Kapasitor "+c.val+" µF"+(c.rated?" / "+c.rated+"V (BATAS)":"")+" — Menyimpan & menstabilkan tegangan"):(c.name||"Lampu");
+}
+function wirePath(x1,y1,x2,y2){var L=Math.hypot(x2-x1,y2-y1);var sag=Math.min(40,L*.25)+6;
+ return "M"+x1+" "+y1+" Q "+(x1+x2)/2+" "+((y1+y2)/2+sag)+" "+x2+" "+y2}
+function addWire(color,hA,hB){
+ var w={id:nid++,color:color,holeA:hA,holeB:hB,
+ path:S("path",{fill:"none",stroke:color,"stroke-width":4.5,"stroke-linecap":"round"},gWires),
+ hit:S("path",{fill:"none",stroke:"rgba(0,0,0,0)","stroke-width":16,class:"wireHit"},gWires),
+ e1:S("circle",{r:4,fill:"#c9a869"},gWires),e2:S("circle",{r:4,fill:"#c9a869"},gWires),
+ h1:S("circle",{r:10,fill:"rgba(0,0,0,0)",class:"endHandle"},gWires),
+ h2:S("circle",{r:10,fill:"rgba(0,0,0,0)",class:"endHandle"},gWires)};
+ w.hit.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();selectObj(w);toast("Kabel dipilih — gunakan ✕ untuk menghapus")});
+ wireEndDown(w,"holeA",w.h1);
+ wireEndDown(w,"holeB",w.h2);
+ wires.push(w);renderWire(w);return w;
+}
+function wireEndDown(w,key,el){
+ el.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+  try{el.setPointerCapture(ev.pointerId)}catch(e){}
+  var pid=ev.pointerId,other=w[key==="holeA"?"holeB":"holeA"],orig=w[key];
+  var mv=function(e2){if(e2.pointerId!==pid)return;var q=stagePos(e2),h=nearestHole(q.x,q.y);
+   clearHL();if(h)h.el.classList.add(h.node!==other.node?"hl-ok":"hl-bad");
+   w[key]=h||{x:q.x,y:q.y};renderWire(w)};
+  var up=function(e2){if(e2.pointerId!==pid)return;
+   el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);clearHL();
+   var q=stagePos(e2),h=nearestHole(q.x,q.y);
+   if(h&&h!==other&&h.node!==other.node){w[key]=h;toast("✓ Ujung kabel dipindahkan")}
+   else{w[key]=orig;toast("⚠ Ujung kabel kembali (node sama/invalid)")}
+   recompute();renderWire(w)};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+ });
+}
+function renderWire(w){var a=w.holeA,b=w.holeB,d=wirePath(a.x,a.y,b.x,b.y);
+ w.path.setAttribute("d",d);w.hit.setAttribute("d",d);
+ w.e1.setAttribute("cx",a.x);w.e1.setAttribute("cy",a.y);w.e2.setAttribute("cx",b.x);w.e2.setAttribute("cy",b.y);
+ w.h1.setAttribute("cx",a.x);w.h1.setAttribute("cy",a.y);w.h2.setAttribute("cx",b.x);w.h2.setAttribute("cy",b.y)}
+function removeWire(w){var i=wires.indexOf(w);if(i>=0)wires.splice(i,1);
+ [w.path,w.hit,w.e1,w.e2,w.h1,w.h2].forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+ if(selObj===w)selectObj(null)}
+$("board").addEventListener("pointerdown",function(ev){
+ if(!wireColor)return;ev.preventDefault();ev.stopPropagation();
+ try{$("board").setPointerCapture(ev.pointerId)}catch(e){}
+ var pid=ev.pointerId;
+ var p=stagePos(ev),hA=nearestHole(p.x,p.y);if(!hA){toast("Mulai kabel tepat di lubang");return}
+ hA.el.classList.add("hl-ok");
+ var prev=S("path",{fill:"none",stroke:wireColor,"stroke-width":4.5,"stroke-dasharray":"6 5",opacity:.85},gPrev);
+ var mv=function(e2){if(e2.pointerId!==pid)return;var q=stagePos(e2);prev.setAttribute("d",wirePath(hA.x,hA.y,q.x,q.y));
+  var h=nearestHole(q.x,q.y);clearHL();hA.el.classList.add("hl-ok");if(h)h.el.classList.add(h.node!==hA.node?"hl-ok":"hl-bad")};
+ var up=function(e2){if(e2.pointerId!==pid)return;
+  $("board").removeEventListener("pointermove",mv);$("board").removeEventListener("pointerup",up);$("board").removeEventListener("pointercancel",up);
+  if(prev.parentNode)prev.parentNode.removeChild(prev);clearHL();
+  var q=stagePos(e2),hB=nearestHole(q.x,q.y);
+  if(hB&&hB!==hA){if(hB.node===hA.node)toast("⚠ Kedua ujung pada node sama — kabel tidak berguna");
+   else{addWire(wireColor,hA,hB);recompute();toast("✓ Kabel jumper terpasang")}}
+  else toast("Kabel dibatalkan");
+ };
+ $("board").addEventListener("pointermove",mv);$("board").addEventListener("pointerup",up);$("board").addEventListener("pointercancel",up);
+});
+/* ===== PERBAIKAN UTAMA: renderPlugs yang stabil saat drag =====
+   Elemen SVG (path & circle) tidak lagi dihapus ulang saat drag.
+   Saat drag, elemen SVG diupdate langsung (atribut d/cx/cy),
+   sehingga setPointerCapture tetap aktif sepanjang drag. */
+function renderPlugs(){
+ while(gPlugs.firstChild)gPlugs.removeChild(gPlugs.firstChild);
+ [["plus","#d43a2a"],["minus","#222"]].forEach(function(pr){
+  var key=pr[0],col=pr[1],a=ANCH[key],pl=plug[key];
+  var ex=pl.hole?pl.hole.x:pl.x,ey=pl.hole?pl.hole.y:pl.y;
+  if(!pl.hole&&ex===0&&ey===0){ex=a.x-40;ey=a.y+10;pl.x=ex;pl.y=ey}
+  var path=S("path",{d:wirePath(a.x,a.y,ex,ey),fill:"none",stroke:col,"stroke-width":5,"stroke-linecap":"round"},gPlugs);
+  var h=S("circle",{cx:ex,cy:ey,r:11,fill:col,stroke:"#c9a869","stroke-width":2,class:"plugHandle"},gPlugs);
+  // Simpan referensi elemen agar bisa diupdate saat drag tanpa render ulang
+  pl._path=path;pl._handle=h;pl._anchor=a;
+  S("title",{},h).textContent=key==="plus"?"Steker "+(key==="plus"?"+":"−")+" : seret ke lubang breadboard":"Steker "+(key==="plus"?"+":"−")+" : seret ke lubang breadboard";
+  h.addEventListener("pointerdown",function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   try{h.setPointerCapture(ev.pointerId)}catch(e){}
+   var pid=ev.pointerId;
+   var mv=function(e2){
+    if(e2.pointerId!==pid)return;
+    var q=stagePos(e2);
+    pl.x=q.x;pl.y=q.y;
+    var hh=nearestHole(q.x,q.y);
+    clearHL();if(hh)hh.el.classList.add("hl-ok");
+    // Update elemen SVG langsung (TANPA hapus ulang) → pointer capture tetap aktif
+    path.setAttribute("d",wirePath(a.x,a.y,q.x,q.y));
+    h.setAttribute("cx",q.x);h.setAttribute("cy",q.y);
+   };
+   var up=function(e2){
+    if(e2.pointerId!==pid)return;
+    h.removeEventListener("pointermove",mv);
+    h.removeEventListener("pointerup",up);
+    h.removeEventListener("pointercancel",up);
+    clearHL();
+    var q=stagePos(e2),hh=nearestHole(q.x,q.y);
+    if(hh){pl.hole=hh;toast("✓ Steker "+(key==="plus"?"+":"−")+" terhubung ke breadboard")}
+    else{pl.hole=null;pl.x=q.x;pl.y=q.y;toast("Steker "+(key==="plus"?"+":"−")+" dilepas")}
+    recompute();renderPlugs();
+   };
+   h.addEventListener("pointermove",mv);
+   h.addEventListener("pointerup",up);
+   h.addEventListener("pointercancel",up);
+  });
+ });
+}
+function renderMains(){
+ while(gMains.firstChild)gMains.removeChild(gMains.firstChild);
+ var px=mains?SOCK.x:SOCK.x-70,py=mains?SOCK.y:SOCK.y+52;
+ S("path",{d:wirePath(SWB.x,SWB.y,px,py-14),fill:"none",stroke:"#241812","stroke-width":7,"stroke-linecap":"round"},gMains);
+ var g=S("g",{class:"plugHandle"},gMains);
+ g.innerHTML='<rect x="-17" y="-14" width="34" height="26" rx="6" fill="#2b2b2e" stroke="#c9a869" stroke-width="1.5"/>'+
+  (mains?'':'<rect x="-8" y="-24" width="4" height="10" fill="#c9a869"/><rect x="4" y="-24" width="4" height="10" fill="#c9a869"/>')+
+  '<circle cx="0" cy="0" r="26" fill="rgba(0,0,0,0)"/>';
+ g.setAttribute("transform","translate("+px+","+py+")");
+ S("title",{},g).textContent=mains?"Kabel daya TERCOLOK di STOP KONTAK — klik untuk cabut":"Kabel daya belum dicolok — klik untuk colokkan ke STOP KONTAK";
+ g.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+  mains=!mains;renderMains();recompute();
+  toast(mains?"🔌 Kabel daya TERCOLOK ke STOP KONTAK — sumber siap":"Kabel daya dicabut — sumber mati")});
+ S("circle",{cx:SOCK.x+100,cy:SOCK.y-30,r:6,fill:mains?"#7CFC7C":"#4a2a2a",stroke:"#2c1c08"},gMains);
+ if(mains)S("circle",{cx:SOCK.x+100,cy:SOCK.y-30,r:12,fill:"#7CFC7C",opacity:.35,filter:"url(#blur1)"},gMains);
+ S("text",{x:SOCK.x+100,y:SOCK.y-42,"text-anchor":"middle","font-size":"9",fill:"#efe0bd"},gMains).textContent="POWER";
+}
+function setMains(v){mains=v;renderMains()}
+function setSwitch(v){switchOn=v;$("swPanel").classList.toggle("on",v);$("swState").textContent=v?"ON":"OFF"}
+$("swPanel").addEventListener("pointerdown",function(ev){ev.preventDefault();
+ setSwitch(!switchOn);recompute();toast(switchOn?"⚡ Saklar ON":"Saklar OFF — "+(AN.Ceq>0?"kapasitor membuang energi lewat lampu (meredup perlahan)":"tanpa kapasitor: lampu mati INSTAN"))});
+document.querySelectorAll(".vbtn").forEach(function(b){b.addEventListener("click",function(){
+ document.querySelectorAll(".vbtn").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
+ Vs=+b.getAttribute("data-v");recompute();toast("Tegangan sumber: "+Vs+" V DC")})});
+function objCenter(o){
+ if(o.holeA&&o.holeB)return{x:(o.holeA.x+o.holeB.x)/2,y:(o.holeA.y+o.holeB.y)/2};
+ if(o.fx)return{x:o.fx,y:o.fy};return{x:650,y:470}}
+function selectObj(o){selObj=o;var tb=$("toolbar");
+ if(!o){tb.style.display="none";return}
+ tb.style.display="flex";$("tbRot").style.display=(o.type==="cap"||o.type==="led")?"block":"none";
+ positionToolbar()}
+function positionToolbar(){if(!selObj)return;var p=objCenter(selObj);
+ $("toolbar").style.left=(p.x+22)+"px";$("toolbar").style.top=(p.y-44)+"px"}
+$("tbRot").addEventListener("click",function(){if(selObj&&selObj.type)rotateComp(selObj)});
+$("tbDel").addEventListener("click",function(){if(!selObj)return;
+ if(selObj.type)removeComp(selObj);else removeWire(selObj);recompute()});
+function recompute(){
+ var uf=new UF();
+ wires.forEach(function(w){uf.union(w.holeA.node,w.holeB.node)});
+ if(plug.minus.hole)uf.union("SRC_N",plug.minus.hole.node);
+ AN.power=mains&&switchOn;
+ if(plug.plus.hole){uf.union("SW_OUT",plug.plus.hole.node);if(AN.power)uf.union("SW_OUT","SRC_P")}
+ var net=function(n){return uf.find(n)};
+ AN.srcP=plug.plus.hole?net("SW_OUT"):null;
+ AN.srcN=plug.minus.hole?net("SRC_N"):null;
+ AN.short=!!(AN.srcP&&AN.srcN&&AN.srcP===AN.srcN);
+ AN.capEdges=[];AN.polBad=[];AN.lamp=null;AN.lampRef=null;AN.coeff={};
+ comps.forEach(function(c){
+  if(!c.placed||!c.valid)return;
+  var a=net(c.holeA.node),b=net(c.holeB.node);
+  if(c.type==="cap")AN.capEdges.push({a:a,b:b,C:c.val,ref:c});
+  else{AN.lamp={a:a,b:b,ref:c};AN.lampRef=c}
+ });
+ AN.lampDirect=!!(AN.lamp&&AN.srcP&&AN.srcN&&((AN.lamp.a===AN.srcP&&AN.lamp.b===AN.srcN)||(AN.lamp.a===AN.srcN&&AN.lamp.b===AN.srcP)));
+ AN.issues=[];
+ var termN={};
+ comps.forEach(function(c){if(c.placed&&c.valid){termN[net(c.holeA.node)]=(termN[net(c.holeA.node)]||0)+1;termN[net(c.holeB.node)]=(termN[net(c.holeB.node)]||0)+1}});
+ if(AN.srcP)termN[AN.srcP]=(termN[AN.srcP]||0)+1;
+ if(AN.srcN)termN[AN.srcN]=(termN[AN.srcN]||0)+1;
+ comps.forEach(function(c){if(c.placed&&c.valid){var a=net(c.holeA.node),b=net(c.holeB.node);
+  if(termN[a]===1||termN[b]===1)AN.issues.push((c.type==="cap"?("Kapasitor "+c.val+" µF"):"Lampu")+" memiliki kaki mengambang (belum membentuk jalur)");
+  if(c.type==="cap"&&a===b)AN.issues.push("Kapasitor "+c.val+" µF terpasang pada node yang sama (tershort)");
+  if(c.type==="cap"&&c.kind==="electro"&&AN.srcP&&AN.srcN&&a===AN.srcN&&b===AN.srcP)AN.polBad.push(c.val+" µF");
+ }});
+ if(AN.polBad.length)AN.issues.push("Polaritas terbalik pada elektrolit: "+AN.polBad.join(", "));
+ function connected(x,y,edges){if(!x||!y)return false;var adj={};edges.forEach(function(e){(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a)});
+  var q=[x],seen={};seen[x]=1;while(q.length){var n=q.shift();if(n===y)return true;(adj[n]||[]).forEach(function(m){if(!seen[m]){seen[m]=1;q.push(m)}})}return false}
+ var capOnly=AN.capEdges.filter(function(e){return e.a!==e.b});
+ AN.chargePath=!!(AN.srcP&&AN.srcN)&&connected(AN.srcP,AN.srcN,capOnly);
+ AN.dischargePath=!!AN.lamp&&connected(AN.lamp.a,AN.lamp.b,capOnly);
+ AN.pA=null;AN.pB=null;
+ if(AN.srcP&&AN.srcN){AN.pA=AN.srcP;AN.pB=AN.srcN}
+ else if(AN.lamp){AN.pA=AN.lamp.a;AN.pB=AN.lamp.b}
+ else if(capOnly.length){AN.pA=capOnly[0].a;AN.pB=capOnly[0].b}
+ AN.Ceq=0;
+ if(AN.pA&&AN.pB&&AN.pA!==AN.pB&&capOnly.length){
+  solveCeq(capOnly,AN.pA,AN.pB);
+  capOnly.forEach(function(e){var k2=e.a+"|"+e.b;e.ref._kv=(AN.coeff[k2]!==undefined)?Math.abs(AN.coeff[k2]):1;});
+ }
+ var nCap=AN.capEdges.length;
+ if(nCap===0)AN.jenis=AN.lampDirect?"TANPA KAPASITOR":"—";
+ else if(nCap===1)AN.jenis="SATU KAPASITOR";
+ else AN.jenis=classify(capOnly,AN.pA,AN.pB);
+ var complete=false;
+ if(AN.short)AN.status="HUBUNG SINGKAT";
+ else if(AN.issues.length)AN.status="KOMPONEN BELUM TERHUBUNG DENGAN BENAR";
+ else{
+  if(nCap===0)complete=AN.lampDirect;
+  else complete=AN.chargePath||AN.dischargePath;
+  if(!complete)AN.status="RANGKAIAN BELUM LENGKAP";
+  else if(!mains)AN.status="DAYA BELUM DICOLOK KE STOPKONTAK";
+  else AN.status="RANGKAIAN BERFUNGSI";
+ }
+ updateNotice();updateTable();updateSteps(true);
+ comps.forEach(function(c){c._lb=-1;});
+ comps.forEach(renderComp);
+}
+function solveCeq(edges,pA,pB){
+ var idx={},n=0;edges.forEach(function(e){if(!(e.a in idx))idx[e.a]=n++;if(!(e.b in idx))idx[e.b]=n++});
+ var A=idx[pA],B=idx[pB],unk=[];for(var i=0;i<n;i++)if(i!==A&&i!==B)unk.push(i);
+ var m=unk.length,pos={};unk.forEach(function(u,k){pos[u]=k});
+ var M=[];for(var r=0;r<m;r++)M.push(new Array(m+1).fill(0));
+ edges.forEach(function(e){var g=e.C,u=idx[e.a],v=idx[e.b];if(u===v)return;
+  var bu=(u===A)?1:(u===B)?0:null,bv=(v===A)?1:(v===B)?0:null;
+  if(bu===null&&bv===null){M[pos[u]][pos[u]]+=g;M[pos[u]][pos[v]]-=g;M[pos[v]][pos[v]]+=g;M[pos[v]][pos[u]]-=g}
+  else if(bu===null){M[pos[u]][pos[u]]+=g;M[pos[u]][m]+=g*bv}
+  else if(bv===null){M[pos[v]][pos[v]]+=g;M[pos[v]][m]+=g*bu}});
+ var v=new Array(n).fill(0);v[A]=1;v[B]=0;
+ for(var c=0;c<m;c++){var p=c;for(var r2=c+1;r2<m;r2++)if(Math.abs(M[r2][c])>Math.abs(M[p][c]))p=r2;
+  if(Math.abs(M[p][c])<1e-9)continue;var tmp=M[p];M[p]=M[c];M[c]=tmp;
+  for(var r3=c+1;r3<m;r3++){var f=M[r3][c]/M[c][c];for(var k=c;k<=m;k++)M[r3][k]-=f*M[c][k]}}
+ for(var c2=m-1;c2>=0;c2--){if(Math.abs(M[c2][c2])<1e-9){v[unk[c2]]=0;continue}
+  var s=M[c2][m];for(var k2=c2+1;k2<m;k2++)s-=M[c2][k2]*v[unk[k2]];v[unk[c2]]=s/M[c2][c2]}
+ var Q=0;edges.forEach(function(e){var u=idx[e.a],w2=idx[e.b];if(u===A)Q+=e.C*(1-v[w2]);else if(w2===A)Q+=e.C*(1-v[u])});
+ AN.Ceq=Math.max(0,Q);
+ edges.forEach(function(e){AN.coeff[e.a+"|"+e.b]=v[idx[e.a]]-v[idx[e.b]]});
+}
+function classify(edges0,pA,pB){
+ var edges=edges0.map(function(e){return{a:e.a,b:e.b,C:e.C,n:1}});
+ var uS=false,uP=false,changed=true,guard=0;
+ while(changed&&guard++<60){changed=false;
+  var grp={};edges.forEach(function(e){var k=[e.a,e.b].slice().sort().join("|");(grp[k]=grp[k]||[]).push(e)});
+  for(var k in grp){if(grp[k].length>1){var es=grp[k],C=0,n=0;es.forEach(function(e){C+=e.C;n+=e.n});
+   edges=edges.filter(function(e){return es.indexOf(e)<0});edges.push({a:es[0].a,b:es[0].b,C:C,n:n});uP=true;changed=true;break}}
+  if(changed)continue;
+  var deg={};edges.forEach(function(e){deg[e.a]=(deg[e.a]||0)+1;deg[e.b]=(deg[e.b]||0)+1});
+  for(var nd in deg){if(deg[nd]===2&&nd!==pA&&nd!==pB){var es2=edges.filter(function(e){return e.a===nd||e.b===nd});
+   if(es2.length===2){var C2=1/(1/es2[0].C+1/es2[1].C);
+    var o=function(e){return e.a===nd?e.b:e.a};
+    edges=edges.filter(function(e){return es2.indexOf(e)<0});edges.push({a:o(es2[0]),b:o(es2[1]),C:C2,n:es2[0].n+es2[1].n});uS=true;changed=true;break}}}}
+ if(edges.length===1){if(uS&&uP)return "GABUNGAN";if(uP)return "PARALEL";if(uS)return "SERI";return "PARALEL/SERI"}
+ return "GABUNGAN";
+}
+var lastSig="";
+function updateNotice(){
+ var sig=AN.status+AN.jenis+AN.capEdges.length+fmt(AN.Ceq,1)+AN.over.join()+AN.issues.join(";");
+ if(sig===lastSig)return;lastSig=sig;
+ var t=$("nTitle"),b=$("nBody");
+ if(AN.status==="RANGKAIAN BERFUNGSI"){
+  t.innerHTML='<span class="ok">✓ RANGKAIAN TERDETEKSI</span>';
+  var html="";
+  if(AN.jenis==="TANPA KAPASITOR"){
+   html='Jenis: <b>TANPA KAPASITOR</b> (pembanding)<br>Lampu: menyala <b>INSTAN</b> saat ON, mati <b>INSTAN</b> saat OFF<br>C total: 0 µF — tidak ada penyimpanan energi.';
+  }else{
+   html='Jenis: <b>'+AN.jenis+'</b><br>Jumlah Kapasitor: '+AN.capEdges.length+
+    '<br>C total: '+fmt(AN.Ceq,2)+' µF<br>Vt penuh = Vs = '+Vs+' V<br>Detail Qᵢ, V (vs rating), E di panel PERHITUNGAN.';
+  }
+  if(AN.over.length)html+='<br><span class="warn">⚠ OVERVOLTAGE: '+AN.over.join("; ")+' — melebihi batas tegangan! Risiko rusak/meledak.</span>';
+  b.innerHTML=html;
+ }else{
+  t.innerHTML='<span class="warn">⚠ RANGKAIAN BELUM BERFUNGSI</span>';
+  var html='<div class="warn">'+AN.status+'</div>Penyebab / saran:<ul>';
+  if(AN.short)html+="<li>Hubung singkat: periksa kabel + dan −.</li>";
+  AN.issues.forEach(function(i){html+="<li>"+i+"</li>"});
+  if(AN.capEdges.length===0&&!AN.lamp)html+="<li>Belum ada komponen: pasang kapasitor, atau lampu langsung ke sumber (pembanding).</li>";
+  if(AN.capEdges.length===0&&AN.lamp&&!AN.lampDirect)html+="<li>Lampu belum terhubung langsung ke jalur + dan − sumber.</li>";
+  if(AN.capEdges.length&&!AN.chargePath&&!AN.short)html+="<li>Tidak ada jalur pengisian sumber → kapasitor.</li>";
+  if(AN.capEdges.length&&!AN.dischargePath)html+="<li>Lampu belum paralel dengan jaringan kapasitor.</li>";
+  if(!plug.plus.hole||!plug.minus.hole)html+="<li>Steker +/− belum dicolokkan ke breadboard.</li>";
+  if(!mains)html+="<li>Kabel daya belum dicolok ke STOP KONTAK.</li>";
+  html+="</ul>";b.innerHTML=html;
+ }
+}
+function updateTable(){
+ var st=$("dStatus");st.textContent=AN.status;st.className=(AN.status==="RANGKAIAN BERFUNGSI")?"ok":"warn";
+ $("dJenis").textContent=AN.jenis;
+ $("dJumlah").textContent=AN.capEdges.length;
+ $("dCeq").textContent=AN.Ceq>0?fmt(AN.Ceq,2)+" µF":"0 µF";
+ $("dVs").textContent=Vs+" V";
+ $("dTau").textContent=AN.Ceq>0?("τ isi "+fmt(R_CH*AN.Ceq*1e-6,2)+" s • τ buang "+fmt(R_LM*AN.Ceq*1e-6,2)+" s"):"— (instan)";
+ var closed=(AN.chargePath||AN.lampDirect)&&AN.power;
+ $("dKonek").textContent=closed?"TERTUTUP":((AN.chargePath||AN.lampDirect)?"TERBUKA (OFF)":"TERBUKA");
+}
+var stepsCache="";
+function updateSteps(force){
+ var el=$("steps");if(!el)return;
+ var caps=comps.filter(function(c){return c.type==="cap"&&c.placed&&c.valid});
+ var h="";
+ if(!caps.length){h='<div class="st">Belum ada kapasitor terpasang.<br>Pasang kapasitor atau klik contoh otomatis.</div>'}
+ else{
+  var j=AN.jenis,Vt=Vc;
+  var isS=(j==="SERI"),isP=(j==="PARALEL"||j==="SATU KAPASITOR");
+  function Vi(c){return (c._kv!==undefined?c._kv:1)*Vt}
+  function sb(i){return ["₁","₂","₃","₄","₅","₆","₇","₈","₉"][i]||String(i+1)}
+  function f(x,d){return fmt(x,d===undefined?2:d)}
+  function row(a,b){return '<div class="st"><span class="sa">'+a+'</span><br>'+b+'</div>'}
+  if(caps.length===1)h+=row("1) Kapasitas total","Ceq = C₁ = <b>"+f(AN.Ceq)+" µF</b>");
+  else if(isS)h+=row("1) Kapasitas total (SERI)","1/Ceq = "+caps.map(function(c){return "1/"+c.val}).join(" + ")+" → Ceq = <b>"+f(AN.Ceq)+" µF</b>");
+  else if(isP)h+=row("1) Kapasitas total (PARALEL)","Ceq = "+caps.map(function(c){return c.val}).join(" + ")+" = <b>"+f(AN.Ceq)+" µF</b>");
+  else h+=row("1) Kapasitas total (GABUNGAN)","reduksi seri+paralel → Ceq = <b>"+f(AN.Ceq)+" µF</b>");
+  if(isS){var qs=AN.Ceq*Vt;
+   h+=row("2) Muatan (SERI): Qt = Q₁ = Q₂ = Ceq×Vt","Qt = "+f(AN.Ceq)+"×"+f(Vt)+" = <b>"+f(qs,1)+" µC</b> (sama utk semua)");}
+  else{var qp=caps.map(function(c,i){return "Q"+sb(i)+"="+f(c.val*Vi(c),1)});
+   h+=row("2) Muatan (PARALEL): Qᵢ = C×Vᵢ ; Qt = ΣQᵢ",qp.join(" • ")+" → Qt = <b>"+f(AN.Ceq*Vt,1)+" µC</b>");}
+  if(isP)h+=row("3) Tegangan (PARALEL): V₁ = V₂ = … = Vt","Vt = <b>"+f(Vt)+" V</b> "+caps.map(function(c,i){return "V"+sb(i)+"="+f(Vi(c))+(c.rated?"∕"+c.rated+"V":"")}).join(" "));
+  else{var vv=caps.map(function(c,i){return "V"+sb(i)+"="+f(Vi(c))+(c.rated?"∕"+c.rated+"V":"")});var sum=caps.reduce(function(s,c){return s+Vi(c)},0);
+   h+=row("3) Tegangan (SERI): Vᵢ = Q/Cᵢ ; Vt = ΣVᵢ",vv.join(" + ")+" = <b>"+f(sum)+" V</b>");}
+  var ee=caps.map(function(c,i){return "E"+sb(i)+"="+f(0.5*c.val*Vi(c)*Vi(c)/1000,3)});
+  var et=caps.reduce(function(s,c){var v=Vi(c);return s+0.5*c.val*v*v},0)/1000;
+  h+=row("4) Energi: Eᵢ = ½·Cᵢ·V²",ee.join(" • "));
+  h+=row("&nbsp;&nbsp;&nbsp;Energi total: Et = ΣEᵢ = ½·Ceq·Vt²","<b>"+f(et,3)+" mJ</b>");
+  if(AN.over&&AN.over.length)h+=row("⚠ OVERVOLTAGE",'<span class="ov">'+AN.over.join(" • ")+" → V melebihi rating! Kapasitor berisiko rusak.</span>");
+ }
+ if(force||h!==stepsCache){stepsCache=h;el.innerHTML=h}
+}
+function setNeedle(id,frac){var a=-60+120*Math.max(0,Math.min(1,frac));$(id).style.transform="rotate("+a+"deg)"}
+var last=performance.now(),lastSteps=0;
+function loop(now){
+ var dt=Math.min(.05,(now-last)/1000);last=now;
+ var ds=viewT.s-view.s,dx=viewT.x-view.x,dy=viewT.y-view.y;
+ if(Math.abs(ds)>0.00001||Math.abs(dx)>0.05||Math.abs(dy)>0.05){
+  var k=0.45;
+  view.s+=ds*k;view.x+=dx*k;view.y+=dy*k;
+  if(Math.abs(viewT.s-view.s)<0.0005)view.s=viewT.s;
+  if(Math.abs(viewT.x-view.x)<0.5)view.x=viewT.x;
+  if(Math.abs(viewT.y-view.y)<0.5)view.y=viewT.y;
+  applyView();
+ }
+ if(running&&!paused){
+  var CeqF=AN.Ceq*1e-6,dV=0;
+  if(AN.Ceq>0){
+   if(AN.power&&AN.chargePath&&!AN.short){dV=((Vs-Vc)/R_CH)/CeqF;}
+   else if(AN.dischargePath&&Vc>0){dV=-(Vc/R_LM)/CeqF;}
+   Vc+=dV*dt;
+   if(Vc<0)Vc=0;if(AN.power&&Vc>Vs)Vc=Vs;
+  }else{Vc=0}
+  curI=0;
+  if(AN.short&&AN.power)curI=Vs/5;
+  else if(AN.Ceq===0&&AN.lampDirect&&AN.power)curI=Vs/R_LM;
+  else if(AN.power&&AN.chargePath)curI=(Vs-Vc)/R_CH+(AN.dischargePath?Vc/R_LM:0);
+  else if(AN.dischargePath&&Vc>0)curI=Vc/R_LM;
+  lampB=0;
+  if(AN.lamp){
+   if(AN.Ceq===0&&AN.lampDirect)lampB=AN.power?1:0;
+   else{
+    var par=AN.dischargePath||(AN.pA&&AN.lamp&&((AN.lamp.a===AN.pA&&AN.lamp.b===AN.pB)||(AN.lamp.a===AN.pB&&AN.lamp.b===AN.pA)));
+    if(par&&Vc>0.01)lampB=Math.pow(Math.min(1,Vc/Vs),1.5);
+    else if(AN.power&&AN.chargePath)lampB=Math.min(1,Math.pow(curI/0.003,2));
+   }
+  }
+  simT+=dt;
+ }
+ var capsLive=comps.filter(function(c){return c.type==="cap"&&c.placed&&c.valid});
+ var overNow=[],changed=false;
+ capsLive.forEach(function(c){var v=(c._kv!==undefined?c._kv:1)*Vc;
+  var ov=!!c.rated&&v>c.rated+0.01;
+  if(ov)overNow.push(c.val+"µF/"+c.rated+"V (Vᵢ="+fmt(v,2)+")");
+  if(ov!==!!c._over){c._over=ov;changed=true;renderComp(c);}});
+ AN.over=overNow;
+ if(changed){updateSteps(true);updateNotice();
+  if(overNow.length)toast("⚠ OVERVOLTAGE! "+overNow.join(", ")+" — melebihi batas tegangan!");}
+ var stEl=$("dStatus");
+ if(overNow.length){stEl.textContent="OVERVOLTAGE ⚠";stEl.className="warn";}
+ else{stEl.textContent=AN.status;stEl.className=(AN.status==="RANGKAIAN BERFUNGSI")?"ok":"warn";}
+ setNeedle("needleV",Vs>0?Vc/Vs:0);$("digV").textContent=fmt(Vc,2)+" V";
+ setNeedle("needleA",curI*1000/3);$("digA").textContent=fmt(curI*1000,2)+" mA";
+ setNeedle("needleT",(simT%10)/10);
+ var mm=Math.floor(simT/60),ss=Math.floor(simT%60),d1=Math.floor((simT%1)*10);
+ $("digT").textContent=(mm<10?"0":"")+mm+":"+(ss<10?"0":"")+ss+"."+d1;
+ $("dVc").textContent=fmt(Vc,2)+" V";
+ $("dI").textContent=fmt(curI*1000,2)+" mA";
+ $("dE").textContent=fmt(.5*AN.Ceq*1e-6*Vc*Vc*1000,3)+" mJ";
+ if(now-lastSteps>150){lastSteps=now;updateSteps(false);}
+ var dl=$("dLamp");
+ if(lampB>.75)dl.textContent="MENYALA TERANG";else if(lampB>.05)dl.textContent="MENYALA "+Math.round(lampB*100)+"%";else if(lampB>.005)dl.textContent="REDUP";else dl.textContent="MATI";
+ dl.className=lampB>.05?"ok":"";
+ comps.forEach(function(c){if(c.type==="led"){var b=(AN.lampRef===c)?lampB:0;
+  if(Math.abs(b-(c._lb<0?0:c._lb))>0.008||c._lb<0){c._lb=b;renderComp(c)}}});
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function cleanBoard(){
+ comps.slice().forEach(removeComp);wires.slice().forEach(removeWire);
+ plug.plus.hole=null;plug.minus.hole=null;selectObj(null);renderPlugs();
+}
+$("bRun").addEventListener("click",function(){
+ if(AN.status!=="RANGKAIAN BERFUNGSI"){toast("⚠ Rangkaian belum valid — lihat panel notifikasi");return}
+ running=true;paused=false;toast("▶ Simulasi berjalan")});
+$("bPause").addEventListener("click",function(){if(!running)return;paused=!paused;toast(paused?"❚❚ Pause":"▶ Lanjut")});
+$("bReset").addEventListener("click",function(){Vc=0;simT=0;curI=0;lampB=0;running=false;paused=false;
+ comps.forEach(function(c){if(c._over){c._over=false;}c._lb=-1;});AN.over=[];
+ updateSteps(true);updateNotice();comps.forEach(renderComp);toast("⟲ Reset: tegangan, energi, timer nol (komponen tetap)")});
+$("bClean").addEventListener("click",function(){cleanBoard();Vc=0;simT=0;AN.over=[];recompute();toast("✕ Breadboard dibersihkan")});
+function mkCap(val,rTop,col){var kind=val===220?"film":(val===47?"ceramic":"electro");
+ var c=makeComp("cap",{kind:kind,val:val});c.holeA=holeMap[rTop+"_"+col];c.holeB=holeMap[MIR[rTop]+"_"+col];c.placed=true;c.valid=true;return c}
+function mkLED(col){var c=makeComp("led",{color:"#ffd23a",name:"Lampu Kuning"});c.holeA=holeMap["e_"+col];c.holeB=holeMap["f_"+col];c.placed=true;c.valid=true;return c}
+function mkWire(a,b){addWire("#2e9a4a",holeMap[a],holeMap[b])}
+function buildExample(name,fn){
+ cleanBoard();fn();
+ setMains(true);setSwitch(true);
+ Vc=0;simT=0;running=true;paused=false;
+ recompute();renderPlugs();
+ toast("✓ Contoh "+name+" — ikuti langkah 1→4 di panel PERHITUNGAN");
+}
+$("bEx0").addEventListener("click",function(){buildExample("TANPA KAPASITOR",function(){
+ plug.plus.hole=holeMap["a_2"];
+ mkWire("a_2","a_10");
+ mkLED(10);
+ plug.minus.hole=holeMap["j_10"];
+})});
+$("bExS").addEventListener("click",function(){buildExample("RANGKAIAN SERI",function(){
+ plug.plus.hole=holeMap["a_2"];
+ mkCap(100,"e",2);mkCap(220,"e",6);
+ mkWire("f_2","a_6");
+ mkWire("a_2","a_10");mkWire("f_6","f_10");
+ mkLED(10);
+ plug.minus.hole=holeMap["j_6"];
+})});
+$("bExP").addEventListener("click",function(){buildExample("RANGKAIAN PARALEL",function(){
+ plug.plus.hole=holeMap["a_2"];mkWire("a_2","a_6");
+ mkCap(100,"e",6);mkCap(220,"e",10);
+ mkWire("a_6","a_10");mkWire("f_6","f_10");
+ mkLED(14);mkWire("a_10","a_14");mkWire("f_10","f_14");
+ mkWire("f_14","j_18");plug.minus.hole=holeMap["j_18"];
+})});
+$("bExG").addEventListener("click",function(){buildExample("RANGKAIAN GABUNGAN",function(){
+ plug.plus.hole=holeMap["a_2"];mkWire("a_2","a_5");
+ mkCap(100,"e",5);mkCap(220,"e",9);
+ mkWire("a_5","a_9");mkWire("f_5","f_9");
+ mkWire("f_9","a_13");mkCap(470,"e",13);
+ mkLED(17);mkWire("a_2","a_17");mkWire("f_13","f_17");
+ plug.minus.hole=holeMap["j_17"];
+})});
+var toastTO=null;
+function toast(msg,dur){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTO);toastTO=setTimeout(function(){t.style.display="none"},dur||2600)}
+var tip=$("tip");
+document.addEventListener("pointerover",function(e){var el=e.target.closest?e.target.closest("[data-tip]"):null;
+ if(el){tip.textContent=el.getAttribute("data-tip");tip.style.display="block"}});
+document.addEventListener("pointerout",function(e){if(e.target.closest&&e.target.closest("[data-tip]"))tip.style.display="none"});
+document.addEventListener("pointermove",function(e){if(tip.style.display==="block"){tip.style.left=Math.min(innerWidth-290,e.clientX+14)+"px";tip.style.top=(e.clientY+16)+"px"}});
+fit();fsLabel();
+(function(){
+ var L=$("loader"),bar=$("loadBar"),pct=$("loadPct"),msg=$("loadMsg");
+ var msgs=["Menyalakan instrumen…","Mengkalibrasi voltmeter & amperemeter…","Menyiapkan breadboard 24 kolom…","Memuat kapasitor & kabel jumper…","Laboratorium siap digunakan!"];
+ var t0=performance.now(),DUR=4000;
+ function tick(now){
+  var p=Math.min(1,(now-t0)/DUR);
+  bar.style.width=(p*100).toFixed(0)+"%";
+  pct.textContent=Math.floor(p*100)+"%";
+  msg.textContent=msgs[Math.min(msgs.length-1,Math.floor(p*msgs.length))];
+  if(p<1){requestAnimationFrame(tick)}
+  else{
+   loadingDone=true;
+   L.classList.add("done");
+   setTimeout(function(){if(L.parentNode)L.parentNode.removeChild(L);},700);
+   showScreen("screen-home");
+   toast("⚡ Selamat datang di Laboratorium matokalabs!",3200);
+   orientHint();
+  }
+ }
+ requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
